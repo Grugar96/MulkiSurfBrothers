@@ -12,6 +12,7 @@ import {
   MEALS,
   KAYAK,
   SKATE_HOUR,
+  isGlowSeason,
   WEEKDAY_OFFER,
   ADVANCE_PER_PERSON,
 } from '@/lib/site';
@@ -236,6 +237,7 @@ export default function BookingFlow() {
   useEffect(() => { if (start && end && !inSurfSeason(end)) setStart(null); }, [start, end]);
   const moons = start ? fullMoonsBetween(addDays(start, -1), addDays(end, 1)) : [];
   const moonNight = moons[0];
+  const glow = start ? (isGlowSeason(start) || isGlowSeason(end)) : isGlowSeason();
 
   // Merge catalog rates seamlessly with static site.js defaults for 0ms math
   const livePrices = useMemo(() => {
@@ -310,7 +312,7 @@ export default function BookingFlow() {
     }
     if (extras.night) L.push([`Night kayak × ${guests}`, livePrices.nightKayak * guests]);
     if (extras.moon && moonNight) L.push([`Full-moon kayak × ${guests}`, livePrices.moonKayak * guests]);
-    if (extras.day) L.push([`Day kayak × ${guests}`, livePrices.dayKayak * guests]);
+    if (extras.day) L.push([`Morning kayak × ${guests}`, livePrices.dayKayak * guests]);
     if (extras.skate) L.push([`Surfskate · ${skateHours} hr × ${guests}`, livePrices.skateHour * skateHours * guests]);
     return L;
   }, [type, room, days, guests, meals, start, surfMode, surfDays, sessions, extras, skateHours, moonNight, livePrices]);
@@ -643,14 +645,14 @@ export default function BookingFlow() {
               <ul className="bk-extras">
                 <li className={`featured${extras.night ? ' on' : ''}`}>
                   <span className="bk-x-icon"><DoodleSvg name="sparkle" /></span>
-                  <div><b>Night kayak <Wavy className="bk-only">only with Surf Brothers</Wavy></b><p>Paddle the Shambhavi after dark. In glow season the water lights up blue with every stroke.</p></div>
+                  <div><b>Night kayak <Wavy className="bk-only">only with Surf Brothers</Wavy></b>{glow && <span className="bk-glow">✦ glow season: good chance of bioluminescence</span>}<p>Paddle the Shambhavi after dark. {glow ? 'It’s bioluminescence season: on dark nights every stroke can light the water blue.' : 'Bioluminescence season is usually October to March.'} Timing follows the tide.</p></div>
                   <span className="bk-x-price">{inr(livePrices.nightKayak)}<small>/person</small></span>
                   <button type="button" className="bk-toggle" aria-pressed={extras.night} onClick={() => toggle('night')}><span className="sr-only">Add night kayak</span></button>
                 </li>
                 {moonNight && (
                   <li className={extras.moon ? 'on' : ''}>
                     <span className="bk-x-icon"><DoodleSvg name="sun" /></span>
-                    <div><b>Full-moon kayak</b><p>Full moon on {fmt(moonNight)}. We go out that night or the nights either side, depending on cloud.</p></div>
+                    <div><b>Full-moon kayak</b><p>Full moon on {fmt(moonNight)}. We go out that night or the nights either side, depending on cloud. Same price as a night trip.</p></div>
                     <span className="bk-x-price">{inr(livePrices.moonKayak)}<small>/person</small></span>
                     <button type="button" className="bk-toggle" aria-pressed={extras.moon} onClick={() => toggle('moon')}><span className="sr-only">Add full-moon kayak</span></button>
                   </li>
@@ -663,9 +665,9 @@ export default function BookingFlow() {
                 </li>
                 <li className={extras.day ? 'on' : ''}>
                   <span className="bk-x-icon"><DoodleSvg name="kayak" /></span>
-                  <div><b>Day kayak</b><p>Through the mangroves on the river. Timing follows the tide.</p></div>
+                  <div><b>Morning kayak</b><p>Through the mangroves on the river. Timing follows the tide.</p></div>
                   <span className="bk-x-price">{inr(livePrices.dayKayak)}<small>/person</small></span>
-                  <button type="button" className="bk-toggle" aria-pressed={extras.day} onClick={() => toggle('day')}><span className="sr-only">Add day kayak</span></button>
+                  <button type="button" className="bk-toggle" aria-pressed={extras.day} onClick={() => toggle('day')}><span className="sr-only">Add morning kayak</span></button>
                 </li>
               </ul>
             </section>

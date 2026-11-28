@@ -1,3 +1,4 @@
+import { SocialLink } from '@/components/Social';
 import Wavy from '@/components/Wavy';
 import { PageHero, WaveSection, PackageCards, PackageIncludes, BookingBand } from '@/components/Sections';
 import { PACKAGE_DAYS, PACKAGE_PRICE, MEALS, POLICY, wa } from '@/lib/site';
@@ -12,7 +13,7 @@ const DAY = [
   ['After surf', 'Ice bath recovery', 'Cold plunge, then breakfast from the open kitchen or the meal plan.', 'snow', null],
   ['Afternoon', 'Slow time', 'Cycling, hammocks, work on the Wi-Fi, or a paddle on the river.', 'cycle', '/img/kayak-river.jpg'],
   ['Sunset', 'Beach evenings', 'Volleyball, football and the sun going down over the Arabian Sea.', 'sun', '/img/sunset-board.jpg'],
-  ['Night', 'Bonfire & music', 'Karaoke, movie nights and, in season, a night kayak on the glowing river.', 'fire', '/img/night-volley.jpg'],
+  ['Night', 'Bonfire & music', 'Karaoke, movie nights and, from October to March, a night kayak on the glowing river.', 'fire', '/img/night-volley.jpg'],
 ];
 
 function DayMedia({ src, alt, icon }) {
@@ -44,7 +45,7 @@ export default function Packages() {
             </div>
             <p className="label" style={{ marginTop: '1.75rem' }}>Booking information</p>
             <ul className="policy">{POLICY.package.map((x) => <li key={x}>{x}</li>)}<li>{POLICY.general}</li></ul>
-            <p className="small muted" style={{ marginTop: '1rem' }}>Groups and longer stays: <a href={wa("Hi! I'd like a custom package for a group / long stay.")}>message us</a>.</p>
+            <p className="small muted" style={{ marginTop: '1rem' }}>Groups and longer stays: <SocialLink kind="whatsapp" href={wa("Hi! I'd like a custom package for a group / long stay.")}>message us on WhatsApp</SocialLink></p>
           </div>
         </div>
         <PackageIncludes />

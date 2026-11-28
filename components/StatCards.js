@@ -2,19 +2,56 @@
 import Wavy from './Wavy';
 import { useEffect, useRef, useState } from 'react';
 import { DoodleSvg } from './Doodle';
-import { WarliSurfer } from './kit/Warli';
+import { Rider, LineWave } from './RideWave';
 import { PROOF } from '@/lib/site';
 
-// Dawn-Patrol-style number cards: colour, video, light, and a video card where a Warli surfer
-// rides across while the student count climbs. Numbers are placeholders until confirmed (see lib/site.js).
-function useInView(ref) {
+// Dawn-Patrol-style number cards. Digits roll like an odometer; on the video card the ring fills once
+// per ride and the count steps up by one each time it closes. Numbers are placeholders until confirmed.
+function useInView(ref, threshold = 0.45) {
   const [seen, setSeen] = useState(false);
   useEffect(() => {
     const el = ref.current; if (!el) return;
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSeen(true); io.disconnect(); } }, { threshold: 0.35 });
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSeen(true); io.disconnect(); } }, { threshold });
     io.observe(el); return () => io.disconnect();
-  }, [ref]);
+  }, [ref, threshold]);
   return seen;
+}
+
+// Odometer: each digit is a 0–9 column that slides to its value. Non-digits render as-is.
+// `forward` columns always roll upwards (9 → 0 carries on to the next 0 instead of spinning back).
+function ForwardCol({ d }) {
+  const [pos, setPos] = useState(d);
+  const [snap, setSnap] = useState(false);
+  const prev = useRef(d);
+  useEffect(() => {
+    if (d === prev.current % 10) return;
+    setSnap(false);
+    setPos((p) => p + ((d - (p % 10) + 10) % 10));
+    prev.current = d;
+  }, [d]);
+  const onEnd = () => { if (pos >= 10) { setSnap(true); setPos(pos % 10); } };
+  return (
+    <span className="roll-col" aria-hidden="true">
+      <span className={`roll-strip${snap ? ' snap' : ''}`} style={{ transform: `translateY(-${pos * 5}%)` }} onTransitionEnd={onEnd}>
+        {'01234567890123456789'.split('').map((x, k) => <span key={k}>{x}</span>)}
+      </span>
+    </span>
+  );
+}
+
+export function Roll({ value, run = true, stagger = 90, forward = false, className = '' }) {
+  const chars = String(value).split('');
+  return (
+    <b className={`roll ${className}`} aria-label={String(value)}>
+      {chars.map((ch, i) => /\d/.test(ch) ? (forward ? <ForwardCol key={i} d={Number(ch)} /> : (
+        <span className="roll-col" key={i} aria-hidden="true">
+          <span className="roll-strip" style={{ transform: `translateY(-${run ? Number(ch) * 10 : 0}%)`, transitionDelay: `${i * stagger}ms` }}>
+            {'0123456789'.split('').map((d) => <span key={d}>{d}</span>)}
+          </span>
+        </span>
+      )) : <span className="roll-ch" key={i} aria-hidden="true">{ch}</span>)}
+    </b>
+  );
 }
 
 function Clip({ src, poster, label }) {
@@ -28,39 +65,60 @@ function Clip({ src, poster, label }) {
   return <video ref={ref} src={src} poster={poster} muted loop playsInline preload="none" aria-label={label} />;
 }
 
-const START = 988, END = 1000;
+const START = 988, END = 1000, RIDE = 2200;
 
-export default function StatCards() {
+function Card({ className, children }) {
+  const ref = useRef(null);
+  const seen = useInView(ref);
+  return <article ref={ref} className={`stat-card ${className}${seen ? ' in' : ''}`}>{children(seen)}</article>;
+}
+
+function CountCard({ label }) {
   const ref = useRef(null);
   const run = useInView(ref);
-  // Like the reference: the number ticks up by one each time the surfer finishes a ride across the ring.
   const [n, setN] = useState(START);
-  useEffect(() => { if (run && window.matchMedia('(prefers-reduced-motion: reduce)').matches) setN(END); }, [run]);
-  const onRide = (e) => { if (e.target === e.currentTarget) setN((v) => Math.min(END, v + 1)); };
+  useEffect(() => {
+    if (!run) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setN(END); return; }
+    const t = setInterval(() => setN((v) => { if (v + 1 >= END) clearInterval(t); return Math.min(END, v + 1); }), RIDE);
+    return () => clearInterval(t);
+  }, [run]);
+  const done = n >= END;
+  return (
+    <article ref={ref} className={`stat-card sc-count${run ? ' go' : ''}${done ? ' done' : ''}`} style={{ '--ride': `${RIDE}ms` }}>
+      <Clip src="/video/hero-surf.mp4" poster="/img/hero-poster.jpg" label="Students riding waves in Mulki" />
+      <div className="sc-over">
+        <b className="sc-num" aria-label={`${END}+ ${label}`}>
+          <Roll value={n} stagger={0} forward />{done && <span className="roll-ch" aria-hidden="true">+</span>}
+        </b>
+        <div className="sc-ring" aria-hidden="true">
+          <svg viewBox="0 0 100 100"><circle className="sc-track" cx="50" cy="50" r="46" /><circle key={n} className="sc-fill" cx="50" cy="50" r="46" pathLength="100" /></svg>
+          <div className="sc-ride"><LineWave base={80} amp={5} len={300} /><Rider className="sc-travel" /></div>
+        </div>
+        <span>{label}</span>
+      </div>
+    </article>
+  );
+}
+
+export default function StatCards() {
   const [rating, students, ratio] = [PROOF[0], PROOF[1], PROOF[3]];
   return (
-    <section className="stat-cards" aria-label="Surf Brothers in numbers" ref={ref}>
+    <section className="stat-cards" aria-label="Surf Brothers in numbers">
       <div className="wrap stat-grid">
-        <article className="stat-card sc-lime">
+        <Card className="sc-ocean">{(on) => (<>
           <DoodleSvg name="wave" className="doodle sc-icon" />
-          <b>{rating.value}</b><span>{rating.label}</span>
-        </article>
-        <article className="stat-card sc-video">
+          <Roll value={rating.value} run={on} /><span>{rating.label}</span>
+        </>)}</Card>
+        <Card className="sc-video">{() => (<>
           <Clip src="/video/beach-drill.mp4" poster="/img/drill-poster.jpg" label="Pop-up drills on the sand" />
           <Wavy className="sc-tag hand">pop-up drills</Wavy>
-        </article>
-        <article className="stat-card sc-light">
-          <DoodleSvg name="smile" className="doodle sc-icon" />
-          <b>{ratio.value}</b><span>Max students per ISA-certified coach</span>
-        </article>
-        <article className={`stat-card sc-count${run ? ' go' : ''}`}>
-          <Clip src="/video/hero-surf.mp4" poster="/img/hero-poster.jpg" label="Students riding waves in Mulki" />
-          <div className="sc-over">
-            <b aria-label={`${END.toLocaleString('en-IN')}+`}>{n.toLocaleString('en-IN')}{n >= END ? '+' : ''}</b>
-            <div className="sc-ring" aria-hidden="true"><div className="sc-rider"><div className="sc-move" onAnimationIteration={onRide}><WarliSurfer tone="dark" variant="woman" size={120} title="" /></div></div></div>
-            <span>{students.label}</span>
-          </div>
-        </article>
+        </>)}</Card>
+        <Card className="sc-lime2">{(on) => (<>
+          <DoodleSvg name="group" className="doodle sc-icon" />
+          <Roll value={ratio.value} run={on} /><span>Max students per ISA-certified coach</span>
+        </>)}</Card>
+        <CountCard label={students.label} />
       </div>
     </section>
   );
