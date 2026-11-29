@@ -9,6 +9,9 @@ brand/fonts/Roboto/   Roboto (variable + static, incl. italics). Regular 400 / M
 brand/logo/surfbrothers-logo-original.png        original 4168 px, transparent
 brand/logo/surfbrothers-logo-trimmed-2000.png    empty margin removed, transparent
 brand/logo/surfbrothers-logo-endcard-1080.png    trimmed, 1080 px wide, for reel end cards
+brand/motion/                                    Warli-inspired animated fillers (see motion/README.md)
+brand/illustrations/lifestyle/                   37 "life at Mulki Surf Brothers" illustrations + the lifestyle board
+                                                 (surfboard made of them); rules in its README.md
 ```
 
 Oswald, Caveat and Roboto are under the SIL Open Font License (see each folder's OFL.txt), so they can be shared and used commercially.
