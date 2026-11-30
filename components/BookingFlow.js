@@ -3,6 +3,8 @@ import { useEffect, useMemo, useState } from 'react';
 import Wavy from './Wavy';
 import { DoodleSvg } from './Doodle';
 import Illo from './Illo';
+import SurfTicket from './SurfTicket';
+import { startPayment, makeRef } from '@/lib/payment';
 import { wa, ROOMS, PACKAGE_DAYS, PACKAGE_PRICE, SURF_BUNDLES, PRIVATE_SESSION, MEALS, KAYAK, SKATE_HOUR, isGlowSeason, WEEKDAY_OFFER, ADVANCE_PER_PERSON, groupSurfPrice } from '@/lib/site';
 
 // Four short steps: what & how long → when & who → make it yours → details & pay.
@@ -104,6 +106,11 @@ export default function BookingFlow() {
   const [pay, setPay] = useState('advance');
   const [form, setForm] = useState({ name: '', email: '', phone: '', levels: ['Beginner'], others: [], ecName: '', ecPhone: '', waiver: false });
   const [done, setDone] = useState(false);
+  const [status, setStatus] = useState('pending'); // pending | paid
+  const [bookingRef, setBookingRef] = useState('');
+  const [touched, setTouched] = useState({});
+  const [tried, setTried] = useState(false);
+  const [paying, setPaying] = useState(false);
 
   // Pre-fill from links like /book?type=stay&days=5&room=ac&date=2026-12-08&guests=2
   useEffect(() => {
@@ -116,6 +123,11 @@ export default function BookingFlow() {
     if (g > 0 && g <= 12) setGuests(g);
     const pr = q.get('program'); if (t === 'surf' && (pr === 'private' || pr === 'group')) setSurfMode(pr);
     const ad = q.get('addon'); if (ad === 'kayak-night') setExtras((x) => ({ ...x, night: true }));
+    if (q.get('preview') === 'ticket' || q.get('preview') === 'held') { // design preview of the last screen
+      const d0 = addDays(new Date(), 21); setStart(d0); setGuests(2); setExtras((x) => ({ ...x, night: true }));
+      setForm((f) => ({ ...f, name: 'Asha Rao', others: ['Kiran Rao'], levels: ['Beginner', 'Been a few times'] }));
+      setBookingRef(makeRef(d0)); setStatus(q.get('preview') === 'ticket' ? 'paid' : 'pending'); setDone(true);
+    }
     const now = new Date(); now.setHours(0, 0, 0, 0);
     const okDate = dt && /^\d{4}-\d{2}-\d{2}$/.test(dt) && fromKey(dt) > now && inSurfSeason(fromKey(dt));
     if (okDate) setStart(fromKey(dt));
@@ -152,13 +164,36 @@ export default function BookingFlow() {
   const advance = Math.min(total, ADVANCE_PER_PERSON * guests);
   const dueNow = canAdvance && pay === 'advance' ? advance : total;
 
-  const valid = [
-    true,
-    !!start,
-    true,
-    form.name.trim() && /\S+@\S+\.\S+/.test(form.email) && form.phone.replace(/\D/g, '').length >= 10 && form.ecName.trim() && form.ecPhone.replace(/\D/g, '').length >= 10 && form.waiver && form.others.slice(0, guests - 1).every((n) => n && n.trim()) && form.others.length >= guests - 1,
-  ];
-  const next = () => { if (step < 3) { setStep(step + 1); window.scrollTo({ top: 0, behavior: 'smooth' }); } else setDone(true); };
+  const digits = (v) => v.replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '');
+  const errs = {
+    name: !form.name.trim() ? 'Add your full name' : '',
+    email: !form.email.trim() ? 'Add your email' : !/^\S+@\S+\.\S{2,}$/.test(form.email.trim()) ? 'That email looks incomplete, e.g. name@gmail.com' : '',
+    phone: !form.phone.trim() ? 'Add your mobile number' : digits(form.phone).length !== 10 ? 'Mobile number needs 10 digits' : '',
+    ecName: !form.ecName.trim() ? 'Add a name for your emergency contact' : '',
+    ecPhone: !form.ecPhone.trim() ? 'Add their phone number' : digits(form.ecPhone).length !== 10 ? 'Their number needs 10 digits' : '',
+    waiver: !form.waiver ? 'Tick to accept the waiver' : '',
+  };
+  for (let g = 0; g < guests - 1; g++) errs['g' + g] = (form.others[g] || '').trim() ? '' : `Add guest ${g + 2}'s name`;
+  const LABEL = { name: 'your name', email: 'email', phone: 'mobile', ecName: 'emergency contact', ecPhone: 'their phone', waiver: 'the waiver' };
+  const missing = Object.entries(errs).filter(([, v]) => v).map(([k]) => LABEL[k] || `guest ${Number(k.slice(1)) + 2}'s name`);
+  const show = (k) => (touched[k] || tried) && errs[k];
+  const blur = (k) => () => setTouched((t) => ({ ...t, [k]: true }));
+  const valid = [true, !!start, true, missing.length === 0];
+  const pay3 = async () => {
+    if (!valid[3]) {
+      setTried(true);
+      setTimeout(() => { const el = document.querySelector('.bk [aria-invalid="true"]'); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.focus({ preventScroll: true }); } }, 30);
+      return;
+    }
+    setPaying(true);
+    const ref = bookingRef || makeRef(start);
+    setBookingRef(ref);
+    const r = await startPayment({ amount: dueNow, ref, name: form.name, email: form.email, phone: form.phone, summary: summaryText });
+    setPaying(false);
+    if (r.cancelled) return; // closed the gateway: stay on the details step
+    setStatus(r.paid ? 'paid' : 'pending'); setDone(true); window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  const next = () => { if (step < 3) { setStep(step + 1); window.scrollTo({ top: 0, behavior: 'smooth' }); } else pay3(); };
   const toggle = (k) => setExtras((e) => ({ ...e, [k]: !e[k] }));
   const setF = (k, v) => setForm((f) => ({ ...f, [k]: v }));
 
@@ -171,17 +206,17 @@ export default function BookingFlow() {
     `${form.name} · ${form.phone} · ${form.email}`,
   ].filter(Boolean).join('\n');
 
-  if (done) {
+  if (done && start) {
+    const last = addDays(start, span - 1);
+    const ex = [extras.night && 'Night kayak', extras.moon && moonNight && 'Full-moon kayak', extras.day && 'Morning kayak', extras.skate && `Surfskate ${skateHours}h`, meals !== 'none' && (meals === 'veg' ? 'Veg meals' : 'Non-veg meals')].filter(Boolean).join(' · ');
+    const lv = [...new Set(form.levels.slice(0, guests))].join(' · ');
     return (
-      <div className="bk-done">
-        <DoodleSvg name="tick" className="doodle bk-done-icon" />
-        <Wavy as="p" className="label eyebrow">almost there</Wavy>
-        <h2>Your booking is ready to pay</h2>
-        <p>{type === 'stay' ? `${ROOMS[room].short}, ${days} days` : surfMode === 'group' ? `Group lessons, ${surfDays} days` : `Private lessons, ${sessions} sessions`} for {guests} {guests > 1 ? 'guests' : 'guest'}, from {fmt(start)}. Paying now: <b>{inr(dueNow)}</b>.</p>
-        <p className="muted small">Online payment is being connected right now. Until it's live, send this booking to us and we'll confirm it and share a payment link. Nothing has been charged.</p>
-        <a className="btn btn-primary" href={wa(summaryText)}>Send my booking</a>
-        <button type="button" className="btn btn-secondary" onClick={() => setDone(false)}>Back to details</button>
-      </div>
+      <SurfTicket status={status} bookingRef={bookingRef} fmt={fmt}
+        title={type === 'stay' ? `Stay & Surf · ${days}D/${days - 1}N` : surfMode === 'group' ? `Group lessons · ${surfDays} days` : `Private lessons · ${sessions} session${sessions > 1 ? 's' : ''}`}
+        who={[form.name, ...form.others.slice(0, guests - 1)].filter(Boolean).join(', ')}
+        guests={guests} checkIn={start} checkOut={last} nights={type === 'stay' ? days - 1 : 0}
+        room={type === 'stay' ? ROOMS[room].short : ''} extras={ex} levels={lv}
+        paidNow={inr(dueNow)} dueLater={dueNow < total ? inr(total - dueNow) : ''} total={inr(total)} summaryText={summaryText} />
     );
   }
 
@@ -326,18 +361,18 @@ export default function BookingFlow() {
             <section aria-labelledby="bk-h3">
               <h2 id="bk-h3">Your details</h2>
               <div className="bk-form">
-                <label>Full name<input value={form.name} onChange={(e) => setF('name', e.target.value)} autoComplete="name" /></label>
-                <label>Email<input type="email" value={form.email} onChange={(e) => setF('email', e.target.value)} autoComplete="email" /></label>
-                <label>Mobile<input type="tel" value={form.phone} onChange={(e) => setF('phone', e.target.value)} autoComplete="tel" placeholder="+91" /></label>
+                <label>Full name<input value={form.name} onChange={(e) => setF('name', e.target.value)} onBlur={blur('name')} aria-invalid={!!show('name')} autoComplete="name" />{show('name') && <em className="bk-err">{errs.name}</em>}</label>
+                <label>Email<input type="email" value={form.email} onChange={(e) => setF('email', e.target.value)} onBlur={blur('email')} aria-invalid={!!show('email')} autoComplete="email" />{show('email') && <em className="bk-err">{errs.email}</em>}</label>
+                <label>Mobile<input type="tel" value={form.phone} onChange={(e) => setF('phone', e.target.value)} onBlur={blur('phone')} aria-invalid={!!show('phone')} autoComplete="tel" placeholder="+91" />{show('phone') && <em className="bk-err">{errs.phone}</em>}</label>
                 <label>Your surf level<select value={form.levels[0]} onChange={(e) => setF('levels', [e.target.value, ...form.levels.slice(1)])}><option>Beginner</option><option>Been a few times</option><option>Confident</option></select></label>
                 {Array.from({ length: guests - 1 }, (_, i) => (
                   <div className="bk-guest" key={i}>
-                    <label>Guest {i + 2} name<input value={form.others[i] || ''} onChange={(e) => { const o = [...form.others]; o[i] = e.target.value; setF('others', o); }} /></label>
+                    <label>Guest {i + 2} name<input value={form.others[i] || ''} onChange={(e) => { const o = [...form.others]; o[i] = e.target.value; setF('others', o); }} onBlur={blur('g' + i)} aria-invalid={!!show('g' + i)} />{show('g' + i) && <em className="bk-err">{errs['g' + i]}</em>}</label>
                     <label>Surf level<select value={form.levels[i + 1] || 'Beginner'} onChange={(e) => { const l = [...form.levels]; l[i + 1] = e.target.value; setF('levels', l); }}><option>Beginner</option><option>Been a few times</option><option>Confident</option></select></label>
                   </div>
                 ))}
-                <label>Emergency contact<input value={form.ecName} onChange={(e) => setF('ecName', e.target.value)} placeholder="Name" /></label>
-                <label>Their phone<input type="tel" value={form.ecPhone} onChange={(e) => setF('ecPhone', e.target.value)} placeholder="+91" /></label>
+                <label>Emergency contact<input value={form.ecName} onChange={(e) => setF('ecName', e.target.value)} onBlur={blur('ecName')} aria-invalid={!!show('ecName')} placeholder="Name" />{show('ecName') && <em className="bk-err">{errs.ecName}</em>}</label>
+                <label>Their phone<input type="tel" value={form.ecPhone} onChange={(e) => setF('ecPhone', e.target.value)} onBlur={blur('ecPhone')} aria-invalid={!!show('ecPhone')} placeholder="+91" />{show('ecPhone') && <em className="bk-err">{errs.ecPhone}</em>}</label>
               </div>
               {canAdvance && (
                 <div className="bk-pay" role="radiogroup" aria-label="Payment">
@@ -346,16 +381,18 @@ export default function BookingFlow() {
                 </div>
               )}
               {!canAdvance && <p className="bk-hint">Lessons are paid in full to confirm.</p>}
-              <label className="bk-check"><input type="checkbox" checked={form.waiver} onChange={(e) => setF('waiver', e.target.checked)} /> {canAdvance ? 'I accept the liability waiver for everyone in this booking, and that the advance is non-refundable.' : 'I accept the liability waiver for everyone in this booking.'}</label>
+              <label className={`bk-check${show('waiver') ? ' bad' : ''}`}><input type="checkbox" checked={form.waiver} onChange={(e) => setF('waiver', e.target.checked)} aria-invalid={!!show('waiver')} /> {canAdvance ? 'I accept the liability waiver for everyone in this booking, and that the advance is non-refundable.' : 'I accept the liability waiver for everyone in this booking.'}</label>
+              {show('waiver') && <em className="bk-err">{errs.waiver}</em>}
             </section>
           )}
 
           <div className="bk-nav">
             {step > 0 && <button type="button" className="btn btn-secondary" onClick={() => setStep(step - 1)}>Back</button>}
-            <button type="button" className="btn btn-primary" disabled={!valid[step]} onClick={next}>
-              {step < 3 ? 'Continue' : `Continue to payment · ${inr(dueNow)}`}
+            <button type="button" className={`btn btn-primary${step === 3 && !valid[3] ? ' is-blocked' : ''}`} disabled={step < 3 ? !valid[step] : paying} aria-disabled={step === 3 && !valid[3]} onClick={next}>
+              {step < 3 ? 'Continue' : paying ? 'Opening payment…' : `Pay ${inr(dueNow)}`}
             </button>
           </div>
+          {step === 3 && !valid[3] && (tried || Object.keys(touched).length > 0) && <p className="bk-missing" role="status">Still needed: {missing.join(', ')}</p>}
         </div>
 
         <aside className="bk-summary" aria-label="Your booking">
@@ -369,7 +406,7 @@ export default function BookingFlow() {
 
       <div className="bk-bar">
         <div><b>{inr(total)}</b><span>{start ? fmt(start) : 'Pick dates'} · {guests} {guests > 1 ? 'guests' : 'guest'}</span></div>
-        <button type="button" className="btn btn-primary" disabled={!valid[step]} onClick={next}>{step < 3 ? 'Continue' : 'Pay'}</button>
+        <button type="button" className={`btn btn-primary${step === 3 && !valid[3] ? ' is-blocked' : ''}`} disabled={step < 3 ? !valid[step] : paying} aria-disabled={step === 3 && !valid[3]} onClick={next}>{step < 3 ? 'Continue' : `Pay ${inr(dueNow)}`}</button>
       </div>
     </div>
   );
