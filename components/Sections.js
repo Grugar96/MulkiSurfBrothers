@@ -62,10 +62,10 @@ export function PackageCards() {
           {p.tag && <span className="tag board-tag"><span>{p.tag}</span></span>}
           <div className="pkg-top">
             <span className="pkg-num">{p.days}</span>
-            <span className="pkg-unit"><Wavy className="hand">days</Wavy><small>{p.days - 1} nights</small></span>
+            <span className="pkg-unit"><span className="hand">days</span><small>{p.days - 1} nights</small></span>
             <WarliSurfer tone={p.primary ? 'dark' : 'light'} variant={PKG_FIG[p.days]} size={74} className="pkg-fig" noWater title="" />
           </div>
-          <svg className="pkg-wave" viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M0 6 q12.5 -6 25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0" /></svg>
+          <svg className="pkg-wave" viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M-50 6 q12.5 -6 25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0" /></svg>
           <h3>{p.title}</h3>
           <div className="price-pair">
             <div><span>Camping</span><b>{p.camp}</b></div>

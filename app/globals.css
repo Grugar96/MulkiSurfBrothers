@@ -1751,3 +1751,16 @@ html:not(.kbd) :focus-visible { outline: none; }
 .band-actions { display: flex; flex-wrap: nowrap; gap: 1rem; }
 @media (max-width: 560px) { .band-bio { width: 84px; height: 84px; flex: none; } .band-bio .illo { width: 78px; height: 78px; } }
 .band-bio { margin-left: .75rem; }
+
+/* Package card wave line drifts like water */
+.pkg-wave { overflow: hidden; }
+.pkg-wave path { animation: pkgWave 2.6s linear infinite; }
+.pkg:nth-child(2) .pkg-wave path { animation-duration: 2.2s; }
+.pkg:nth-child(3) .pkg-wave path { animation-duration: 3s; }
+.pkg:nth-child(4) .pkg-wave path { animation-duration: 2.4s; }
+@keyframes pkgWave { from { transform: translateX(0); } to { transform: translateX(50px); } }
+@media (prefers-reduced-motion: reduce) { .pkg-wave path { animation: none; } }
+
+/* Tile stickers: never white on a white photo edge */
+.tile .tile-sticker { background: var(--sb-lime); color: var(--sb-charcoal); box-shadow: 0 6px 14px rgba(35,31,32,.22); }
+.tile-lime .tile-sticker { background: var(--sb-charcoal); color: var(--sb-offwhite); }

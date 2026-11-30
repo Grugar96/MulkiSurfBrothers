@@ -101,7 +101,7 @@ export default function Home() {
       <section className="section" id="packages" aria-labelledby="pk-title" style={{ background: 'var(--sb-white)' }}>
         <div className="wrap">
           <div className="section-head">
-            <div><Wavy as="p" className="label eyebrow">{"Stay & Surf, per person"}</Wavy><h2 id="pk-title">How many days have you got?</h2></div>
+            <div><Wavy as="p" className="label eyebrow">{"Stay & Surf"}</Wavy><h2 id="pk-title">How many days have you got?</h2></div>
             <Link className="link-arrow" href="/packages">Compare all options</Link>
           </div>
           <PackageCards />
