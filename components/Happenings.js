@@ -1,4 +1,5 @@
 import Wavy from './Wavy';
+import Illo from './Illo';
 import { HAPPENINGS } from '@/lib/site';
 
 // Snake layout: first row left to right, second row right to left, joined by one hand-drawn route line
@@ -35,12 +36,13 @@ export default function Happenings() {
           <path pathLength="1" d={routePath(POS.slice(0, HAPPENINGS.length))} />
         </svg>
         <ol className="hp-list">
-          {HAPPENINGS.map(([time, cap, img, alt], i) => {
+          {HAPPENINGS.map(([time, cap, img, alt, ill], i) => {
             const [x, y, r, size] = POS[i] || [50, 50, 0, 's'];
             return (
               <li key={cap} className={`hp-print ${size}`} style={{ '--x': `${x}%`, '--y': `${y}%`, '--r': `${r}deg` }}>
                 <figure>
                   <img src={`/img/${img}`} alt={alt} loading="lazy" />
+                  {ill && <span className="hp-illo"><Illo name={ill} /></span>}
                   <figcaption><Wavy className="hp-time">{time}</Wavy><Wavy>{cap}</Wavy></figcaption>
                 </figure>
               </li>

@@ -2,22 +2,23 @@ import { SocialLink } from '@/components/Social';
 import Wavy from '@/components/Wavy';
 import { PageHero, WaveSection, PackageCards, PackageIncludes, BookingBand } from '@/components/Sections';
 import { PACKAGE_DAYS, PACKAGE_PRICE, MEALS, POLICY, wa } from '@/lib/site';
-import Doodle, { DoodleSvg } from '@/components/Doodle';
+import Doodle from '@/components/Doodle';
+import Illo from '@/components/Illo';
 
 export const metadata = { title: 'Stay & Surf packages', description: '3, 5, 7 and 10-day Stay & Surf packages in Mulki: camping or AC hostel with daily surf lessons, from ₹8,000 per person.' };
 
 const inr = (n) => '₹' + n.toLocaleString('en-IN');
 // media: drop a photo (.jpg) or a clip (.mp4) into public/img or public/video and point to it here.
 const DAY = [
-  ['Morning', 'Surf session', 'Two hours with your instructors: theory on the sand, drills, then into the water.', 'wave', '/img/beach-theory.jpg'],
-  ['After surf', 'Ice bath recovery', 'Cold plunge, then breakfast from the open kitchen or the meal plan.', 'snow', null],
+  ['Morning', 'Surf session', 'Two hours with your instructors: theory on the sand, drills, then into the water.', 'popup', '/img/beach-theory.jpg'],
+  ['After surf', 'Ice bath recovery', 'Cold plunge, then breakfast from the open kitchen or the meal plan.', 'icebath', null],
   ['Afternoon', 'Slow time', 'Cycling, hammocks, work on the Wi-Fi, or a paddle on the river.', 'cycle', '/img/kayak-river.jpg'],
-  ['Sunset', 'Beach evenings', 'Volleyball, football and the sun going down over the Arabian Sea.', 'sun', '/img/sunset-board.jpg'],
-  ['Night', 'Bonfire & music', 'Karaoke, movie nights and, from October to March, a night kayak on the glowing river.', 'fire', '/img/night-volley.jpg'],
+  ['Sunset', 'Beach evenings', 'Volleyball, football and the sun going down over the Arabian Sea.', 'sunset', '/img/sunset-board.jpg'],
+  ['Night', 'Bonfire & music', 'Karaoke, movie nights and, from October to March, a night kayak on the glowing river.', 'bonfire', '/img/night-volley.jpg'],
 ];
 
 function DayMedia({ src, alt, icon }) {
-  if (!src) return <div className="day-media day-empty"><DoodleSvg name={icon} /><span>photo coming soon</span></div>;
+  if (!src) return <div className="day-media day-empty"><Illo name={icon} /><span>photo coming soon</span></div>;
   if (src.endsWith('.mp4')) return <div className="day-media"><video src={src} muted loop playsInline autoPlay preload="metadata" aria-label={alt} /></div>;
   return <div className="day-media"><img src={src} alt={alt} loading="lazy" /></div>;
 }
@@ -25,7 +26,7 @@ function DayMedia({ src, alt, icon }) {
 export default function Packages() {
   return (
     <>
-      <PageHero band="band-lime" label="Stay & Surf packages" lines={['Stay. Surf.', 'Belong.']} doodle="sun"
+      <PageHero band="band-lime" label="Stay & Surf packages" lines={['Stay. Surf.', 'Belong.']} doodle="beach"
         lead="One price per person covers your bed and a surf lesson every day. Ice baths, cycles and bonfire nights come with it."
         img="/img/sunset-walk.jpg" alt="A surfer walking into the sea at sunset" />
       <WaveSection bg="--sb-offwhite" n={1}>
@@ -63,7 +64,7 @@ export default function Packages() {
               <li className="day-item reveal" key={t}>
                 <DayMedia src={media} alt={h} icon={icon} />
                 <div className="day-text">
-                  <div className="day-time"><span className="day-icon"><DoodleSvg name={icon} /></span><Wavy>{t}</Wavy></div>
+                  <div className="day-time"><span className="day-icon"><Illo name={icon} /></span><Wavy>{t}</Wavy></div>
                   <h3>{h}</h3><p>{p}</p>
                 </div>
               </li>

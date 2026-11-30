@@ -10,7 +10,7 @@ export const metadata = { title: 'About', description: 'Mulki Surf Brothers is a
 export default function About() {
   return (
     <>
-      <PageHero band="band-charcoal" label="About us" lines={['A community,', 'not a holiday ad.']} doodle="smile"
+      <PageHero band="band-charcoal" label="About us" lines={['A community,', 'not a holiday ad.']} doodle="fun"
         lead="We're a surf school and a riverside hostel in Mulki, on the strip of sand between the Shambhavi river and the sea."
         img="/img/falls-crew.jpg" alt="The Surf Brothers crew sitting together at a waterfall" />
       <WaveSection bg="--sb-offwhite" n={2}>

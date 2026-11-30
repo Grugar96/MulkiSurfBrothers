@@ -102,7 +102,7 @@ if fin_on:
 for p in placed: p['band'] = True
 
 # main illustrations; the nose is kept for small pieces when option 2 is on, the fin never gets them
-HERO = ['ride', 'popup', 'jeep', 'bonfire', 'peacock', 'temple', 'falls', 'kayak']
+HERO = ['ride', 'popup', 'jeep', 'bonfire', 'peacock', 'temple', 'falls', 'kayak', 'bio']
 NOROT = {'jeep', 'car', 'scooty', 'auto', 'temple', 'falls', 'well', 'camp', 'bumpy', 'cook', 'icebath'}
 order = HERO[:] + [n for n in ICONS if n not in HERO]
 random.shuffle(order)
@@ -111,7 +111,7 @@ ZONES = {'kayak': (0.0, 0.36), 'skate': (0.36, 0.66), 'popup': (0.64, 1.0),
          'ride': (0.0, 0.36), 'crash': (0.64, 1.0),
          'jeep': (0.0, 0.34), 'scooty': (0.3, 0.55), 'car': (0.5, 0.75), 'auto': (0.68, 1.0), 'bumpy': (0.36, 0.66), 'cycle': (0.0, 0.5),
          'dance': (0.0, 0.36), 'meet': (0.36, 0.66), 'fun': (0.64, 1.0), 'warmup': (0.0, 0.5),
-         'beach': (0.5, 1.0), 'sunset': (0.0, 0.5)}
+         'beach': (0.5, 1.0), 'sunset': (0.0, 0.5), 'bio': (0.36, 0.7), 'falls': (0.0, 0.5)}
 order.sort(key=lambda n: 0 if n in HERO else (1 if n in ZONES else 2))
 block = np.zeros_like(occ)
 if fin_on:
@@ -130,7 +130,13 @@ for name in order:
     free = fftconvolve(zm, md[::-1, ::-1].astype(np.float32), mode='valid') < 0.5
     if not free.any(): print('FAIL', name, file=sys.stderr); sys.exit(1)
     iy, ix = np.nonzero(free)
-    k = int(np.argmin(iy + 0.08 * np.abs(ix + md.shape[1] / 2 - nx / 2) + np.random.uniform(0, 3, len(iy))))
+    if os.environ.get('SNUG'):
+        # snug fit: prefer spots where the shape's outline touches the most already-used space
+        ring = binary_dilation(md, iterations=3) & ~md
+        contact = fftconvolve(zm, ring[::-1, ::-1].astype(np.float32), mode='valid')[iy, ix]
+        k = int(np.argmax(contact + np.random.uniform(0, 2, len(iy)) - 0.02 * iy))
+    else:
+        k = int(np.argmin(iy + 0.08 * np.abs(ix + md.shape[1] / 2 - nx / 2) + np.random.uniform(0, 3, len(iy))))
     put(name, size, rot, iy[k], ix[k], md, False)
     y0, x0 = iy[k], ix[k]
     mo[y0:y0 + md.shape[0], x0:x0 + md.shape[1]] = np.maximum(mo[y0:y0 + md.shape[0], x0:x0 + md.shape[1]], md)

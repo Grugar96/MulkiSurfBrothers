@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { LB_VIEWBOX, LB_ROT, LB_ITEMS, LB_FILLERS, LB_FILLER_MARKUP } from '@/lib/lifestyleBoard';
+import { LB_VIEWBOX, LB_ROT, LB_ITEMS, LB_FILLERS } from '@/lib/lifestyleBoard';
+import { ILLOS, ILLO_FILLERS } from '@/lib/illustrations';
 
 // "More than a pop-up": a surfboard made only of illustrations of life at Mulki Surf Brothers.
 // When it scrolls into view the moments pop in one by one, then the small shells, stars and dots fill the gaps.
@@ -21,26 +22,26 @@ export default function LifestyleBoard({ paper = 'var(--sb-offwhite)', className
   const mainsEnd = LB_ITEMS.length * STEP;
   return (
     <figure ref={ref} className={`lb${on ? ' in' : ''} ${className}`} style={{ '--lb-paper': paper }}>
-      <svg viewBox={LB_VIEWBOX} role="img" aria-label={`A surfboard made of life at Mulki Surf Brothers: ${LB_ITEMS.map((i) => i.l.toLowerCase()).join(', ')}`}>
+      <svg viewBox={LB_VIEWBOX} role="img" aria-label={`A surfboard made of life at Mulki Surf Brothers: ${LB_ITEMS.map((i) => ILLOS[i.n].l.toLowerCase()).join(', ')}`}>
         <g transform={`rotate(${LB_ROT})`}>
           {LB_FILLERS.map((f, k) => (
-            <g key={'f' + k} className={`lb-fill${f.b ? ' band' : ''}`} style={{ '--d': `${mainsEnd * 0.35 + (k % 40) * 22}ms`, '--c1': f.c }}>
-              <g transform={`translate(${f.x} ${f.y}) rotate(${f.r}) scale(${f.s}) translate(-50 -50)`} dangerouslySetInnerHTML={{ __html: LB_FILLER_MARKUP[f.n] }} />
+            <g key={'f' + k} className={`lb-fill${f.b ? ' band' : ''}`} style={{ '--d': `${mainsEnd * 0.35 + (k % 40) * 22}ms`, '--c1': ILLO_FILLERS[f.n].c }}>
+              <g transform={`translate(${f.x} ${f.y}) rotate(${f.r}) scale(${f.s}) translate(-50 -50)`} dangerouslySetInnerHTML={{ __html: ILLO_FILLERS[f.n].m }} />
             </g>
           ))}
           {LB_ITEMS.map((it, k) => (
-            <g key={it.n} className={`lb-item lb-n-${it.n}`} style={{ '--d': `${k * STEP}ms`, '--c1': it.c[0], '--c2': it.c[1], '--c3': it.c[2] }}
+            <g key={it.n} className={`lb-item lb-n-${it.n}`} style={{ '--d': `${k * STEP}ms`, '--c1': ILLOS[it.n].c[0], '--c2': ILLOS[it.n].c[1], '--c3': ILLOS[it.n].c[2] }}
               onPointerEnter={() => setTip(k)} onPointerLeave={() => setTip((t) => (t === k ? null : t))} onClick={() => setTip(k)}>
               <g transform={`translate(${it.x} ${it.y}) rotate(${it.r}) scale(${it.s}) translate(-50 -50)`}>
-                <title>{it.l}</title>
+                <title>{ILLOS[it.n].l}</title>
                 <rect x="-4" y="-4" width="108" height="108" fill="transparent" />
-                <g className="lb-art" dangerouslySetInnerHTML={{ __html: it.m }} />
+                <g className="lb-art" dangerouslySetInnerHTML={{ __html: ILLOS[it.n].m }} />
               </g>
             </g>
           ))}
           {tip !== null && (
             <g className="lb-tip" transform={`translate(${LB_ITEMS[tip].x} ${LB_ITEMS[tip].y + LB_ITEMS[tip].s * 50 + 22}) rotate(${-LB_ROT})`} aria-hidden="true">
-              <text textAnchor="middle">{LB_ITEMS[tip].l}</text>
+              <text textAnchor="middle">{ILLOS[LB_ITEMS[tip].n].l}</text>
             </g>
           )}
         </g>

@@ -3,12 +3,17 @@
 # "k" marks knock-outs painted in the paper colour. Figures follow the Warli style used across the site.
 import math
 
-def fig(x, y, s=1.0, arms='down', legs='stand', sw=3.4):
+def fig(x, y, s=1.0, arms='down', legs='stand', sw=3.4, female=False, cls='f', scls='s'):
     """Warli figure: round head, two triangles meeting at the waist, stick limbs."""
     o = []
-    o.append(f'<circle class="f" cx="{x}" cy="{y}" r="{5*s:.1f}"/>')
-    o.append(f'<path class="f" d="M{x-8*s:.1f} {y+7*s:.1f}H{x+8*s:.1f}L{x:.1f} {y+19*s:.1f}Z"/>')
-    o.append(f'<path class="f" d="M{x:.1f} {y+19*s:.1f}L{x-7*s:.1f} {y+30*s:.1f}H{x+7*s:.1f}Z"/>')
+    o.append(f'<circle class="{cls}" cx="{x}" cy="{y}" r="{5*s:.1f}"/>')
+    if female:
+        o.append(f'<circle class="{cls}" cx="{x+4.6*s:.1f}" cy="{y-3.6*s:.1f}" r="{3.3*s:.1f}"/>')
+    o.append(f'<path class="{cls}" d="M{x-8*s:.1f} {y+7*s:.1f}H{x+8*s:.1f}L{x:.1f} {y+19*s:.1f}Z"/>')
+    if female:
+        o.append(f'<path class="{cls}" d="M{x:.1f} {y+18*s:.1f}L{x-10*s:.1f} {y+32*s:.1f}H{x+10*s:.1f}Z"/>')
+    else:
+        o.append(f'<path class="{cls}" d="M{x:.1f} {y+19*s:.1f}L{x-7*s:.1f} {y+30*s:.1f}H{x+7*s:.1f}Z"/>')
     A = {
         'down':  [(-12, 18, -11, 25), (12, 18, 11, 25)],
         'up':    [(-14, -2, -11, -10), (14, -2, 11, -10)],
@@ -21,7 +26,7 @@ def fig(x, y, s=1.0, arms='down', legs='stand', sw=3.4):
     }[arms]
     w = sw * s
     for (ax, ay, bx, by), side in zip(A, (-1, 1)):
-        o.append(f'<path class="s" stroke-width="{w:.1f}" d="M{x+side*8*s:.1f} {y+7*s:.1f}L{x+ax*s:.1f} {y+ay*s:.1f}L{x+bx*s:.1f} {y+by*s:.1f}"/>')
+        o.append(f'<path class="{scls}" stroke-width="{w:.1f}" d="M{x+side*8*s:.1f} {y+7*s:.1f}L{x+ax*s:.1f} {y+ay*s:.1f}L{x+bx*s:.1f} {y+by*s:.1f}"/>')
     L = {
         'stand':  [(-8, 44, -8, 44), (8, 44, 8, 44)],
         'run':    [(-14, 37, -19, 44), (9, 38, 12, 45)],
@@ -30,7 +35,9 @@ def fig(x, y, s=1.0, arms='down', legs='stand', sw=3.4):
         'kick':   [(-8, 44, -8, 44), (16, 33, 24, 30)],
     }[legs]
     for (ax, ay, bx, by), side in zip(L, (-1, 1)):
-        o.append(f'<path class="s" stroke-width="{w:.1f}" d="M{x+side*7*s:.1f} {y+30*s:.1f}L{x+ax*s:.1f} {y+ay*s:.1f}L{x+bx*s:.1f} {y+by*s:.1f}"/>')
+        hx = (6 if female else 7) * s
+        hy = (32 if female else 30) * s
+        o.append(f'<path class="{scls}" stroke-width="{w:.1f}" d="M{x+side*hx:.1f} {y+hy:.1f}L{x+ax*s:.1f} {y+ay*s:.1f}L{x+bx*s:.1f} {y+by*s:.1f}"/>')
     return ''.join(o)
 
 def board(cx, cy, w, h=7, rot=0):
@@ -59,29 +66,37 @@ def _():
 
 @icon('dance', 'Dance nights')
 def _():
-    return fig(33, 20, 1.05, 'up', 'run') + fig(67, 22, 1.05, 'side', 'kick') + '<circle class="f" cx="50" cy="10" r="2.5"/><circle class="f" cx="84" cy="12" r="2"/>'
+    return fig(33, 20, 1.05, 'up', 'run', female=True) + fig(67, 22, 1.05, 'side', 'kick') + '<circle class="f" cx="50" cy="10" r="2.5"/><circle class="f" cx="84" cy="12" r="2"/>'
 
 @icon('jeep', 'Jeep rides')
 def _():
-    return ('<path class="f" d="M14 40C24 33 62 32 80 37C62 43 24 44 14 40Z"/>'
-            '<path class="s" stroke-width="4" d="M20 60L22 44H52L54 60M66 56L72 42"/>'
-            '<path class="f" d="M8 60H62L66 55H88L93 63V76H8Z"/>'
-            '<circle class="k" cx="27" cy="77" r="12.5"/><circle class="k" cx="76" cy="77" r="12.5"/>'
-            '<circle class="f" cx="27" cy="77" r="10"/><circle class="f" cx="76" cy="77" r="10"/>'
-            '<circle class="k" cx="27" cy="77" r="3.5"/><circle class="k" cx="76" cy="77" r="3.5"/>'
-            '<path class="k" stroke-width="2.5" d="M70 63H88M70 69H88"/>')
+    return ('<rect class="f2" x="12" y="76" width="16" height="20" rx="4"/><rect class="f2" x="72" y="76" width="16" height="20" rx="4"/>'
+            '<path class="s2" stroke-width="4" d="M24 40V14H76V40M24 22H76"/>'
+            '<rect class="f2" x="12" y="28" width="9" height="7" rx="2"/><rect class="f2" x="79" y="28" width="9" height="7" rx="2"/>'
+            '<path class="f" d="M20 38H80L86 46V72H14V46Z"/>'
+            '<path class="s2" stroke-width="2.6" d="M20 38H80L86 46V72H14V46ZM16 46H84"/>'
+            '<rect class="f2" x="35" y="50" width="30" height="20" rx="4"/>'
+            '<path class="f" d="M38 54H62M38 58H62M38 62H62M38 66H62" stroke="#FFFFFF" stroke-width="2"/>'
+            '<circle class="f2" cx="25" cy="57" r="7.5"/><circle class="k" cx="25" cy="57" r="4.5"/>'
+            '<circle class="f2" cx="75" cy="57" r="7.5"/><circle class="k" cx="75" cy="57" r="4.5"/>'
+            '<rect class="f3" x="19" y="66" width="10" height="3.5" rx="1"/><rect class="f3" x="71" y="66" width="10" height="3.5" rx="1"/>'
+            '<rect class="f2" x="6" y="72" width="88" height="9" rx="2"/><rect class="k" x="40" y="73.5" width="20" height="6" rx="1"/>')
 
 @icon('wakeup', 'Wake-up call')
 def _():
-    return ('<circle class="s" stroke-width="6" cx="50" cy="56" r="26"/>'
-            '<path class="s" stroke-width="5" d="M50 56V40M50 56L61 63"/>'
-            '<path class="f" d="M22 34A12 12 0 0 1 38 22Z"/><path class="f" d="M78 34A12 12 0 0 0 62 22Z"/>'
-            '<path class="s" stroke-width="5" d="M32 82L26 90M68 82L74 90"/>'
-            '<path class="s" stroke-width="3" d="M14 50h-6M92 50h-6M10 38l-5-3M90 38l5-3"/>')
+    return ('<path class="f" d="M18 56C18 46 24 42 32 42H68C76 42 82 46 82 56V62C82 72 76 76 68 76H32C24 76 18 72 18 62Z"/>'
+            '<ellipse class="f2" cx="19" cy="59" rx="6" ry="16"/><ellipse class="f2" cx="81" cy="59" rx="6" ry="16"/>'
+            '<ellipse class="k" cx="19" cy="59" rx="2.5" ry="8"/><ellipse class="k" cx="81" cy="59" rx="2.5" ry="8"/>'
+            '<path class="k" stroke-width="1.6" d="M30 48V70M36 46V72M42 46V72M58 46V72M64 46V72M70 48V70"/>'
+            '<rect class="f3" x="45" y="55" width="10" height="8" rx="2"/>'
+            '<path class="f2" d="M30 76H40V80H30ZM60 76H70V80H60Z"/>'
+            '<path class="s3" stroke-width="3.5" d="M38 30V12L52 9V27M64 22V8"/>'
+            '<ellipse class="f3" cx="34.5" cy="30.5" rx="5" ry="4"/><ellipse class="f3" cx="48.5" cy="27.5" rx="5" ry="4"/><ellipse class="f3" cx="60.5" cy="23" rx="4.5" ry="3.6"/>'
+            '<path class="s3" stroke-width="3.5" d="M8 48q-6 11 0 22M2 42q-9 17 0 34M92 48q6 11 0 22M98 42q9 17 0 34"/>')
 
 @icon('warmup', 'Warm-up')
 def _():
-    return fig(50, 14, 1.25, 'up', 'lunge')
+    return fig(50, 14, 1.25, 'up', 'lunge', female=True)
 
 @icon('popup', 'Pop-up!')
 def _():
@@ -91,15 +106,15 @@ def _():
 def _():
     return ('<path class="f" d="M2 96C22 94 32 66 52 46C66 32 90 34 92 52C93 62 80 64 78 56C76 50 82 48 86 51C86 72 90 86 100 96Z"/>'
             '<path class="k" stroke-width="3" d="M40 70C46 58 56 48 66 44"/>'
-            + board(40, 46, 34, 4.5, -18) + fig(40, 10, 0.8, 'out', 'crouch'))
+            + board(40, 46, 34, 4.5, -18) + fig(40, 10, 0.8, 'out', 'crouch', female=True))
 
 @icon('meet', 'New friends')
 def _():
-    return fig(32, 18, 1.1, 'shakeR', 'stand') + fig(68, 18, 1.1, 'shakeL', 'stand') + '<path class="s" stroke-width="3" d="M46 6l3 5M54 6l-3 5M50 2v6"/>'
+    return fig(32, 18, 1.1, 'shakeR', 'stand', female=True) + fig(68, 18, 1.1, 'shakeL', 'stand') + '<path class="s" stroke-width="3" d="M46 6l3 5M54 6l-3 5M50 2v6"/>'
 
 @icon('fun', 'Good times')
 def _():
-    return fig(22, 26, 0.85, 'up', 'run') + fig(50, 14, 0.95, 'up', 'kick') + fig(78, 26, 0.85, 'up', 'run')
+    return fig(22, 26, 0.85, 'up', 'run') + fig(50, 14, 0.95, 'up', 'kick', female=True) + fig(78, 26, 0.85, 'up', 'run', female=True)
 
 @icon('archery', 'Archery')
 def _():
@@ -137,7 +152,7 @@ def _():
     # seated paddler in a pointed hull with a cockpit, double-bladed paddle across, ripples: clearly not a surfboard
     return ('<path class="s" stroke-width="4" d="M14 30L86 62"/>'
             '<path class="f" d="M6 24L20 26L18 38L4 34Z"/><path class="f" d="M80 58L94 62L92 74L78 70Z"/>'
-            '<circle class="f2" cx="50" cy="30" r="6"/><path class="f2" d="M40 38H60L50 54Z"/>'
+            '<circle class="f2" cx="50" cy="30" r="6"/><circle class="f2" cx="55.5" cy="25.5" r="4"/><path class="f2" d="M40 38H60L50 54Z"/>'
             '<path class="f" d="M2 58C18 52 34 50 50 50C66 50 82 52 98 58C84 70 66 72 50 72C34 72 16 70 2 58Z"/>'
             '<path class="k" d="M36 56C40 52 60 52 64 56C60 58 40 58 36 56Z"/>'
             '<path class="s2" stroke-width="3.4" d="M40 38L30 44M60 38L68 48"/>'
@@ -145,9 +160,13 @@ def _():
 
 @icon('skate', 'Surfskate')
 def _():
-    return ('<path class="f" d="M8 64C8 58 14 57 20 60H80C86 57 92 58 92 64C92 68 86 70 80 68H20C14 70 8 68 8 64Z"/>'
-            '<circle class="f" cx="27" cy="77" r="7"/><circle class="f" cx="73" cy="77" r="7"/>'
-            + fig(50, 6, 0.95, 'out', 'crouch'))
+    return ('<g transform="rotate(-10 50 56)">'
+            '<path class="f" d="M4 50C4 42 10 40 16 44L23 48H77L84 44C90 40 96 42 96 50C96 55 92 58 86 58H14C8 58 4 55 4 50Z"/>'
+            '<path class="k" stroke-width="2.2" d="M24 52H76"/>'
+            '<path class="f2" d="M24 58H38L35 64H27ZM62 58H76L73 64H65Z"/>'
+            '<circle class="f3" cx="25" cy="69" r="6.5"/><circle class="f3" cx="37" cy="69" r="6.5"/><circle class="f3" cx="63" cy="69" r="6.5"/><circle class="f3" cx="75" cy="69" r="6.5"/>'
+            '<circle class="k" cx="25" cy="69" r="2"/><circle class="k" cx="37" cy="69" r="2"/><circle class="k" cx="63" cy="69" r="2"/><circle class="k" cx="75" cy="69" r="2"/>'
+            '</g><path class="s" stroke-width="3" d="M6 80H24M10 88H30M2 72H14"/>')
 
 @icon('sunset', 'Sunsets')
 def _():
@@ -314,6 +333,16 @@ def _():
             '<path class="f" d="M4 90C20 80 80 80 96 90C80 99 20 99 4 90Z"/><path class="k" stroke-width="2.5" d="M28 90q6-4 12 0t12 0t12 0"/>'
             '<circle class="f" cx="18" cy="78" r="4"/><circle class="f" cx="84" cy="78" r="4"/><circle class="f" cx="12" cy="70" r="2.5"/><circle class="f" cx="90" cy="70" r="2.5"/>')
 
+@icon('bio', 'Bioluminescence')
+def _():
+    return ('<path class="f2" d="M18 14A10 10 0 1 0 28 26A8 8 0 1 1 18 14Z"/>'
+            '<path class="f2" d="M2 46C18 38 34 38 50 44C66 50 82 50 98 42V88C98 93 94 97 88 97H12C6 97 2 93 2 88Z"/>'
+            '<path class="s" stroke-width="3.2" d="M10 60q8-6 16 0t16 0M58 72q8-6 16 0t16 0M14 84q8-6 16 0t16 0"/>'
+            '<path class="s3" stroke-width="4.5" d="M86 4L60 58"/><path class="f3" d="M62 52L54 70L50 64L56 50Z"/>'
+            '<circle class="f" cx="50" cy="72" r="3.5"/><circle class="f" cx="60" cy="74" r="2.6"/><circle class="f" cx="44" cy="66" r="2.4"/><circle class="f" cx="56" cy="80" r="2.2"/>'
+            '<circle class="f" cx="30" cy="70" r="1.8"/><circle class="f" cx="76" cy="62" r="1.8"/><circle class="f" cx="84" cy="82" r="2"/><circle class="f" cx="22" cy="92" r="1.6"/>'
+            '<circle class="f2" cx="44" cy="12" r="1.8"/><circle class="f2" cx="66" cy="20" r="1.6"/><circle class="f2" cx="36" cy="26" r="1.4"/>')
+
 @icon('crash', 'Crashing waves')
 def _():
     return ('<path class="f" d="M2 92C20 90 30 64 48 44C62 28 88 28 92 46C95 58 80 62 78 54C76 46 84 44 88 48C88 70 92 84 100 92Z"/>'
@@ -334,15 +363,16 @@ FILLERS = {
 
 # close-to-life colours for the colourful lifestyle board (breaks the brand palette on purpose)
 COLORS = {
-    'chai': ('#9C5A2E',), 'dance': ('#C8553D',), 'jeep': ('#55595C',), 'wakeup': ('#D64545',),
-    'warmup': ('#E07B39',), 'popup': ('#2E86AB',), 'ride': ('#1F78A8',), 'meet': ('#2A9D8F',),
-    'fun': ('#7B5EA7',), 'archery': ('#D64545',), 'shuttle': ('#2F7D4F',), 'volley': ('#E2A90F',),
-    'cricket': ('#B5793A',), 'cycle': ('#1F6F8B',), 'kayak': ('#E8772E', '#1F6F8B'), 'skate': ('#8E5A9B',),
-    'sunset': ('#F08A24',), 'beach': ('#3E8E41',), 'temple': ('#9E4A2C',),
+    'chai': ('#9C5A2E',), 'dance': ('#C8553D',), 'jeep': ('#FFFFFF', '#231F20', '#F2A33A'), 'wakeup': ('#2B2D2F', '#8A9096', '#F26B21'),
+    'warmup': ('#D96A22',), 'popup': ('#2E86AB',), 'ride': ('#1F78A8',), 'meet': ('#25998B',),
+    'fun': ('#7B5EA7',), 'archery': ('#D64545',), 'shuttle': ('#2F7D4F',), 'volley': ('#B0830C',),
+    'cricket': ('#B5793A',), 'cycle': ('#1F6F8B',), 'kayak': ('#E8772E', '#1F6F8B'), 'skate': ('#8E5A9B', '#8A9096', '#F2C12E'),
+    'sunset': ('#D3700E',), 'beach': ('#3E8E41',), 'temple': ('#9E4A2C',),
     'scooty': ('#2C7FB8', '#231F20', '#F2C12E'), 'car': ('#C0392B',), 'auto': ('#F2C12E', '#231F20'),
     'cook': ('#A87B1C',), 'camp': ('#2E8B57',), 'bonfire': ('#E8562A', '#7A4A2A', '#F6C445'),
-    'icebath': ('#4FA3D9',), 'well': ('#B5651D',), 'icecream': ('#E07A9A',), 'starfish': ('#E8664B',),
-    'shells': ('#C9965B',), 'dog': ('#8B5A2B',), 'cat': ('#6D6875',), 'peacock': ('#1B5FA8', '#2E8B57'),
-    'bumpy': ('#8B5A2B',), 'prawn': ('#F07F5A',), 'fish': ('#C8782A',), 'falls': ('#3B96B5',), 'crash': ('#1F6F8B',),
+    'icebath': ('#2D91D2',), 'well': ('#B5651D',), 'icecream': ('#DA6187',), 'starfish': ('#E75E42',),
+    'shells': ('#B77E3C',), 'dog': ('#8B5A2B',), 'cat': ('#6D6875',), 'peacock': ('#1B5FA8', '#2E8B57'),
+    'bumpy': ('#8B5A2B',), 'prawn': ('#EC5B2B',), 'fish': ('#C8782A',), 'falls': ('#3B96B5',), 'crash': ('#1F6F8B',),
+    'bio': ('#3FD8E8', '#13294B', '#E8772E'),
 }
 FILLER_COLORS = {'mstar': '#E8664B', 'mshell': '#C9965B', 'mwave': '#3B96B5', 'mdots': '#E2A90F', 'mleaf': '#3E8E41', 'mspark': '#F2C12E'}

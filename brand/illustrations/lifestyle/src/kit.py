@@ -13,7 +13,7 @@ def inks_css(sel, ink, knock):
     c = ink if isinstance(ink, (tuple, list)) else (ink,)
     c1, c2 = c[0], (c[1] if len(c) > 1 else c[0]); c3 = c[2] if len(c) > 2 else c2
     return (f'{sel}.f{{fill:{c1}}}{sel}.f2{{fill:{c2}}}{sel}.f3{{fill:{c3}}}'
-            f'{sel}.s{{fill:none;stroke:{c1};stroke-linecap:round;stroke-linejoin:round}}{sel}.s2{{fill:none;stroke:{c2};stroke-linecap:round;stroke-linejoin:round}}'
+            f'{sel}.s{{fill:none;stroke:{c1};stroke-linecap:round;stroke-linejoin:round}}{sel}.s2{{fill:none;stroke:{c2};stroke-linecap:round;stroke-linejoin:round}}{sel}.s3{{fill:none;stroke:{c3};stroke-linecap:round;stroke-linejoin:round}}'
             f'{sel}.k{{fill:{knock};stroke:none}}{sel}.k[stroke-width]{{fill:none;stroke:{knock};stroke-linecap:round}}')
 
 def icon_svg(name, ink, knock, size=512, fn=None):

@@ -15,32 +15,39 @@ board/lifestyle-board-animated.mp4     the moments pop in one by one, then the s
                                        keeps a gentle in-place loop. 1080×1350, 7 s (same animation as the website)
 board/lifestyle-board-light|dark(.png/.svg, + -transparent)   on-palette alternates (brand colours only)
 board/board-shape.svg                  the plain slim board shape, as a container or mask
-icons/color/<name>-color.svg|.png      38 illustrations in close-to-life colours (PNG 512 px, transparent)
+icons/color/<name>-color.svg|.png      39 illustrations in close-to-life colours (PNG 512 px, transparent)
 icons/light/<name>-light.svg|.png      same, charcoal paint, for off-white
 icons/dark/<name>-dark.svg|.png        same, off-white paint, for Deep Ocean / Charcoal / footage
 lifestyle-icons-sheet-color|light|dark.png   contact sheets with every name
 src/                                   the generator (see "Rebuilding" below)
 ```
 
-### The 38 moments
-Chai · dance nights · jeep rides · wake-up call · warm-up · pop-up · riding waves · new friends · good times · archery ·
+### The 39 moments
+Chai · dance nights · jeep rides · wake-up call (loud music on a speaker) · warm-up · pop-up · riding waves · new friends · good times · archery ·
 badminton · volleyball · beach cricket · cycle to town · kayaking · surfskate · sunsets · Sasihitlu beach · temple visits ·
 scooty rides · road trips (car) · auto rides · cooking together · camping · bonfires · ice baths · well-water bath ·
 ice cream · starfish · shells · beach dogs · house cats · peacocks · bumpy roads · prawn ghee roast · fish tawa fry ·
-waterfall days · crashing waves.
+waterfall days · bioluminescence · crashing waves.
 
 ## Illustration style
 - Same family as the Warli-inspired figures: people are two triangles meeting at the waist, a round head and stick limbs.
   Objects are solid, flat shapes with a few knock-out lines (the background colour cut through them), never outlines-only.
 - Drawn on a 100×100 grid. They read down to about 60 px; below that use them only as texture.
+- **Women and men both:** about half the people are Warli women (a hair bun at the back of the head and a wider,
+  longer skirt triangle): dancing, warm-up, riding waves, new friends, good times and kayaking.
+- Drawn from the real thing where we can: the jeep is our white jeep seen from the front; the wake-up call is the
+  loud music from a JBL-style cylinder speaker; surfskate is just the board (a rider on it looked too small).
 - Look-alikes must stay clearly different: the kayak has a pointed hull, a cockpit, a seated paddler and a double paddle,
   so it can't be mistaken for the pop-up surfer on a board.
+- **Contrast:** each illustration's strongest colour must reach at least 3:1 against off-white (#F5F3EC). Light colours are
+  deepened within the same hue to get there (e.g. volleyball yellow #B0830C, sunset orange #D3700E).
 - No emoji, no stock icon packs. New moments get drawn in this same style (add them to `src/icons.py`).
 
 ## Colour: the one exception to the brand palette
 The lifestyle board and the `icons/color` set **deliberately break the brand palette** (approved by Guru, 30 Nov 2026):
 each moment is drawn in roughly its real colour so the board reads as joyful and full of life:
-- fire-coloured bonfire with brown logs;
+- fire-coloured bonfire with brown logs, white jeep with black details;
+- bioluminescence as cyan glow in navy night water;
 - green palm, red alarm clock, orange kayak;
 - yellow-and-black auto, peacock blue with a green tail;
 - coral prawn, pink ice cream, laterite temple.
@@ -86,17 +93,25 @@ brand palette still applies. The on-palette `light`/`dark` boards remain for pla
 - An Instagram post or carousel cover ("more than a pop-up"), the first slide of a lifestyle recap, a reel cover.
 - **Reveal reel** (planned): real footage of each moment transitions into its illustration, then it speeds up and the
   board completes, ending on the caption. Use `icons/color/*` for each moment and the board files for the finish.
-- The website, merch and stickers. Single illustrations work as small spot icons in "what's included" lists, maps and
-  itineraries.
+- **The website uses them everywhere**, always in their own colours, via `<Illo name="…" />` (`components/Illo.js`):
+  - page-hero badges;
+  - the "what you can do" tiles and the stickers on the "Everything that happens here" photo prints;
+  - "what's included" lists (matched by words in `ILLO_RULES` in `components/Sections.js`);
+  - the packages "how a day goes" plan;
+  - the booking tabs and extras.
+  The map pins keep the small painted icons.
+- Merch and stickers.
 - Max one board per post. Don't put it over footage; use the transparent version on a calm off-white area.
 
 ## Rebuilding (after adding or changing an illustration)
 Needs Python 3 with numpy, scipy, matplotlib and Pillow, plus Node with Playwright. Run everything inside `src/`.
 1. `python3 masks.py` then `node maskshot.js` renders each illustration's silhouette into `mask/`.
 2. `python3 pack3.py <seed> <hero-size> <size> edge,slim es` packs the board. It fails if something doesn't fit, so try
-   a few seeds and step the sizes down: the current board is `pack3.py 11 130 96 edge,slim es`. Look-alike zones are in
+   a few seeds and step the sizes down. Set `SNUG=1` so each illustration goes where it fits most snugly (spreads them along
+   the whole board instead of leaving the tail to fillers): the current board is `SNUG=1 pack3.py 5 128 94 edge,slim es`. Look-alike zones are in
    `ZONES`. Don't pass the `nosetail` option; it adds the tail row and fin we dropped.
 3. `python3 kit.py layout-es.json ..` writes the SVGs, then `node kitpng.js` writes the PNGs and contact sheets
    (fonts come from `brand/fonts/`). Delete the contact-sheet HTML files it leaves behind.
-4. `python3 webdata.py` regenerates `lib/lifestyleBoard.js` for the website.
+4. `python3 webdata.py` regenerates `lib/illustrations.js` (every illustration with its colours, used across the site
+   through `components/Illo.js`) and `lib/lifestyleBoard.js` (the board layout).
 5. The animated MP4 is recorded from the website's About page, frame by frame, with Playwright (30 fps, 7 s).

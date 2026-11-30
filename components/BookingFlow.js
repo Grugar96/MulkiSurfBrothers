@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Wavy from './Wavy';
 import { DoodleSvg } from './Doodle';
+import Illo from './Illo';
 import { wa, ROOMS, PACKAGE_DAYS, PACKAGE_PRICE, SURF_BUNDLES, PRIVATE_SESSION, MEALS, KAYAK, SKATE_HOUR, isGlowSeason, WEEKDAY_OFFER, ADVANCE_PER_PERSON, groupSurfPrice } from '@/lib/site';
 
 // Four short steps: what & how long → when & who → make it yours → details & pay.
@@ -201,8 +202,8 @@ export default function BookingFlow() {
             <section aria-labelledby="bk-h0">
               <h2 id="bk-h0">What are you booking?</h2>
               <div className="bk-tabs" role="tablist">
-                <button type="button" role="tab" aria-selected={type === 'stay'} onClick={() => setType('stay')}><DoodleSvg name="house" /> Stay &amp; Surf</button>
-                <button type="button" role="tab" aria-selected={type === 'surf'} onClick={() => setType('surf')}><DoodleSvg name="board" /> Surf only</button>
+                <button type="button" role="tab" aria-selected={type === 'stay'} onClick={() => setType('stay')}><Illo name="camp" /> Stay &amp; Surf</button>
+                <button type="button" role="tab" aria-selected={type === 'surf'} onClick={() => setType('surf')}><Illo name="popup" /> Surf only</button>
               </div>
               {type === 'stay' ? (
                 <>
@@ -291,27 +292,27 @@ export default function BookingFlow() {
               <h3 className="bk-h3">Extras <span className="muted small">optional</span></h3>
               <ul className="bk-extras">
                 <li className={`featured${extras.night ? ' on' : ''}`}>
-                  <span className="bk-x-icon"><DoodleSvg name="sparkle" /></span>
+                  <span className="bk-x-icon"><Illo name="bio" /></span>
                   <div><b>Night kayak <Wavy className="bk-only">only with Surf Brothers</Wavy></b>{glow && <span className="bk-glow">✦ glow season: good chance of bioluminescence</span>}<p>Paddle the Shambhavi after dark. {glow ? 'It’s bioluminescence season: on dark nights every stroke can light the water blue.' : 'Bioluminescence season is usually October to March.'} Timing follows the tide.</p></div>
                   <span className="bk-x-price">{inr(KAYAK.night)}<small>/person</small></span>
                   <button type="button" className="bk-toggle" aria-pressed={extras.night} onClick={() => toggle('night')}><span className="sr-only">Add night kayak</span></button>
                 </li>
                 {moonNight && (
                   <li className={extras.moon ? 'on' : ''}>
-                    <span className="bk-x-icon"><DoodleSvg name="sun" /></span>
+                    <span className="bk-x-icon"><Illo name="kayak" /></span>
                     <div><b>Full-moon kayak</b><p>Full moon on {fmt(moonNight)}. We go out that night or the nights either side, depending on cloud. Same price as a night trip.</p></div>
                     <span className="bk-x-price">{inr(KAYAK.moon)}<small>/person</small></span>
                     <button type="button" className="bk-toggle" aria-pressed={extras.moon} onClick={() => toggle('moon')}><span className="sr-only">Add full-moon kayak</span></button>
                   </li>
                 )}
                 <li className={extras.skate ? 'on' : ''}>
-                  <span className="bk-x-icon"><DoodleSvg name="wave" /></span>
+                  <span className="bk-x-icon"><Illo name="skate" /></span>
                   <div><b>Surfskate session</b><p>A skateboard that turns like a surfboard. Repeat your turns and pumping on land, so they come easier in the water.{extras.skate && <span className="bk-inline"> Hours: <Stepper value={skateHours} set={setSkateHours} max={5} label="hours" /></span>}</p></div>
                   <span className="bk-x-price">{inr(SKATE_HOUR)}<small>/hr</small></span>
                   <button type="button" className="bk-toggle" aria-pressed={extras.skate} onClick={() => toggle('skate')}><span className="sr-only">Add surfskate session</span></button>
                 </li>
                 <li className={extras.day ? 'on' : ''}>
-                  <span className="bk-x-icon"><DoodleSvg name="kayak" /></span>
+                  <span className="bk-x-icon"><Illo name="kayak" /></span>
                   <div><b>Morning kayak</b><p>Through the mangroves on the river. Timing follows the tide.</p></div>
                   <span className="bk-x-price">{inr(KAYAK.day)}<small>/person</small></span>
                   <button type="button" className="bk-toggle" aria-pressed={extras.day} onClick={() => toggle('day')}><span className="sr-only">Add morning kayak</span></button>

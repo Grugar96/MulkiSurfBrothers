@@ -1,3 +1,4 @@
+import Illo from '@/components/Illo';
 import Wavy from '@/components/Wavy';
 import Link from 'next/link';
 import Wave from '@/components/Wave';
@@ -11,7 +12,7 @@ export const metadata = { title: 'Surf lessons', description: 'Beginner surf les
 export default function SurfLessons() {
   return (
     <>
-      <PageHero band="band-ocean" label="Surf lessons" lines={['First wave,', 'sorted.']} doodle="board"
+      <PageHero band="band-ocean" label="Surf lessons" lines={['First wave,', 'sorted.']} doodle="popup"
         lead="Two hours on a gentle, sandy beach with an instructor next to you. We bring the board."
         img="/img/beach-theory.jpg" alt="Students learning surf theory on the sand" />
       <WaveSection bg="--sb-offwhite" n={0}>
@@ -76,7 +77,7 @@ export default function SurfLessons() {
         <Wave color="var(--sb-ocean)" n={2} />
         <div className="wrap band-grid">
           <div className="reveal">
-            <div className="band-head"><span className="badge-icon"><Doodle name="kayak" /></span><Wavy as="p" className="label eyebrow" style={{ margin: 0 }}>{"Beyond the lesson"}</Wavy></div>
+            <div className="band-head"><span className="badge-icon"><Illo name="kayak" /></span><Wavy as="p" className="label eyebrow" style={{ margin: 0 }}>{"Beyond the lesson"}</Wavy></div>
             <h2 id="sl-extra">More time<br />on the water.</h2>
             <p className="lead">Already surfing? Rent a soft-top or epoxy board. Want a break from the waves? Paddle the mangroves in the morning, go out on a full-moon night, or in glow season watch the river light up blue with every stroke. Or work on your turns on a surfskate.</p>
             <p className="price-from">Kayak ₹600 morning · ₹700 night <small>per person · surfskate ₹300/hr</small></p>

@@ -8,9 +8,19 @@ import FlowWave from './FlowWave';
 import { WarliSurfer, WarliPalm, WarliSkater, WarliKayaker, WarliFrieze, Zigzag } from './kit/Warli';
 import TeamClip from './TeamClip';
 import { SocialLink } from './Social';
+import Illo from './Illo';
+import { ILLOS } from '@/lib/illustrations';
 import { PACKAGES, PACKAGE_INCLUDES, PROOF, TESTIMONIALS, CREW, OWNERS, PHONES, WEEKDAY_OFFER, wa } from '@/lib/site';
 
 // Picks a painted icon for a list item from its words; falls back to a painted tick.
+const ILLO_RULES = [
+  [/surf lesson|surf session|group surf|daily surf/i, 'popup'], [/ice bath/i, 'icebath'], [/cycl/i, 'cycle'],
+  [/bonfire/i, 'bonfire'], [/karaoke|music|movie/i, 'dance'], [/kitchen|meal|cook/i, 'cook'], [/kayak/i, 'kayak'],
+  [/small-batch|instructor|guidance|coach/i, 'meet'], [/surfboard|board/i, 'ride'], [/camp|tent/i, 'camp'],
+  [/each other|friends|community/i, 'fun'], [/ocean|wave/i, 'crash'], [/leave the place|beach|palm/i, 'beach'],
+  [/sunset/i, 'sunset'], [/chai|tea/i, 'chai'], [/volleyball/i, 'volley'], [/skate/i, 'skate'], [/waterfall/i, 'falls'],
+];
+export const illoFor = (t) => (ILLO_RULES.find(([re]) => re.test(t)) || [0, null])[1];
 const ICON_RULES = [
   [/surf lesson|surf session|group surf/i, 'wave'], [/2-hour|hours?\b/i, 'clock'], [/surfboard|board/i, 'board'],
   [/small-batch|instructor|guidance|coach/i, 'group'], [/ice bath/i, 'snow'], [/cycl/i, 'cycle'],
@@ -24,7 +34,7 @@ export function Ticks({ items, icons = false }) {
   return (
     <ul className={`ticks${icons ? ' ticks-icons' : ''}`}>
       {items.map((t) => (
-        <li key={t}><span className="tick-icon" aria-hidden="true"><DoodleSvg name={icons ? iconFor(t) : 'tick'} /></span><span>{t}</span></li>
+        <li key={t}><span className={`tick-icon${icons && illoFor(t) ? ' has-illo' : ''}`} aria-hidden="true">{icons && illoFor(t) ? <Illo name={illoFor(t)} /> : <DoodleSvg name={icons ? iconFor(t) : 'tick'} />}</span><span>{t}</span></li>
       ))}
     </ul>
   );
@@ -217,7 +227,7 @@ export function PageHero({ band, label, lines, lead, img, alt, doodle }) {
     <section className={`page-hero ${band}`}>
       <div className="wrap page-hero-grid">
         <div>
-          <div className="band-head"><span className="badge-icon"><Doodle name={doodle} /></span><Wavy as="p" className="label eyebrow" style={{ margin: 0 }}>{label}</Wavy></div>
+          <div className="band-head"><span className="badge-icon">{ILLOS[doodle] ? <Illo name={doodle} /> : <Doodle name={doodle} />}</span><Wavy as="p" className="label eyebrow" style={{ margin: 0 }}>{label}</Wavy></div>
           <h1 className="poster">{lines.map((l) => <span key={l}><i>{l}</i></span>)}</h1>
           <p className="lead">{lead}</p>
         </div>

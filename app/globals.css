@@ -1627,3 +1627,33 @@ html:not(.kbd) :focus-visible { outline: none; }
 .lb.in .lb-n-camp .lb-art circle.f { animation: lbTwinkle 1.8s ease-in-out calc(var(--d) + .7s) infinite alternate; }
 @keyframes lbTwinkle { to { opacity: .2; } }
 @media (prefers-reduced-motion: reduce) { .lb .lb-art, .lb .lb-art * { animation: none !important; } }
+
+/* ---- Illo: a lifestyle illustration in its own colours (components/Illo.js) ---- */
+.illo { display: inline-block; flex: none; overflow: visible; }
+.illo .f { fill: var(--c1); } .illo .f2 { fill: var(--c2); } .illo .f3 { fill: var(--c3); }
+.illo .s, .illo .s2, .illo .s3 { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.illo .s { stroke: var(--c1); } .illo .s2 { stroke: var(--c2); } .illo .s3 { stroke: var(--c3); }
+.illo .illo-art .k { display: none; }
+.illo .illo-cut .f, .illo .illo-cut .f2, .illo .illo-cut .f3 { fill: none; }
+.illo .illo-cut .s, .illo .illo-cut .s2, .illo .illo-cut .s3 { stroke: none; }
+.illo .illo-cut .k { fill: #000; stroke: none; }
+.illo .illo-cut .k[stroke-width] { fill: none; stroke: #000; stroke-linecap: round; }
+.lb .s3 { fill: none; stroke: var(--c3, var(--c1)); stroke-linecap: round; stroke-linejoin: round; }
+/* illustrations in place of painted icons */
+.ticks-icons .tick-icon.has-illo { background: var(--sb-white); box-shadow: inset 0 0 0 1.5px rgba(35,31,32,.08); }
+.ticks-icons .tick-icon .illo { width: 34px; height: 34px; }
+.badge-icon .illo { width: 46px; height: 46px; }
+.tile .badge-icon .illo { width: 38px; height: 38px; }
+.day-icon { background: var(--sb-white); box-shadow: inset 0 0 0 2px var(--sb-lime); }
+.day-icon .illo { width: 28px; height: 28px; }
+.day-empty .illo { width: 96px; height: 96px; }
+.bk-tabs button .illo { width: 26px; height: 26px; }
+.bk-tabs button[aria-selected="true"] .illo { background: var(--sb-offwhite); border-radius: 50%; padding: 2px; }
+.bk-x-icon .illo { width: 34px; height: 34px; }
+.bk-extras li.featured .bk-x-icon { background: var(--sb-white); box-shadow: inset 0 0 0 2px var(--sb-lime); }
+.hp-print figure { position: relative; }
+.hp-illo { position: absolute; right: -14px; bottom: 26px; width: 54px; height: 54px; border-radius: 50%; background: var(--sb-white); display: grid; place-items: center; box-shadow: 0 6px 14px rgba(35,31,32,.16); transform: rotate(calc(var(--r, 0deg) * -1)); }
+.hp-illo .illo { width: 40px; height: 40px; }
+@media (max-width: 700px) { .hp-illo { width: 44px; height: 44px; right: -8px; } .hp-illo .illo { width: 32px; height: 32px; } }
+@media (hover: hover) { .ticks-icons li:hover .illo, .hp-print:hover .illo { animation: illoHop .5s cubic-bezier(.3,1.5,.5,1); } }
+@keyframes illoHop { 40% { transform: translateY(-12%) rotate(-6deg); } }
