@@ -1810,3 +1810,7 @@ html:not(.kbd) :focus-visible { outline: none; }
 .map-wavelet { stroke-width: 2.6; opacity: .75; }
 .map-wavelet.w1 { opacity: .5; } .map-wavelet.w2 { opacity: .62; }
 @media (prefers-reduced-motion: reduce) { .map-wash, .map-bubbles { animation: none; } }
+/* footer wave lines: thin, soft, always inside the water */
+.fw-streak { stroke: #185A72; stroke-opacity: .32; stroke-width: 1.8; }
+.fw-line { stroke: rgba(245,243,236,.4); stroke-width: 1.6; }
+.fw-flat { stroke: rgba(245,243,236,.7); stroke-width: 2; opacity: 1; }

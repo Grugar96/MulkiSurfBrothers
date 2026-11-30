@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { WarliSurfer } from './kit/Warli';
 
 // Foot of the booking band: the sea rises into one big curling wave (after a hand-drawn surf poster),
@@ -84,16 +84,18 @@ function frame(W, H, t, cx) {
   const spray = [[1.62, 0.3, 3.2], [1.7, 0.45, 2.4], [1.58, 0.52, 2.6], [1.76, 0.24, 2], [1.66, 0.62, 1.8], [1.52, 0.6, 2.2], [1.82, 0.4, 1.6]]
     .map(([u, v, s]) => { const p = P(u, v); return [p[0], p[1], s * r]; });
   // white streaks on the flat water ahead of the wave
-  const flat = [[2.0, 3.1, 0.02], [2.4, 3.6, 0.13], [2.1, 2.7, 0.22]].map(([a, b, dy]) => {
+  const flat = [[2.05, 2.95, 0.09], [2.5, 3.5, 0.17]].map(([a, b, dy]) => {
     const x0 = cx + a * L, x1 = cx + b * L;
     return `M${pts((x) => sea(x) + dy * L, x0, x1).join(' L')}`;
   }).join(' ');
-  const line = `M${pts(sea, 0, b0x).join(' L')} M${pts(sea, cx + 1.9 * L, W).join(' L')}`;
+  const inSea = (x) => sea(x) + 4;
+  const line = `M${pts(inSea, 0, b0x - 0.15 * L).join(' L')} M${pts(inSea, cx + 2.0 * L, W).join(' L')}`;
   return { sea: area(sea), front: area(front), lip, hollow, streaks, foam, bubbles, spray, flat, line,
     sx: crest.x, sy: crest.y, slope: Math.max(-6, Math.min(24, crest.a + 12)), size: A * 1.0 };
 }
 
 export default function FlowWave({ variant = 'woman' }) {
+  const uid = useId().replace(/:/g, '');
   const box = useRef(null);
   const [dim, setDim] = useState({ W: 1440, H: 230 });
   const [f, setF] = useState(() => frame(1440, 230, 0, 1440 * 0.5));
@@ -134,13 +136,14 @@ export default function FlowWave({ variant = 'woman' }) {
             <stop offset="0.55" stopColor="#1F6F8B" />
             <stop offset="1" stopColor="#3B96B5" />
           </linearGradient>
+          <clipPath id={`fwc-sea${uid}`}><path d={f.sea} /></clipPath>
+          <clipPath id={`fwc-hol${uid}`}><path d={f.hollow} /></clipPath>
         </defs>
         <path className="fw-sea" d={f.sea} />
         <path className="fw-sea" d={f.lip} />
         <path className="fw-hollow" d={f.hollow} />
-        <path className="fw-streak" d={f.streaks} />
-        <path className="fw-line" d={f.line} />
-        <path className="fw-flat" d={f.flat} />
+        <g clipPath={`url(#fwc-hol${uid})`}><path className="fw-streak" d={f.streaks} /></g>
+        <g clipPath={`url(#fwc-sea${uid})`}><path className="fw-flat" d={f.flat} /></g>
         <path className="fw-foam" d={f.foam} />
         {f.bubbles.map(([x, y, rr], k) => <circle key={'b' + k} className="fw-drop" cx={x} cy={y} r={rr} />)}
         {f.spray.map(([x, y, rr], k) => <circle key={'s' + k} className="fw-drop" cx={x} cy={y} r={rr} />)}
