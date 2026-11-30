@@ -1885,3 +1885,4 @@ html:not(.kbd) :focus-visible { outline: none; }
 @media (max-width: 480px) { .tk-top { grid-template-columns: auto 1fr; } .tk-stamp { position: absolute; right: 14px; top: 14px; font-size: .8rem; } .tk-brand { padding-right: 3.6rem; } .tk-stub { grid-template-columns: 1fr; } .tk-code { justify-self: start; text-align: left; } }
 @media (prefers-reduced-motion: reduce) { .tk, .tk-stamp.paid, .tk-mid { animation: none; } }
 .tk-head { margin-top: 1.6rem; }
+.book-page .wrap:has(.tk-wrap) > h1 { display: none; }
