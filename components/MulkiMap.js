@@ -100,15 +100,15 @@ export default function MulkiMap() {
             {/* jeep route: no shortcut over the water, it loops round by road and over the bridge (~15 min) */}
             <path className="map-route" d="M282 268C302 330 300 420 276 468C264 492 248 506 226 509C202 512 184 500 172 482C162 466 154 454 148 450" />
             <path className="map-bridge" d="M214 500v16M238 500v16M212 504h28M212 512h28" />
-            <g className="map-jeep" transform="translate(284 374)">
-              <circle r="21" className="jeep-disc" />
-              <g transform="translate(-16 -16)"><Illo name="jeep" size={32} /></g>
-            </g>
             <text className="map-hand map-note" x="318" y="428" textAnchor="middle" transform="rotate(-8 318 428)">15 min</text>
             <text className="map-hand map-note" x="318" y="446" textAnchor="middle" transform="rotate(-8 318 446)">jeep ride</text>
             {/* little Warli people doing their thing */}
             <g className="map-ink map-ink-on-dark" transform="translate(76 432)"><path d="M-22 22C-10 18 10 18 24 22C14 26 -12 26 -22 22Z" /><Person x={0} y={10} s={0.48} arms={[[[-9, 4]], [[9, 4]]]} legs={[[[-5, 8]], [[5, 8]]]} limb={3} /></g>
           </g>
+          <g className="map-jeep" transform="translate(284 374)">
+              <circle r="21" className="jeep-disc" />
+              <g transform="translate(-16 -16)"><Illo name="jeep" size={32} /></g>
+            </g>
           <text x="40" y="300" className="map-hand map-sea" transform="rotate(-84 40 300)">Arabian Sea</text>
           <text x="300" y="44" className="map-hand map-river" transform="rotate(-14 300 44)">Shambhavi</text>
           <text x="232" y="430" className="map-hand map-river" transform="rotate(-80 232 430)">backwater</text>

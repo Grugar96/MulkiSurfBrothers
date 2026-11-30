@@ -1816,3 +1816,4 @@ html:not(.kbd) :focus-visible { outline: none; }
 .fw-flat { stroke: rgba(245,243,236,.7); stroke-width: 2; opacity: 1; }
 .tile .tile-sticker { right: 10px; bottom: -12px; }
 .tile .tile-sticker { right: auto; left: 12px; bottom: -12px; transform: rotate(-5deg); }
+.warli-map .map-jeep .jeep-disc { fill: #FFFFFF; stroke: #231F20; stroke-width: 2.2; filter: drop-shadow(0 2px 3px rgba(35,31,32,.2)); }
