@@ -338,7 +338,6 @@ def _():
     return ('<path class="f2" d="M18 14A10 10 0 1 0 28 26A8 8 0 1 1 18 14Z"/>'
             '<path class="f2" d="M2 46C18 38 34 38 50 44C66 50 82 50 98 42V88C98 93 94 97 88 97H12C6 97 2 93 2 88Z"/>'
             '<path class="s" stroke-width="3.2" d="M10 60q8-6 16 0t16 0M58 72q8-6 16 0t16 0M14 84q8-6 16 0t16 0"/>'
-            '<path class="s3" stroke-width="4.5" d="M86 4L60 58"/><path class="f3" d="M62 52L54 70L50 64L56 50Z"/>'
             '<circle class="f" cx="50" cy="72" r="3.5"/><circle class="f" cx="60" cy="74" r="2.6"/><circle class="f" cx="44" cy="66" r="2.4"/><circle class="f" cx="56" cy="80" r="2.2"/>'
             '<circle class="f" cx="30" cy="70" r="1.8"/><circle class="f" cx="76" cy="62" r="1.8"/><circle class="f" cx="84" cy="82" r="2"/><circle class="f" cx="22" cy="92" r="1.6"/>'
             '<circle class="f2" cx="44" cy="12" r="1.8"/><circle class="f2" cx="66" cy="20" r="1.6"/><circle class="f2" cx="36" cy="26" r="1.4"/>')
