@@ -125,9 +125,10 @@ export default function BookingFlow() {
   const span = type === 'stay' ? days : surfMode === 'group' ? surfDays : sessions; // calendar days covered
   const end = start ? addDays(start, span - 1) : null;
   useEffect(() => { if (start && end && !inSurfSeason(end)) setStart(null); }, [start, end]); // length changed so the trip now runs into monsoon
-  const moons = start ? fullMoonsBetween(addDays(start, -1), addDays(end, 1)) : [];
+  const moons = start ? fullMoonsBetween(addDays(start, -2), addDays(end, 2)) : []; // full moon on or within 2 days of the trip
   const moonNight = moons[0];
-  const glow = start ? (isGlowSeason(start) || isGlowSeason(end)) : isGlowSeason();
+  // Moonlight drowns out bioluminescence, so a trip near a full moon gets the full-moon kayak instead of the glow pitch.
+  const glow = !moonNight && (start ? (isGlowSeason(start) || isGlowSeason(end)) : isGlowSeason());
 
   const lines = useMemo(() => {
     const L = [];
@@ -292,8 +293,8 @@ export default function BookingFlow() {
               <h3 className="bk-h3">Extras <span className="muted small">optional</span></h3>
               <ul className="bk-extras">
                 <li className={`featured${extras.night ? ' on' : ''}`}>
-                  <span className="bk-x-icon"><Illo name="bio" /></span>
-                  <div><b>Night kayak <span className="bk-only">only with Surf Brothers</span></b>{glow && <span className="bk-glow">✦ glow season now</span>}<p>Paddle the Shambhavi after dark. {glow ? 'On dark nights every stroke lights the water blue.' : 'Glow season is usually October to March.'} Timing follows the tide.</p></div>
+                  <span className="bk-x-icon"><Illo name={glow ? 'bio' : 'kayak'} /></span>
+                  <div><b>Night kayak <span className="bk-only">only with Surf Brothers</span></b>{glow && <span className="bk-glow">✦ glow season now</span>}<p>Paddle the Shambhavi after dark. {glow ? 'On dark nights every stroke lights the water blue.' : moonNight ? 'Your dates fall near the full moon, so the river is bright rather than glowing.' : 'Glow season is usually October to March.'} Timing follows the tide.</p></div>
                   <span className="bk-x-price">{inr(KAYAK.night)}<small>/person</small></span>
                   <button type="button" className="bk-toggle" aria-pressed={extras.night} onClick={() => toggle('night')}><span className="sr-only">Add night kayak</span></button>
                 </li>
