@@ -103,9 +103,16 @@ for p in placed: p['band'] = True
 
 # main illustrations; the nose is kept for small pieces when option 2 is on, the fin never gets them
 HERO = ['ride', 'popup', 'jeep', 'bonfire', 'peacock', 'temple', 'falls', 'kayak']
-NOROT = {'jeep', 'car', 'bike', 'temple', 'falls', 'well', 'camp', 'bumpy', 'cook', 'icebath'}
+NOROT = {'jeep', 'car', 'scooty', 'auto', 'temple', 'falls', 'well', 'camp', 'bumpy', 'cook', 'icebath'}
 order = HERO[:] + [n for n in ICONS if n not in HERO]
-random.shuffle(order); order.sort(key=lambda n: 0 if n in HERO else 1)
+random.shuffle(order)
+# look-alikes go to different thirds of the board (0 = nose, 1 = tail)
+ZONES = {'kayak': (0.0, 0.36), 'skate': (0.36, 0.66), 'popup': (0.64, 1.0),
+         'ride': (0.0, 0.36), 'crash': (0.64, 1.0),
+         'jeep': (0.0, 0.34), 'scooty': (0.3, 0.55), 'car': (0.5, 0.75), 'auto': (0.68, 1.0), 'bumpy': (0.36, 0.66), 'cycle': (0.0, 0.5),
+         'dance': (0.0, 0.36), 'meet': (0.36, 0.66), 'fun': (0.64, 1.0), 'warmup': (0.0, 0.5),
+         'beach': (0.5, 1.0), 'sunset': (0.0, 0.5)}
+order.sort(key=lambda n: 0 if n in HERO else (1 if n in ZONES else 2))
 block = np.zeros_like(occ)
 if fin_on:
     block[gy > BL/2 - 6, :] = 1
@@ -115,7 +122,12 @@ for name in order:
     size = HS if name in HERO else SS
     rot = 0 if name in NOROT else random.uniform(-10, 10)
     md = icon_mask(name, size, rot)
-    free = fftconvolve(mo, md[::-1, ::-1].astype(np.float32), mode='valid') < 0.5
+    zm = mo
+    if name in ZONES:
+        z0, z1 = ZONES[name]
+        zm = mo.copy(); fy = (gy + BL / 2) / BL
+        zm[(fy < z0) | (fy > z1), :] = 1
+    free = fftconvolve(zm, md[::-1, ::-1].astype(np.float32), mode='valid') < 0.5
     if not free.any(): print('FAIL', name, file=sys.stderr); sys.exit(1)
     iy, ix = np.nonzero(free)
     k = int(np.argmin(iy + 0.08 * np.abs(ix + md.shape[1] / 2 - nx / 2) + np.random.uniform(0, 3, len(iy))))

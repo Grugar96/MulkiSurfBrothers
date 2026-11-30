@@ -85,7 +85,7 @@ def _():
 
 @icon('popup', 'Pop-up!')
 def _():
-    return board(50, 80, 88, 8) + fig(50, 26, 1.15, 'out', 'crouch') + '<path class="s" stroke-width="3" d="M8 92q10-5 20 0t20 0t20 0t20 0"/>'
+    return board(50, 80, 88, 8) + '<g class="pu-fig">' + fig(50, 26, 1.15, 'out', 'crouch') + '</g>' + '<path class="s" stroke-width="3" d="M8 92q10-5 20 0t20 0t20 0t20 0"/>'
 
 @icon('ride', 'Riding waves')
 def _():
@@ -134,10 +134,14 @@ def _():
 
 @icon('kayak', 'Kayaking')
 def _():
-    return ('<path class="f" d="M4 66C28 58 72 58 96 66C72 74 28 74 4 66Z"/>'
-            + fig(50, 22, 0.95, 'out', 'crouch')
-            + '<path class="s" stroke-width="4" d="M22 40L80 58"/><path class="f" d="M14 34L24 37L22 46L12 42Z"/><path class="f" d="M78 54L88 58L86 66L76 62Z"/>'
-            '<path class="s" stroke-width="3" d="M8 82q8-4 16 0t16 0M56 84q8-4 16 0t16 0"/>')
+    # seated paddler in a pointed hull with a cockpit, double-bladed paddle across, ripples: clearly not a surfboard
+    return ('<path class="s" stroke-width="4" d="M14 30L86 62"/>'
+            '<path class="f" d="M6 24L20 26L18 38L4 34Z"/><path class="f" d="M80 58L94 62L92 74L78 70Z"/>'
+            '<circle class="f2" cx="50" cy="30" r="6"/><path class="f2" d="M40 38H60L50 54Z"/>'
+            '<path class="f" d="M2 58C18 52 34 50 50 50C66 50 82 52 98 58C84 70 66 72 50 72C34 72 16 70 2 58Z"/>'
+            '<path class="k" d="M36 56C40 52 60 52 64 56C60 58 40 58 36 56Z"/>'
+            '<path class="s2" stroke-width="3.4" d="M40 38L30 44M60 38L68 48"/>'
+            '<path class="s" stroke-width="3" d="M6 84q8-5 16 0t16 0M58 86q8-5 16 0t16 0M30 94q6-4 12 0t12 0"/>')
 
 @icon('skate', 'Surfskate')
 def _():
@@ -166,11 +170,25 @@ def _():
             '<path class="f" d="M46 36C46 28 54 28 54 36Z"/><path class="s" stroke-width="2.5" d="M50 28V12"/><path class="f" d="M50 12L62 16L50 20Z"/>'
             '<path class="k" d="M43 92V82C43 76 57 76 57 82V92Z"/><path class="k" stroke-width="2" d="M24 76H40M60 76H76M30 64H70"/>')
 
-@icon('bike', 'Long rides')
+@icon('scooty', 'Scooty rides')
 def _():
-    return ('<circle class="s" stroke-width="5.5" cx="22" cy="70" r="14"/><circle class="s" stroke-width="5.5" cx="78" cy="70" r="14"/>'
-            '<path class="f" d="M28 62L40 50H60L70 58L78 68H44Z"/><path class="s" stroke-width="4.5" d="M70 58L64 42H74M28 62L22 70"/>'
-            + fig(48, 14, 0.85, 'out', 'crouch'))
+    return ('<circle class="f2" cx="24" cy="78" r="10"/><circle class="f2" cx="78" cy="78" r="10"/>'
+            '<circle class="k" cx="24" cy="78" r="3.5"/><circle class="k" cx="78" cy="78" r="3.5"/>'
+            '<path class="f" d="M10 74C10 60 22 54 38 56L48 62H58L66 36H74L72 44C84 50 90 60 90 74H82C80 68 74 66 70 68H38C34 66 28 66 26 68Z"/>'
+            '<path class="f2" d="M20 54C26 47 42 47 48 54Z"/>'
+            '<path class="s2" stroke-width="4" d="M68 36L78 28M72 31H84"/><circle class="f3" cx="80" cy="46" r="3.5"/>'
+            '<circle class="f2" cx="40" cy="18" r="5"/><path class="f2" d="M32 25H48L40 38Z"/><path class="f2" d="M40 38L33 49H48Z"/>'
+            '<path class="s2" stroke-width="3.4" d="M47 26L60 31L69 33M45 28L58 34L67 35M47 49L60 52L62 66"/>')
+
+@icon('auto', 'Auto rides')
+def _():
+    return ('<path class="f2" d="M18 32C18 22 28 16 42 16H70C80 16 86 22 88 32V44H18Z"/>'
+            '<path class="f" d="M14 44H90C95 44 97 50 95 56L91 72H14Z"/>'
+            '<path class="k" d="M68 22H80C83 22 85 26 86 30L87 40H68Z"/><path class="k" d="M26 24H48V44H26Z"/>'
+            '<circle class="f2" cx="76" cy="32" r="4.5"/>'
+            '<path class="k" stroke-width="2.5" d="M18 60H90"/>'
+            '<circle class="f2" cx="30" cy="78" r="10"/><circle class="f2" cx="82" cy="78" r="9"/>'
+            '<circle class="k" cx="30" cy="78" r="3.5"/><circle class="k" cx="82" cy="78" r="3"/>')
 
 @icon('car', 'Road trips')
 def _():
@@ -198,8 +216,8 @@ def _():
 @icon('bonfire', 'Bonfires')
 def _():
     return ('<path class="f" d="M50 8C62 26 74 36 68 58C66 68 58 74 50 74C40 74 30 66 30 54C30 42 40 38 42 26C47 36 50 28 50 8Z"/>'
-            '<path class="k" d="M50 40C56 50 60 56 56 64C54 68 46 68 44 64C40 56 48 52 50 40Z"/>'
-            '<path class="f" d="M14 78L82 92L84 84L16 70Z"/><path class="f" d="M86 78L18 92L16 84L84 70Z"/>')
+            '<path class="f3" d="M50 34C58 46 63 54 58 64C56 69 46 69 43 64C38 55 47 50 50 34Z"/>'
+            '<path class="f2" d="M14 78L82 92L84 84L16 70Z"/><path class="f2" d="M86 78L18 92L16 84L84 70Z"/>')
 
 @icon('icebath', 'Ice baths')
 def _():
@@ -256,7 +274,7 @@ def _():
     for i in range(9):
         a = math.radians(200 + i * 17.5)
         x, y = 40 + 46 * math.cos(a), 74 + 46 * math.sin(a)
-        o.append(f'<path class="s" stroke-width="2.5" d="M40 74L{x:.1f} {y:.1f}"/><circle class="f" cx="{x:.1f}" cy="{y:.1f}" r="6"/><circle class="k" cx="{x:.1f}" cy="{y:.1f}" r="2.3"/>')
+        o.append(f'<path class="s2" stroke-width="2.5" d="M40 74L{x:.1f} {y:.1f}"/><circle class="f2" cx="{x:.1f}" cy="{y:.1f}" r="6"/><circle class="f" cx="{x:.1f}" cy="{y:.1f}" r="2.6"/>')
     o.append('<path class="f" d="M34 82C30 70 40 60 52 62C60 48 62 36 70 30C76 28 80 32 78 38C74 44 70 50 70 62C70 74 60 86 46 86C40 86 36 84 34 82Z"/>')
     o.append('<path class="f" d="M76 32L88 34L78 38Z"/><circle class="k" cx="74" cy="33" r="1.8"/>')
     o.append('<path class="s" stroke-width="2" d="M72 28L68 18M74 28L74 17M76 29L80 19"/><circle class="f" cx="68" cy="17" r="2"/><circle class="f" cx="74" cy="16" r="2"/><circle class="f" cx="80" cy="18" r="2"/>')
@@ -312,3 +330,19 @@ FILLERS = {
     'mleaf': lambda: '<path class="f" d="M12 88C12 40 40 12 90 10C88 60 60 88 12 88Z"/><path class="k" stroke-width="5" d="M18 82L78 22"/>',
     'mspark': lambda: '<path class="f" d="M50 4C54 38 62 46 96 50C62 54 54 62 50 96C46 62 38 54 4 50C38 46 46 38 50 4Z"/>',
 }
+
+
+# close-to-life colours for the colourful lifestyle board (breaks the brand palette on purpose)
+COLORS = {
+    'chai': ('#9C5A2E',), 'dance': ('#C8553D',), 'jeep': ('#55595C',), 'wakeup': ('#D64545',),
+    'warmup': ('#E07B39',), 'popup': ('#2E86AB',), 'ride': ('#1F78A8',), 'meet': ('#2A9D8F',),
+    'fun': ('#7B5EA7',), 'archery': ('#D64545',), 'shuttle': ('#2F7D4F',), 'volley': ('#E2A90F',),
+    'cricket': ('#B5793A',), 'cycle': ('#1F6F8B',), 'kayak': ('#E8772E', '#1F6F8B'), 'skate': ('#8E5A9B',),
+    'sunset': ('#F08A24',), 'beach': ('#3E8E41',), 'temple': ('#9E4A2C',),
+    'scooty': ('#2C7FB8', '#231F20', '#F2C12E'), 'car': ('#C0392B',), 'auto': ('#F2C12E', '#231F20'),
+    'cook': ('#A87B1C',), 'camp': ('#2E8B57',), 'bonfire': ('#E8562A', '#7A4A2A', '#F6C445'),
+    'icebath': ('#4FA3D9',), 'well': ('#B5651D',), 'icecream': ('#E07A9A',), 'starfish': ('#E8664B',),
+    'shells': ('#C9965B',), 'dog': ('#8B5A2B',), 'cat': ('#6D6875',), 'peacock': ('#1B5FA8', '#2E8B57'),
+    'bumpy': ('#8B5A2B',), 'prawn': ('#F07F5A',), 'fish': ('#C8782A',), 'falls': ('#3B96B5',), 'crash': ('#1F6F8B',),
+}
+FILLER_COLORS = {'mstar': '#E8664B', 'mshell': '#C9965B', 'mwave': '#3B96B5', 'mdots': '#E2A90F', 'mleaf': '#3E8E41', 'mspark': '#F2C12E'}

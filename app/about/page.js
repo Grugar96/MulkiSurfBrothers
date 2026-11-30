@@ -1,6 +1,9 @@
 import { PageHero, WaveSection, CrewGrid, Testimonials, BookingBand } from '@/components/Sections';
 import HandLine from '@/components/HandLine';
 import { WarliCircle } from '@/components/kit/Warli';
+import LifestyleBoard from '@/components/LifestyleBoard';
+import Wavy from '@/components/Wavy';
+import Link from 'next/link';
 
 export const metadata = { title: 'About', description: 'Mulki Surf Brothers is a surf school and riverside hostel in Mulki, Karnataka, run by a crew that feels like family.' };
 
@@ -20,6 +23,19 @@ export default function About() {
           </div>
         </div>
       </WaveSection>
+      <section className="section life-section" style={{ background: 'var(--sb-offwhite)', paddingTop: 0 }}>
+        <div className="wrap two-col life-board">
+          <div className="reveal">
+            <Wavy as="p" className="label eyebrow">life at mulki</Wavy>
+            <h2 style={{ fontSize: 'var(--fs-h2)' }}>More than a pop-up</h2>
+            <p className="lead">Surfing is how it starts. Then it's chai at sunrise, jeep rides down bumpy roads, bonfires, ice baths, waterfall days, peacocks on the way to the beach and the dogs that crash our beach theory.</p>
+            <p className="muted">Coming to Mulki is a way of life for a few days, not just a lesson.</p>
+            <p className="hint">Tap any drawing to see what it is.</p>
+            <Link className="btn btn-secondary" href="/packages">See what's included</Link>
+          </div>
+          <LifestyleBoard />
+        </div>
+      </section>
       <CrewGrid link={false} />
       <Testimonials tone="charcoal" />
       <BookingBand surfer="woman" title={<>Come join<br />the crew.</>} />
