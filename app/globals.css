@@ -1767,3 +1767,17 @@ html:not(.kbd) :focus-visible { outline: none; }
 
 /* Board tag: plain board outline, no fin, no nose curve */
 .board-tag, .card .tag, .bk-pick { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%2040%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M9%2012.5%20L9%2028.5%20C40%2035%20120%2036%20168%2031%20C190%2029%20198%2023%20198%2020.5%20C198%2018%20190%2012%20168%2010%20C120%205%2040%206%209%2012.5Z%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%23231F20%22%20stroke-width%3D%221.6%22%20vector-effect%3D%22non-scaling-stroke%22/%3E%3C/svg%3E") !important; padding: 9px 30px 11px 22px !important; }
+
+/* Happenings: captions stay still, the little drawings move */
+.hp-illo .illo { animation: hpIllo 2.8s ease-in-out infinite; transform-origin: 50% 85%; }
+.hp-print:nth-child(2n) .hp-illo .illo { animation-delay: -.7s; animation-duration: 3.2s; }
+.hp-print:nth-child(3n) .hp-illo .illo { animation-delay: -1.4s; animation-duration: 2.5s; }
+.hp-print:nth-child(5n) .hp-illo .illo { animation-delay: -2s; }
+@keyframes hpIllo {
+  0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+  20% { transform: translateY(-4px) rotate(-7deg) scale(1.05); }
+  40% { transform: translateY(0) rotate(0deg) scale(1); }
+  55% { transform: translateY(-2px) rotate(6deg) scale(1.03); }
+  70% { transform: translateY(0) rotate(0deg) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) { .hp-illo .illo { animation: none; } }

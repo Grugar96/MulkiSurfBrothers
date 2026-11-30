@@ -43,7 +43,7 @@ export default function Happenings() {
                 <figure>
                   <img src={`/img/${img}`} alt={alt} loading="lazy" />
                   {ill && <span className="hp-illo"><Illo name={ill} /></span>}
-                  <figcaption><Wavy className="hp-time">{time}</Wavy><Wavy>{cap}</Wavy></figcaption>
+                  <figcaption><span className="hp-time">{time}</span><span>{cap}</span></figcaption>
                 </figure>
               </li>
             );
