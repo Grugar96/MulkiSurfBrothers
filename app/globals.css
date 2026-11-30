@@ -1657,3 +1657,97 @@ html:not(.kbd) :focus-visible { outline: none; }
 @media (max-width: 700px) { .hp-illo { width: 44px; height: 44px; right: -8px; } .hp-illo .illo { width: 32px; height: 32px; } }
 @media (hover: hover) { .ticks-icons li:hover .illo, .hp-print:hover .illo { animation: illoHop .5s cubic-bezier(.3,1.5,.5,1); } }
 @keyframes illoHop { 40% { transform: translateY(-12%) rotate(-6deg); } }
+
+/* ---- Board tags: text stays put, the whole board surfs ---- */
+.board-tag, .card .tag, .bk-pick { animation: boardSurf 3.4s ease-in-out infinite; transform-origin: 30% 70%; }
+.bk-pick { animation-delay: -1.2s; }
+.board-tag > span, .card .tag > span, .bk-pick > span { display: inline-block; }
+@keyframes boardSurf {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  25% { translate: 2px -4px; rotate: 1.6deg; }
+  50% { translate: 0 -1px; rotate: -0.6deg; }
+  75% { translate: -2px -3px; rotate: -1.8deg; }
+}
+@media (hover: hover) { .card:hover .tag { animation: boardSurf 1.4s ease-in-out infinite; } }
+@media (prefers-reduced-motion: reduce) { .board-tag, .card .tag, .bk-pick { animation: none !important; } }
+
+/* ---- Booking flow: lighter, clearer hierarchy ---- */
+.bk-main h2 { font-size: clamp(1.35rem, 1.15rem + .8vw, 1.8rem); margin-bottom: .3rem; }
+.bk-h3 { font: 600 .82rem/1.2 var(--font-display); letter-spacing: .12em; color: var(--sb-muted); margin: 1.8rem 0 .7rem; }
+.bk-h3 .muted { letter-spacing: .02em; text-transform: none; font: 400 .85rem var(--font-body); }
+/* selected states: one calm language (tint + deep-ocean edge), no black fills */
+.bk-tabs { background: var(--sb-offwhite); border: 1px solid var(--sb-line); }
+.bk-tabs button { color: var(--sb-muted); }
+.bk-tabs button[aria-selected="true"] { background: var(--sb-white); color: var(--sb-ocean-deep); box-shadow: 0 0 0 2px var(--sb-ocean-deep), 0 4px 10px rgba(31,111,139,.12); }
+.bk-seg button[aria-checked="true"] { background: #E7F1F4; color: var(--sb-ocean-deep); border-color: var(--sb-ocean-deep); box-shadow: inset 0 0 0 .5px var(--sb-ocean-deep); font-weight: 600; }
+.bk-card { background: var(--sb-white); border: 1.5px solid var(--sb-line); }
+.bk-card.on { border: 2px solid var(--sb-ocean-deep); }
+/* calendar: no text pills on every day, just a small lime mark */
+.bk-tag { width: 14px; height: 3px; padding: 0; border-radius: 2px; bottom: 5px; background: var(--sb-lime); font-size: 0; }
+.bk-legend .bk-tag { width: 14px; height: 4px; }
+.bk-day.first .bk-tag, .bk-day.last .bk-tag { background: var(--sb-lime); }
+.bk-legend > span { display: inline-flex; align-items: center; }
+/* extras: icons without discs, a lighter featured card */
+.bk-extras li { background: var(--sb-white); border: 1.5px solid var(--sb-line); grid-template-columns: 40px minmax(0, 1fr) auto auto; }
+.bk-extras li.featured { background: #EEF5F7; color: var(--sb-charcoal); border-color: rgba(31,111,139,.45); }
+.bk-extras li.featured p { color: var(--sb-muted); }
+.bk-extras li.on, .bk-extras li.featured.on { border: 2px solid var(--sb-ocean-deep); }
+.bk-extras b { font-size: .98rem; }
+.bk-x-icon, .bk-extras li.featured .bk-x-icon { width: 40px; height: 40px; background: none; box-shadow: none; border-radius: 0; }
+.bk-x-icon .illo { width: 38px; height: 38px; }
+.bk-only { color: var(--sb-ocean-deep); font-size: 1rem; }
+.bk-glow { background: var(--sb-ocean-deep); color: #fff; box-shadow: none; animation: none; font-weight: 600; font-size: .75rem; margin-left: 0; }
+.bk-toggle[aria-pressed="true"] { background: var(--sb-ocean-deep); }
+/* trip summary: light card, one strong number */
+.bk-summary { background: var(--sb-white); color: var(--sb-charcoal); border: 1.5px solid var(--sb-line); box-shadow: 0 10px 30px rgba(35,31,32,.06); }
+.bk-summary .eyebrow { color: var(--sb-ocean-deep); }
+.bk-summary li { color: var(--sb-muted); }
+.bk-summary li span:last-child { color: var(--sb-charcoal); }
+.bk-summary li .neg { color: #3E7A2E; font-weight: 600; }
+.bk-total { border-top-color: var(--sb-line); }
+.bk-total b { color: var(--sb-ocean-deep); }
+.bk-due { color: var(--sb-muted) !important; }
+@media (max-width: 980px) {
+  .bk-bar { background: var(--sb-white) !important; color: var(--sb-charcoal) !important; border-top: 1px solid var(--sb-line); box-shadow: 0 -8px 24px rgba(35,31,32,.08); }
+  .bk-bar b { color: var(--sb-ocean-deep) !important; }
+  .bk-bar span { color: var(--sb-muted); opacity: 1 !important; }
+}
+@media (max-width: 640px) { .bk-extras li { grid-template-columns: 40px minmax(0, 1fr) auto; } }
+.bk-day.first:hover, .bk-day.last:hover { background: var(--sb-ocean-deep) !important; color: var(--sb-offwhite); }
+.bk-day.in:hover { background: #CFE3E9; }
+.bk-summary li .neg { color: var(--sb-ocean-deep); }
+
+/* Round icon discs: drawings always on white, never on lime */
+.ticks-icons li .tick-icon.has-illo, .ticks-icons li:nth-child(n) .tick-icon.has-illo { background: var(--sb-white) !important; --doodle-bg: var(--sb-white); box-shadow: inset 0 0 0 1.5px rgba(35,31,32,.1); }
+.ticks-icons li:nth-child(3n+1) .tick-icon:not(.has-illo) { background: var(--sb-white); --doodle-bg: var(--sb-white); box-shadow: inset 0 0 0 1.5px rgba(35,31,32,.1); }
+
+/* Hero chips under the main button: solid charcoal */
+.hero-chip, .hero-chip:visited { background: var(--sb-charcoal) !important; color: var(--sb-offwhite) !important; border-color: var(--sb-charcoal) !important; box-shadow: 0 4px 12px rgba(35,31,32,.22) !important; }
+.hero-chip:hover { background: #000 !important; color: #fff !important; }
+
+/* Night-kayak band: glowing bioluminescence drawing instead of the skater */
+.band-actions { align-items: center; }
+.band-bio { position: relative; display: inline-grid; place-items: center; width: 132px; height: 132px; margin-left: auto; animation: bioBob 3.6s ease-in-out infinite; }
+.band-bio .illo { width: 120px; height: 120px; filter: drop-shadow(0 0 0 rgba(110,240,255,0)); animation: bioGlow 2.4s ease-in-out infinite; }
+.band-bio i { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: #9FF3FF; box-shadow: 0 0 8px 2px rgba(110,240,255,.8); opacity: 0; animation: bioSpark 2.4s ease-in-out infinite; }
+.band-bio i:nth-of-type(1) { left: 28%; bottom: 22%; }
+.band-bio i:nth-of-type(2) { left: 55%; bottom: 14%; animation-delay: .8s; }
+.band-bio i:nth-of-type(3) { left: 74%; bottom: 26%; animation-delay: 1.6s; }
+@keyframes bioBob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5px; } }
+@keyframes bioGlow { 0%, 100% { filter: drop-shadow(0 0 2px rgba(110,240,255,.25)); } 50% { filter: drop-shadow(0 0 14px rgba(110,240,255,.75)); } }
+@keyframes bioSpark { 0%, 100% { opacity: 0; transform: translateY(0) scale(.5); } 40% { opacity: 1; transform: translateY(-10px) scale(1); } 70% { opacity: 0; transform: translateY(-18px) scale(.6); } }
+@media (prefers-reduced-motion: reduce) { .band-bio, .band-bio .illo, .band-bio i { animation: none !important; } }
+@media (max-width: 560px) { .band-bio { width: 100px; height: 100px; } .band-bio .illo { width: 92px; height: 92px; } }
+
+/* Water-extras price list (surf lessons band) */
+.water-prices { list-style: none; margin: 1.5rem 0 1.6rem; padding: .35rem 1.1rem; background: var(--sb-ocean-deep); color: var(--sb-offwhite); border-radius: 18px; max-width: 460px; box-shadow: 0 10px 24px rgba(24,90,114,.25); }
+.water-prices li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .85rem 0; }
+.water-prices li + li { border-top: 1px solid rgba(245,243,236,.18); }
+.water-prices span { display: flex; flex-direction: column; gap: .2rem; font: 600 1.05rem/1.15 var(--font-display); text-transform: uppercase; letter-spacing: .04em; }
+.water-prices span small { font: 400 .85rem/1.2 var(--font-body); text-transform: none; letter-spacing: 0; color: rgba(245,243,236,.78); }
+.water-prices li.glow span small { color: #9FF3FF; font-weight: 600; }
+.water-prices b { font: 600 1.5rem/1 var(--font-display); white-space: nowrap; }
+.water-prices b small { font: 400 .8rem var(--font-body); color: rgba(245,243,236,.78); margin-left: 3px; }
+.band-actions { display: flex; flex-wrap: nowrap; gap: 1rem; }
+@media (max-width: 560px) { .band-bio { width: 84px; height: 84px; flex: none; } .band-bio .illo { width: 78px; height: 78px; } }
+.band-bio { margin-left: .75rem; }

@@ -63,7 +63,7 @@ function Calendar({ value, onPick, span, offerTags }) {
                       aria-label={`${fmt(d, { weekday: 'long', day: 'numeric', month: 'long' })}${offerTags && isWeekdayOffer(d) ? ', ₹1,000 off' : ''}${isFullMoon(d) ? ', full moon' : ''}`}
                       onMouseEnter={() => !off && setHover(d)} onClick={() => onPick(d)}>
                       <span>{i + 1}</span>
-                      {!off && offerTags && isWeekdayOffer(d) && <i className="bk-tag">-1k</i>}
+                      {!off && offerTags && isWeekdayOffer(d) && <i className="bk-tag" aria-hidden="true" />}
                       {isFullMoon(d) && <i className="bk-moon" aria-hidden="true" />}
                     </button>
                   );
@@ -73,7 +73,7 @@ function Calendar({ value, onPick, span, offerTags }) {
           );
         })}
       </div>
-      <p className="bk-legend">{offerTags && <><i className="bk-tag">-1k</i> ₹1,000 off Mon–Thu arrivals</>}<span><i className="bk-moon" /> full moon</span><span className="muted">Surf season Sep–May</span></p>
+      <p className="bk-legend">{offerTags && <span><i className="bk-tag" /> ₹1,000 off Mon–Thu arrivals</span>}<span><i className="bk-moon" /> full moon</span><span className="muted">Surf season Sep–May</span></p>
     </div>
   );
 }
@@ -202,8 +202,8 @@ export default function BookingFlow() {
             <section aria-labelledby="bk-h0">
               <h2 id="bk-h0">What are you booking?</h2>
               <div className="bk-tabs" role="tablist">
-                <button type="button" role="tab" aria-selected={type === 'stay'} onClick={() => setType('stay')}><Illo name="camp" /> Stay &amp; Surf</button>
-                <button type="button" role="tab" aria-selected={type === 'surf'} onClick={() => setType('surf')}><Illo name="popup" /> Surf only</button>
+                <button type="button" role="tab" aria-selected={type === 'stay'} onClick={() => setType('stay')}>Stay &amp; Surf</button>
+                <button type="button" role="tab" aria-selected={type === 'surf'} onClick={() => setType('surf')}>Surf only</button>
               </div>
               {type === 'stay' ? (
                 <>
@@ -211,7 +211,7 @@ export default function BookingFlow() {
                   <div className="bk-cards four">
                     {PACKAGE_DAYS.map((d) => (
                       <button type="button" key={d} className={`bk-card${days === d ? ' on' : ''}`} aria-pressed={days === d} onClick={() => setDays(d)}>
-                        {d === 5 && <Wavy className="bk-pick">best for first-timers</Wavy>}
+                        {d === 5 && <span className="bk-pick"><span>best for first-timers</span></span>}
                         <b>{d}D / {d - 1}N</b>
                         <span className="bk-sub">{PKG_NOTE[d]}</span>
                         <span className="bk-price">from {inr(PACKAGE_PRICE.camp[d])}<small>/person</small></span>
@@ -230,7 +230,7 @@ export default function BookingFlow() {
                     <div className="bk-cards five">
                       {Object.keys(SURF_BUNDLES).map(Number).map((d) => (
                         <button type="button" key={d} className={`bk-card${surfDays === d ? ' on' : ''}`} aria-pressed={surfDays === d} onClick={() => setSurfDays(d)}>
-                          {d === 3 && <Wavy className="bk-pick">most picked</Wavy>}
+                          {d === 3 && <span className="bk-pick"><span>most picked</span></span>}
                           <b>{d} day{d > 1 ? 's' : ''}</b>
                           <span className="bk-price">{inr(SURF_BUNDLES[d])}<small>/person</small></span>
                         </button>
@@ -293,7 +293,7 @@ export default function BookingFlow() {
               <ul className="bk-extras">
                 <li className={`featured${extras.night ? ' on' : ''}`}>
                   <span className="bk-x-icon"><Illo name="bio" /></span>
-                  <div><b>Night kayak <Wavy className="bk-only">only with Surf Brothers</Wavy></b>{glow && <span className="bk-glow">✦ glow season: good chance of bioluminescence</span>}<p>Paddle the Shambhavi after dark. {glow ? 'It’s bioluminescence season: on dark nights every stroke can light the water blue.' : 'Bioluminescence season is usually October to March.'} Timing follows the tide.</p></div>
+                  <div><b>Night kayak <span className="bk-only">only with Surf Brothers</span></b>{glow && <span className="bk-glow">✦ glow season now</span>}<p>Paddle the Shambhavi after dark. {glow ? 'On dark nights every stroke lights the water blue.' : 'Glow season is usually October to March.'} Timing follows the tide.</p></div>
                   <span className="bk-x-price">{inr(KAYAK.night)}<small>/person</small></span>
                   <button type="button" className="bk-toggle" aria-pressed={extras.night} onClick={() => toggle('night')}><span className="sr-only">Add night kayak</span></button>
                 </li>

@@ -43,7 +43,7 @@ export function Ticks({ items, icons = false }) {
 export function Card({ label, title, price, unit = '/ guest', ticks, href, btn, primary = false, tag }) {
   return (
     <article className="card reveal">
-      {tag && <Wavy className="tag">{tag}</Wavy>}
+      {tag && <span className="tag"><span>{tag}</span></span>}
       <p className="label">{label}</p>
       <h3>{title}</h3>
       <p className="price">{price}<small>{unit}</small></p>
@@ -59,7 +59,7 @@ export function PackageCards() {
     <div className="cards-4 pkg-cards">
       {PACKAGES.map((p) => (
         <article className={`card pkg${p.primary ? ' pkg-hot' : ''} reveal`} key={p.days}>
-          {p.tag && <Wavy className="tag board-tag">{p.tag}</Wavy>}
+          {p.tag && <span className="tag board-tag"><span>{p.tag}</span></span>}
           <div className="pkg-top">
             <span className="pkg-num">{p.days}</span>
             <span className="pkg-unit"><Wavy className="hand">days</Wavy><small>{p.days - 1} nights</small></span>
