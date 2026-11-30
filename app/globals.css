@@ -1781,3 +1781,32 @@ html:not(.kbd) :focus-visible { outline: none; }
   70% { transform: translateY(0) rotate(0deg) scale(1); }
 }
 @media (prefers-reduced-motion: reduce) { .hp-illo .illo { animation: none; } }
+
+/* ---- Map in colour ---- */
+.warli-map .map-land .trunk { fill: #8B5A2B; }
+.warli-map .map-land .frond { fill: none; stroke: #3E8E41; stroke-width: 2.6; stroke-linecap: round; }
+.warli-map .map-land .wall { fill: #F0E2C8; stroke: #9E4A2C; stroke-width: 1; }
+.warli-map .map-land .roof { fill: #9E4A2C; }
+.warli-map .map-land .door { fill: #231F20; }
+.map-wavelet { fill: none; stroke: #F5F3EC; stroke-width: 2.2; stroke-linecap: round; opacity: .55; animation: mapWavelet 5s ease-in-out infinite; }
+.map-wavelet.w1 { opacity: .35; animation-delay: -1.7s; animation-duration: 6s; }
+.map-wavelet.w2 { opacity: .45; animation-delay: -3.1s; animation-duration: 4.4s; }
+@keyframes mapWavelet { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(6px); } }
+.map-foam { fill: none; stroke: #FFFFFF; stroke-width: 3.2; stroke-linecap: round; stroke-dasharray: 26 8 10 6; opacity: .9; animation: mapFoam 3.6s ease-in-out infinite; }
+.map-foam.f2 { stroke-width: 2; stroke-dasharray: 14 12 6 10; opacity: .55; animation-delay: -1.8s; }
+@keyframes mapFoam { 0%, 100% { stroke-dashoffset: 0; translate: 0 0; } 50% { stroke-dashoffset: 18; translate: 3px 0; } }
+.warli-map .map-jeep .jeep-disc { fill: #D8B991; stroke: #231F20; stroke-width: 2; }
+.pin circle.bg { fill: #FFFFFF; }
+.pin.active circle.bg { fill: #F3F8D6; stroke: var(--sb-ocean-deep); }
+.map-route { stroke: #9E4A2C; opacity: .85; }
+.warli-map .map-bridge { stroke: #8B5A2B; }
+@media (prefers-reduced-motion: reduce) { .map-wavelet, .map-foam { animation: none; } }
+.map-wash { fill: none; stroke: #FFFFFF; stroke-width: 12; opacity: .18; animation: mapWash 4s ease-in-out infinite; }
+.map-foam { stroke-width: 2.6; stroke-dasharray: none; opacity: .95; animation: mapWash 4s ease-in-out infinite; }
+.map-bubbles { fill: none; stroke: #FFFFFF; stroke-width: 3.4; stroke-linecap: round; stroke-dasharray: .1 9; opacity: .8; animation: mapBubbles 4s ease-in-out infinite; }
+.map-bubbles.b2 { stroke-width: 2.4; stroke-dasharray: .1 13; opacity: .5; animation-delay: -2s; }
+@keyframes mapWash { 0%, 100% { translate: 0 0; } 50% { translate: 3px 0; } }
+@keyframes mapBubbles { 0%, 100% { translate: 0 0; stroke-dashoffset: 0; } 50% { translate: 4px 0; stroke-dashoffset: 6; } }
+.map-wavelet { stroke-width: 2.6; opacity: .75; }
+.map-wavelet.w1 { opacity: .5; } .map-wavelet.w2 { opacity: .62; }
+@media (prefers-reduced-motion: reduce) { .map-wash, .map-bubbles { animation: none; } }
