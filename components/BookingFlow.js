@@ -93,7 +93,7 @@ function Calendar({
   weekdayLabel,
   month,
   setMonth,
-  availMap,
+  availByRoom,
   guests,
   isDayAllowed,
   seasonSummary,
@@ -105,12 +105,20 @@ function Calendar({
   const months = [month, new Date(month.getFullYear(), month.getMonth() + 1, 1)];
 
   function isStaySoldOut(day) {
-    if (!availMap || span < 2) return false;
-    for (let i = 0; i < span - 1; i++) {
-      const k = toKey(addDays(day, i));
-      if (k in availMap && availMap[k] < guests) return true;
-    }
-    return false;
+    if (!availByRoom || span < 2) return false;
+    const loadedRooms = ['camp', 'ac'].filter(
+      (r) => availByRoom[r] && Object.keys(availByRoom[r]).length > 0
+    );
+    if (loadedRooms.length === 0) return false;
+    // Stay check-in date is only sold out when EVERY loaded room pool is below guest count on some night
+    return loadedRooms.every((r) => {
+      const map = availByRoom[r];
+      for (let i = 0; i < span - 1; i++) {
+        const k = toKey(addDays(day, i));
+        if (k in map && map[k] < guests) return true;
+      }
+      return false;
+    });
   }
 
   return (
@@ -199,7 +207,7 @@ export default function BookingFlow() {
 
   // Server sync states
   const [catalog, setCatalog] = useState(null);
-  const [availMap, setAvailMap] = useState({});
+  const [availByRoom, setAvailByRoom] = useState({ camp: {}, ac: {} });
   const [serverQuoteState, setServerQuoteState] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [paymentPhase, setPaymentPhase] = useState(''); // '' | 'locking' | 'gateway' | 'confirming'
@@ -342,27 +350,36 @@ export default function BookingFlow() {
     if (!activePolicy.allowNightKayaking && extras.night) setExtras((e) => ({ ...e, night: false }));
   }, [start, activePolicy, meals, extras.day, extras.night]);
 
-  // Fetch bed availability only for visible calendar window when stay/package is chosen
+  // Fetch bed availability for BOTH Camping and AC hostel across visible calendar months
   const selectedRoomCode = room === 'ac' ? 'ac_hostel' : 'camping';
-  const selectedRoomProductId = productsByCode[selectedRoomCode]?.id || null;
+  const campProductId = productsByCode.camping?.id || null;
+  const acProductId = productsByCode.ac_hostel?.id || null;
   useEffect(() => {
-    if (!hasStay || !selectedRoomProductId) {
-      setAvailMap({});
+    if (!hasStay || (!campProductId && !acProductId)) {
+      setAvailByRoom({ camp: {}, ac: {} });
       return;
     }
     let active = true;
     const wStart = toKey(calMonth);
     const wEndDate = new Date(calMonth.getFullYear(), calMonth.getMonth() + 2, 0);
-    fetchBookingAvailability(selectedRoomProductId, wStart, toKey(wEndDate))
-      .then((res) => {
-        if (!active) return;
-        const map = {};
-        for (const day of res.days || []) map[day.date] = day.availableQuantity;
-        setAvailMap(map);
-      })
-      .catch(() => {});
+    const wEnd = toKey(wEndDate);
+    const loadMap = (pid) =>
+      pid
+        ? fetchBookingAvailability(pid, wStart, wEnd)
+            .then((res) => {
+              const map = {};
+              for (const day of res.days || []) map[day.date] = day.availableQuantity;
+              return map;
+            })
+            .catch(() => ({}))
+        : Promise.resolve({});
+
+    Promise.all([loadMap(campProductId), loadMap(acProductId)]).then(([camp, ac]) => {
+      if (!active) return;
+      setAvailByRoom({ camp, ac });
+    });
     return () => { active = false; };
-  }, [hasStay, selectedRoomProductId, calMonth]);
+  }, [hasStay, campProductId, acProductId, calMonth]);
 
   const moons = start ? fullMoonsBetween(addDays(start, -2), addDays(end, 2)) : [];
   const moonNight = moons[0];
@@ -689,17 +706,41 @@ export default function BookingFlow() {
     : localPricing.canAdvance;
   const dueNow = canAdvance && pay === 'advance' ? advance : total;
 
-  const stayMinAvailable = useMemo(() => {
-    if (!hasStay || !start || !Object.keys(availMap).length) return null;
-    let min = Infinity;
-    for (let i = 0; i < stayNights; i++) {
-      const k = toKey(addDays(start, i));
-      if (k in availMap && availMap[k] < min) min = availMap[k];
-    }
-    return Number.isFinite(min) ? min : null;
-  }, [hasStay, start, stayNights, availMap]);
+  const roomMinAvailable = useMemo(() => {
+    const minFor = (map) => {
+      if (!hasStay || !start || !map || !Object.keys(map).length) return null;
+      let min = Infinity;
+      for (let i = 0; i < stayNights; i++) {
+        const k = toKey(addDays(start, i));
+        if (k in map && map[k] < min) min = map[k];
+      }
+      return Number.isFinite(min) ? min : null;
+    };
+    return {
+      camp: minFor(availByRoom.camp),
+      ac: minFor(availByRoom.ac),
+    };
+  }, [hasStay, start, stayNights, availByRoom]);
 
-  const stayInsufficient = stayMinAvailable !== null && stayMinAvailable < guests;
+  const roomUnavailable = useMemo(() => ({
+    camp: roomMinAvailable.camp !== null && roomMinAvailable.camp < guests,
+    ac: roomMinAvailable.ac !== null && roomMinAvailable.ac < guests,
+  }), [roomMinAvailable, guests]);
+
+  const stayMinAvailable = roomMinAvailable[room];
+  const stayInsufficient = hasStay && Boolean(start) && roomUnavailable[room];
+  const allRoomsInsufficient =
+    hasStay && Boolean(start) && roomUnavailable.camp && roomUnavailable.ac;
+
+  // Automatically switch to the available room type when the current one lacks beds on the chosen dates
+  useEffect(() => {
+    if (!hasStay || !start) return;
+    const other = room === 'camp' ? 'ac' : 'camp';
+    if (roomUnavailable[room] && !roomUnavailable[other]) {
+      setRoom(other);
+    }
+  }, [hasStay, start, room, roomUnavailable]);
+
   const enquiryRequired = Boolean(matchedServerQuote?.requiresEnquiry);
 
   const digits = (v) => v.replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '');
@@ -1099,7 +1140,7 @@ export default function BookingFlow() {
                 weekdayLabel={livePrices.weekdayLabel}
                 month={calMonth}
                 setMonth={setCalMonth}
-                availMap={availMap}
+                availByRoom={availByRoom}
                 guests={guests}
                 isDayAllowed={isDayAllowed}
                 seasonSummary={calendarSeasonSummary}
@@ -1121,9 +1162,17 @@ export default function BookingFlow() {
                     {activeSeason?.displayName && <span className="muted small">({activeSeason.displayName})</span>}
                   </p>
                 ) : <p className="muted">No date picked yet.</p>}
+                {!stayInsufficient && hasStay && start && (roomUnavailable.camp !== roomUnavailable.ac) && (
+                  <p className="small muted" style={{ marginTop: '.4rem' }}>
+                    {roomUnavailable.camp ? `${ROOMS.camp.short} is full` : `${ROOMS.ac.short} is full`} for these nights — {ROOMS[room].short} is available.
+                  </p>
+                )}
                 {stayInsufficient ? (
                   <p className="small" style={{ color: '#9E4A2C', marginTop: '.4rem' }}>
-                    Only {stayMinAvailable} bed(s) left in {ROOMS[room].short} for these nights — reduce guests, switch stay option, or <a href={wa(summaryText)} style={{ textDecoration: 'underline', fontWeight: 600 }}>message us on WhatsApp</a>.
+                    {allRoomsInsufficient
+                      ? `Not enough beds left in Camping (${roomMinAvailable.camp ?? 0}) or AC hostel (${roomMinAvailable.ac ?? 0}) for ${guests} guest${guests > 1 ? 's' : ''}`
+                      : `Only ${stayMinAvailable} bed(s) left in ${ROOMS[room].short} for these nights`} — reduce guests or{' '}
+                    <a href={wa(summaryText)} style={{ textDecoration: 'underline', fontWeight: 600 }}>message us on WhatsApp</a>.
                   </p>
                 ) : null}
               </div>
@@ -1141,20 +1190,29 @@ export default function BookingFlow() {
                 <>
                   <h3 className="bk-h3">Where you&apos;ll sleep</h3>
                   <div className="bk-cards two">
-                    {['camp', 'ac'].map((r) => (
-                      <button type="button" key={r} className={`bk-card bk-room${room === r ? ' on' : ''}`} aria-pressed={room === r} onClick={() => setRoom(r)}>
-                        <img src={ROOMS[r].img} alt="" />
-                        <b>{ROOMS[r].short}</b>
-                        <span className="bk-sub">{r === 'camp' ? 'Tents under the palms' : 'Air-conditioned rooms'}</span>
-                        <span className="bk-price">
-                          {type === 'stayonly'
-                            ? <>{inr(livePrices.stayNightly[r])}<small>/night · guest</small></>
-                            : r === 'camp'
-                              ? 'In the price'
-                              : <>+{inr(livePrices.pkgPrice.ac[days] - livePrices.pkgPrice.camp[days])}<small>/person</small></>}
-                        </span>
-                      </button>
-                    ))}
+                    {['camp', 'ac'].map((r) => {
+                      const avail = roomMinAvailable[r];
+                      const isFull = Boolean(start) && roomUnavailable[r];
+                      return (
+                        <button type="button" key={r} disabled={isFull} className={`bk-card bk-room${room === r ? ' on' : ''}`} aria-pressed={room === r} onClick={() => setRoom(r)}>
+                          <img src={ROOMS[r].img} alt="" />
+                          <b>{ROOMS[r].short}</b>
+                          <span className="bk-sub">{r === 'camp' ? 'Tents under the palms' : 'Air-conditioned rooms'}</span>
+                          <span className="bk-price">
+                            {type === 'stayonly'
+                              ? <>{inr(livePrices.stayNightly[r])}<small>/night · guest</small></>
+                              : r === 'camp'
+                                ? 'In the price'
+                                : <>+{inr(livePrices.pkgPrice.ac[days] - livePrices.pkgPrice.camp[days])}<small>/person</small></>}
+                          </span>
+                          {isFull && (
+                            <span className="bk-full">
+                              {avail === 0 ? 'Sold out for these dates' : `Only ${avail} bed${avail === 1 ? '' : 's'} left`}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
                   </div>
                   {activePolicy.allowFood ? (
                     <>

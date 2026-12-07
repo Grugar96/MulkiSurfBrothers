@@ -1899,4 +1899,7 @@ html:not(.kbd) :focus-visible { outline: none; }
 .bk-alert.info { background: #E7F1F4; border-color: rgba(31, 111, 139, .3); }
 .bk-alert a { color: var(--sb-ocean-deep); font-weight: 600; text-decoration: underline; }
 .bk-tabs button { white-space: nowrap; }
+.bk-card:disabled { opacity: .55; cursor: not-allowed; }
+.bk-card:disabled:hover { transform: none; }
+.bk-room .bk-full { padding-inline: 1rem; margin-top: .2rem; font-size: .8rem; font-weight: 600; color: #9E4A2C; }
 @media (max-width: 560px) { .bk-tabs { flex-wrap: wrap; border-radius: 20px; } }
