@@ -1,19 +1,44 @@
-# Surf Brothers life, as small illustrations in a 100x100 box.
-# Each icon returns SVG markup using two classes: "f" (filled with the icon's ink) and "s" (stroked with it).
-# "k" marks knock-outs painted in the paper colour. Figures follow the Warli style used across the site.
+# Surf Brothers life, as small illustrations in a 100x100 box, in the Mulki mural style
+# (inspired by the wall paintings of Shree Varahi Art, Hejamadi).
+# Classes: "f" / "f2" / "f3" are filled with the icon's colours and outlined in line paint;
+# "s" / "s2" / "s3" are coloured strokes; "k", "o" and "os" are painted details in line paint
+# (charcoal on light grounds, off-white on dark); "kp" is paper (off-white).
 import math
 
-def fig(x, y, s=1.0, arms='down', legs='stand', sw=3.4, female=False, cls='f', scls='s'):
-    """Warli figure: round head, two triangles meeting at the waist, stick limbs."""
+def _cone(x, y, ang, size):
+    a1, a2 = ang - .5, ang + .5
+    return (f'<path class="o" d="M{x:.1f} {y:.1f}L{x + math.cos(a1) * size:.1f} {y + math.sin(a1) * size:.1f}'
+            f'L{x + math.cos(a2) * size:.1f} {y + math.sin(a2) * size:.1f}Z"/>')
+
+
+def fig(x, y, s=1.0, arms='down', legs='stand', sw=3.4, female=False, cls='f', scls='s', lcls=None):
+    """Mulki mural figure: round head (with a bun for women), ringed neck, a bowl-shaped top (women) or a
+    shirt (men), two balloon dhoti lobes with painted bands and dots, thin painted limbs, pointed hands and feet.
+    cls colours the top, lcls the lobes. Fits the same box as the old figure (head at y, feet near y+44s)."""
+    lcls = lcls or cls
     o = []
-    o.append(f'<circle class="{cls}" cx="{x}" cy="{y}" r="{5*s:.1f}"/>')
+    S = lambda v: v * s
+    o.append(f'<circle class="o" cx="{x}" cy="{y}" r="{S(4.6):.1f}"/>')
     if female:
-        o.append(f'<circle class="{cls}" cx="{x+4.6*s:.1f}" cy="{y-3.6*s:.1f}" r="{3.3*s:.1f}"/>')
-    o.append(f'<path class="{cls}" d="M{x-8*s:.1f} {y+7*s:.1f}H{x+8*s:.1f}L{x:.1f} {y+19*s:.1f}Z"/>')
+        o.append(f'<circle class="o" cx="{x + S(3.8):.1f}" cy="{y - S(3.8):.1f}" r="{S(2.6):.1f}"/>')
+    lw = S(1.1)
+    for k in (5.8, 7.4):
+        o.append(f'<path class="os" stroke-width="{lw:.2f}" d="M{x - S(2.4):.1f} {y + S(k):.1f}H{x + S(2.4):.1f}"/>')
     if female:
-        o.append(f'<path class="{cls}" d="M{x:.1f} {y+18*s:.1f}L{x-10*s:.1f} {y+32*s:.1f}H{x+10*s:.1f}Z"/>')
+        o.append(f'<path class="{cls}" d="M{x - S(8.8):.1f} {y + S(8.6):.1f}Q{x:.1f} {y + S(11.8):.1f} {x + S(8.8):.1f} {y + S(8.6):.1f}'
+                 f'Q{x + S(7.2):.1f} {y + S(15.4):.1f} {x + S(1.8):.1f} {y + S(18.8):.1f}H{x - S(1.8):.1f}Q{x - S(7.2):.1f} {y + S(15.4):.1f} {x - S(8.8):.1f} {y + S(8.6):.1f}Z"/>')
+        o.append(f'<path class="os" stroke-width="{lw:.2f}" d="M{x - S(6):.1f} {y + S(10):.1f}Q{x:.1f} {y + S(15.2):.1f} {x + S(6):.1f} {y + S(10):.1f}"/>')
     else:
-        o.append(f'<path class="{cls}" d="M{x:.1f} {y+19*s:.1f}L{x-7*s:.1f} {y+30*s:.1f}H{x+7*s:.1f}Z"/>')
+        o.append(f'<path class="{cls}" d="M{x - S(8.4):.1f} {y + S(8.2):.1f}H{x + S(8.4):.1f}L{x + S(5.6):.1f} {y + S(19):.1f}H{x - S(5.6):.1f}Z"/>')
+        o.append(f'<circle class="o" cx="{x}" cy="{y + S(12.4):.1f}" r="{S(1):.1f}"/>')
+    for side in (-1, 1):
+        X = lambda v: x + side * S(v)
+        o.append(f'<path class="{lcls}" d="M{X(.6):.1f} {y + S(19.4):.1f}C{X(6):.1f} {y + S(19):.1f} {X(11.6):.1f} {y + S(21.8):.1f} {X(11.7):.1f} {y + S(26.8):.1f}'
+                 f'C{X(11.8):.1f} {y + S(31.4):.1f} {X(8.6):.1f} {y + S(34.2):.1f} {X(5):.1f} {y + S(34.2):.1f}'
+                 f'C{X(2):.1f} {y + S(34.2):.1f} {X(.3):.1f} {y + S(31.6):.1f} {X(0):.1f} {y + S(29):.1f}C{X(-.2):.1f} {y + S(25):.1f} {X(0):.1f} {y + S(21.6):.1f} {X(.6):.1f} {y + S(19.4):.1f}Z"/>')
+        o.append(f'<path class="os" stroke-width="{lw:.2f}" d="M{X(1.4):.1f} {y + S(29):.1f}Q{X(6.4):.1f} {y + S(33):.1f} {X(11):.1f} {y + S(28.2):.1f}"/>')
+        o.append(f'<circle class="o" cx="{X(6.6):.1f}" cy="{y + S(24.6):.1f}" r="{S(1.15):.2f}"/>')
+    o.append(f'<path class="os" stroke-width="{lw * 1.2:.2f}" d="M{x - S(3.2):.1f} {y + S(19.2):.1f}H{x + S(3.2):.1f}"/>')
     A = {
         'down':  [(-12, 18, -11, 25), (12, 18, 11, 25)],
         'up':    [(-14, -2, -11, -10), (14, -2, 11, -10)],
@@ -24,20 +49,27 @@ def fig(x, y, s=1.0, arms='down', legs='stand', sw=3.4, female=False, cls='f', s
         'hips':  [(-14, 14, -7, 19), (14, 14, 7, 19)],
         'side':  [(-15, -1, -16, -11), (-4, -4, -16, -12)],
     }[arms]
-    w = sw * s
+    w = sw * s * .72
     for (ax, ay, bx, by), side in zip(A, (-1, 1)):
-        o.append(f'<path class="{scls}" stroke-width="{w:.1f}" d="M{x+side*8*s:.1f} {y+7*s:.1f}L{x+ax*s:.1f} {y+ay*s:.1f}L{x+bx*s:.1f} {y+by*s:.1f}"/>')
-    L = {
-        'stand':  [(-8, 44, -8, 44), (8, 44, 8, 44)],
+        sx, sy = x + side * S(8), y + S(8.6)
+        ex, ey, hx, hy = x + S(ax), y + S(ay), x + S(bx), y + S(by)
+        o.append(f'<path class="os" stroke-width="{w:.2f}" d="M{sx:.1f} {sy:.1f}Q{ex:.1f} {ey:.1f} {hx:.1f} {hy:.1f}"/>')
+        o.append(_cone(hx, hy, math.atan2(hy - ey, hx - ex), S(3.4)))
+    Lg = {
+        'stand':  [(-8, 40, -8, 44), (8, 40, 8, 44)],
         'run':    [(-14, 37, -19, 44), (9, 38, 12, 45)],
         'crouch': [(-15, 35, -13, 43), (15, 35, 13, 43)],
         'lunge':  [(-18, 40, -24, 44), (10, 36, 12, 44)],
-        'kick':   [(-8, 44, -8, 44), (16, 33, 24, 30)],
+        'kick':   [(-8, 40, -8, 44), (16, 33, 24, 30)],
     }[legs]
-    for (ax, ay, bx, by), side in zip(L, (-1, 1)):
-        hx = (6 if female else 7) * s
-        hy = (32 if female else 30) * s
-        o.append(f'<path class="{scls}" stroke-width="{w:.1f}" d="M{x+side*hx:.1f} {y+hy:.1f}L{x+ax*s:.1f} {y+ay*s:.1f}L{x+bx*s:.1f} {y+by*s:.1f}"/>')
+    for (ax, ay, bx, by), side in zip(Lg, (-1, 1)):
+        sx, sy = x + side * S(5), y + S(33.6)
+        kx, ky, fx, fy = x + S(ax), y + S(ay), x + S(bx), y + S(by)
+        o.append(f'<path class="os" stroke-width="{w:.2f}" d="M{sx:.1f} {sy:.1f}Q{kx:.1f} {ky:.1f} {fx:.1f} {fy:.1f}"/>')
+        fa = 0 if (fx > x or (fx == x and side > 0)) else math.pi
+        if legs == 'kick' and side > 0:
+            fa = math.atan2(fy - ky, fx - kx)
+        o.append(_cone(fx, fy, fa, S(3.6)))
     return ''.join(o)
 
 def board(cx, cy, w, h=7, rot=0):
@@ -60,13 +92,13 @@ def icon(name, label):
 
 @icon('chai', 'Chai')
 def _():
-    return ('<path class="f" d="M32 38H68L62 86H38Z"/><path class="k" stroke-width="3" d="M35 50H65"/>'
+    return ('<path class="f" d="M32 38H68L62 86H38Z"/><path class="os" stroke-width="2" d="M35 50L39 56L43 50L47 56L51 50L55 56L59 50L63 56"/><circle class="o" cx="42" cy="70" r="2.2"/><circle class="o" cx="50" cy="74" r="2.2"/><circle class="o" cx="58" cy="70" r="2.2"/>'
             '<path class="s" stroke-width="3.5" d="M43 32q-5-6 0-11t0-11M56 32q-5-6 0-11t0-11"/>'
             '<path class="f" d="M26 88H74V92H26Z"/>')
 
 @icon('dance', 'Dance nights')
 def _():
-    return fig(33, 20, 1.05, 'up', 'run', female=True) + fig(67, 22, 1.05, 'side', 'kick') + '<circle class="f" cx="50" cy="10" r="2.5"/><circle class="f" cx="84" cy="12" r="2"/>'
+    return fig(33, 20, 1.05, 'up', 'run', female=True, cls='f', lcls='f2') + fig(67, 22, 1.05, 'side', 'kick', cls='f3', lcls='f') + '<circle class="o" cx="50" cy="10" r="2.5"/><circle class="o" cx="84" cy="12" r="2"/>'
 
 @icon('jeep', 'Jeep rides')
 def _():
@@ -76,7 +108,7 @@ def _():
             '<path class="f" d="M20 38H80L86 46V72H14V46Z"/>'
             '<path class="s2" stroke-width="2.6" d="M20 38H80L86 46V72H14V46ZM16 46H84"/>'
             '<rect class="f2" x="35" y="50" width="30" height="20" rx="4"/>'
-            '<path class="f" d="M38 54H62M38 58H62M38 62H62M38 66H62" stroke="#FFFFFF" stroke-width="2"/>'
+            '<path class="kp" stroke-width="2" d="M38 54H62M38 58H62M38 62H62M38 66H62"/>'
             '<circle class="f2" cx="25" cy="57" r="7.5"/><circle class="k" cx="25" cy="57" r="4.5"/>'
             '<circle class="f2" cx="75" cy="57" r="7.5"/><circle class="k" cx="75" cy="57" r="4.5"/>'
             '<rect class="f3" x="19" y="66" width="10" height="3.5" rx="1"/><rect class="f3" x="71" y="66" width="10" height="3.5" rx="1"/>'
@@ -96,25 +128,25 @@ def _():
 
 @icon('warmup', 'Warm-up')
 def _():
-    return fig(50, 14, 1.25, 'up', 'lunge', female=True)
+    return fig(50, 14, 1.25, 'up', 'lunge', female=True, cls='f', lcls='f2')
 
 @icon('popup', 'Pop-up!')
 def _():
-    return board(50, 80, 88, 8) + '<g class="pu-fig">' + fig(50, 26, 1.15, 'out', 'crouch') + '</g>' + '<path class="s" stroke-width="3" d="M8 92q10-5 20 0t20 0t20 0t20 0"/>'
+    return board(50, 80, 88, 8) + '<g class="pu-fig">' + fig(50, 26, 1.15, 'out', 'crouch', cls='f2', lcls='f3') + '</g>' + '<path class="s" stroke-width="3" d="M8 92q10-5 20 0t20 0t20 0t20 0"/>'
 
 @icon('ride', 'Riding waves')
 def _():
     return ('<path class="f" d="M2 96C22 94 32 66 52 46C66 32 90 34 92 52C93 62 80 64 78 56C76 50 82 48 86 51C86 72 90 86 100 96Z"/>'
             '<path class="k" stroke-width="3" d="M40 70C46 58 56 48 66 44"/>'
-            + board(40, 46, 34, 4.5, -18) + fig(40, 10, 0.8, 'out', 'crouch', female=True))
+            + board(40, 46, 34, 4.5, -18).replace('class="f"', 'class="f2"') + fig(40, 10, 0.8, 'out', 'crouch', female=True, cls='f3', lcls='f2'))
 
 @icon('meet', 'New friends')
 def _():
-    return fig(32, 18, 1.1, 'shakeR', 'stand', female=True) + fig(68, 18, 1.1, 'shakeL', 'stand') + '<path class="s" stroke-width="3" d="M46 6l3 5M54 6l-3 5M50 2v6"/>'
+    return fig(32, 18, 1.1, 'shakeR', 'stand', female=True, cls='f', lcls='f2') + fig(68, 18, 1.1, 'shakeL', 'stand', cls='f3', lcls='f') + '<path class="s" stroke-width="3" d="M46 6l3 5M54 6l-3 5M50 2v6"/>'
 
 @icon('fun', 'Good times')
 def _():
-    return fig(22, 26, 0.85, 'up', 'run') + fig(50, 14, 0.95, 'up', 'kick', female=True) + fig(78, 26, 0.85, 'up', 'run', female=True)
+    return fig(22, 26, 0.85, 'up', 'run', cls='f', lcls='f2') + fig(50, 14, 0.95, 'up', 'kick', female=True, cls='f3', lcls='f') + fig(78, 26, 0.85, 'up', 'run', female=True, cls='f2', lcls='f3')
 
 @icon('archery', 'Archery')
 def _():
@@ -152,10 +184,11 @@ def _():
     # seated paddler in a pointed hull with a cockpit, double-bladed paddle across, ripples: clearly not a surfboard
     return ('<path class="s" stroke-width="4" d="M14 30L86 62"/>'
             '<path class="f" d="M6 24L20 26L18 38L4 34Z"/><path class="f" d="M80 58L94 62L92 74L78 70Z"/>'
-            '<circle class="f2" cx="50" cy="30" r="6"/><circle class="f2" cx="55.5" cy="25.5" r="4"/><path class="f2" d="M40 38H60L50 54Z"/>'
+            '<circle class="o" cx="50" cy="28" r="5.6"/><circle class="o" cx="54.6" cy="23.4" r="3.2"/><path class="os" stroke-width="1.3" d="M47 35.4H53M47 37.4H53"/><path class="f2" d="M39 39Q50 43 61 39Q59 48 52.5 52H47.5Q41 48 39 39Z"/><path class="os" stroke-width="1.3" d="M42 41Q50 47 58 41"/>'
             '<path class="f" d="M2 58C18 52 34 50 50 50C66 50 82 52 98 58C84 70 66 72 50 72C34 72 16 70 2 58Z"/>'
             '<path class="k" d="M36 56C40 52 60 52 64 56C60 58 40 58 36 56Z"/>'
-            '<path class="s2" stroke-width="3.4" d="M40 38L30 44M60 38L68 48"/>'
+            '<circle class="o" cx="16" cy="61" r="1.8"/><circle class="o" cx="25" cy="63" r="1.8"/><circle class="o" cx="75" cy="63" r="1.8"/><circle class="o" cx="84" cy="61" r="1.8"/>'
+            '<path class="os" stroke-width="2.6" d="M40 40L30 44M60 40L68 48"/>'
             '<path class="s" stroke-width="3" d="M6 84q8-5 16 0t16 0M58 86q8-5 16 0t16 0M30 94q6-4 12 0t12 0"/>')
 
 @icon('skate', 'Surfskate')
@@ -187,7 +220,7 @@ def _():
     return ('<path class="f" d="M20 72H80V92H20Z"/><path class="f" d="M26 72L33 58H67L74 72Z"/>'
             '<path class="f" d="M35 58L40 46H60L65 58Z"/><path class="f" d="M42 46L45 36H55L58 46Z"/>'
             '<path class="f" d="M46 36C46 28 54 28 54 36Z"/><path class="s" stroke-width="2.5" d="M50 28V12"/><path class="f" d="M50 12L62 16L50 20Z"/>'
-            '<path class="k" d="M43 92V82C43 76 57 76 57 82V92Z"/><path class="k" stroke-width="2" d="M24 76H40M60 76H76M30 64H70"/>')
+            '<path class="k" d="M43 92V82C43 76 57 76 57 82V92Z"/><path class="k" stroke-width="2" d="M24 76H40M60 76H76M30 64H70"/><circle class="o" cx="28" cy="84" r="1.8"/><circle class="o" cx="35" cy="86" r="1.8"/><circle class="o" cx="65" cy="86" r="1.8"/><circle class="o" cx="72" cy="84" r="1.8"/>')
 
 @icon('scooty', 'Scooty rides')
 def _():
@@ -196,8 +229,8 @@ def _():
             '<path class="f" d="M10 74C10 60 22 54 38 56L48 62H58L66 36H74L72 44C84 50 90 60 90 74H82C80 68 74 66 70 68H38C34 66 28 66 26 68Z"/>'
             '<path class="f2" d="M20 54C26 47 42 47 48 54Z"/>'
             '<path class="s2" stroke-width="4" d="M68 36L78 28M72 31H84"/><circle class="f3" cx="80" cy="46" r="3.5"/>'
-            '<circle class="f2" cx="40" cy="18" r="5"/><path class="f2" d="M32 25H48L40 38Z"/><path class="f2" d="M40 38L33 49H48Z"/>'
-            '<path class="s2" stroke-width="3.4" d="M47 26L60 31L69 33M45 28L58 34L67 35M47 49L60 52L62 66"/>')
+            '<circle class="o" cx="40" cy="17" r="5"/><circle class="o" cx="44" cy="13" r="2.8"/><path class="f3" d="M31 25H49L46 37H34Z"/><path class="f3" d="M34 37C28 38 27 48 33 50H47C50 46 48 38 46 37Z"/>'
+            '<path class="os" stroke-width="2.6" d="M47 27L60 31L69 33M45 29L58 34L67 35M46 49L60 52L62 66"/>')
 
 @icon('auto', 'Auto rides')
 def _():
@@ -228,15 +261,18 @@ def _():
 
 @icon('camp', 'Camping')
 def _():
-    return ('<path class="f" d="M8 86L50 20L92 86Z"/><path class="k" d="M50 46L36 86H64Z"/>'
+    return ('<path class="f" d="M8 86L50 20L92 86Z"/><path class="k" d="M50 46L36 86H64Z"/><path class="os" stroke-width="1.8" d="M15 80l4-5l4 5l4-5l4 5M66 80l4-5l4 5l4-5l4 5"/><circle class="o" cx="50" cy="34" r="2"/>'
             '<path class="s" stroke-width="4" d="M50 20L44 10M50 20L56 10M2 88H98"/>'
             '<circle class="f" cx="16" cy="20" r="2.5"/><circle class="f" cx="84" cy="14" r="2.5"/><circle class="f" cx="88" cy="38" r="2"/>')
 
 @icon('bonfire', 'Bonfires')
 def _():
-    return ('<path class="f" d="M50 8C62 26 74 36 68 58C66 68 58 74 50 74C40 74 30 66 30 54C30 42 40 38 42 26C47 36 50 28 50 8Z"/>'
-            '<path class="f3" d="M50 34C58 46 63 54 58 64C56 69 46 69 43 64C38 55 47 50 50 34Z"/>'
-            '<path class="f2" d="M14 78L82 92L84 84L16 70Z"/><path class="f2" d="M86 78L18 92L16 84L84 70Z"/>')
+    return ('<path class="f2" d="M10 84L80 66L85 76L15 95Z"/><path class="f2" d="M90 84L20 66L15 76L85 95Z"/>'
+            '<path class="os" stroke-width="1.8" d="M24 80l5-5l5 5l5-5l5 5M58 76l5 5l5-5l5 5"/>'
+            '<path class="f fl" d="M50 72C28 70 25 52 35 38C38 46 43 48 45 43C42 30 48 18 58 9C57 22 68 29 70 44C72 57 65 72 50 72Z"/>'
+            '<path class="f3 fl" d="M50 70C40 68 38 58 43 51C45 56 48 56 50 53C48 46 52 39 57 36C57 44 63 49 62 57C60 64 57 70 50 70Z"/>'
+            '<circle class="o" cx="25" cy="26" r="2.6"/><circle class="o" cx="77" cy="20" r="2.6"/><circle class="o" cx="20" cy="42" r="2"/><circle class="o" cx="82" cy="37" r="2"/>'
+            '<path class="os" stroke-width="1.8" d="M72 12q3 5 0 10M27 12q-3 5 0 10"/>')
 
 @icon('icebath', 'Ice baths')
 def _():
@@ -263,15 +299,35 @@ def _():
 
 @icon('starfish', 'Starfish')
 def _():
-    return (f'<path class="f" stroke-linejoin="round" d="{star(50, 54, 42, 17)}"/>'
-            '<circle class="k" cx="50" cy="54" r="3"/><circle class="k" cx="50" cy="34" r="2.2"/><circle class="k" cx="31" cy="49" r="2.2"/><circle class="k" cx="69" cy="49" r="2.2"/><circle class="k" cx="39" cy="70" r="2.2"/><circle class="k" cx="61" cy="70" r="2.2"/>')
+    pts = []
+    for i in range(10):
+        a = -math.pi / 2 + i * math.pi / 5
+        r = 45 if i % 2 == 0 else 18
+        pts.append((50 + r * math.cos(a), 54 + r * math.sin(a)))
+    d = f'M{pts[0][0]:.1f} {pts[0][1]:.1f}'
+    for i in range(1, 11):
+        p0, p1 = pts[i - 1], pts[i % 10]
+        mx, my = (p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2
+        d += f' Q{mx + (50 - mx) * .12:.1f} {my + (54 - my) * .12:.1f} {p1[0]:.1f} {p1[1]:.1f}'
+    o = [f'<path class="f" d="{d}Z"/>']
+    for i in range(5):
+        a = -math.pi / 2 + i * 2 * math.pi / 5
+        for k, rr in enumerate((15, 23, 31)):
+            o.append(f'<circle class="o" cx="{50 + rr * math.cos(a):.1f}" cy="{54 + rr * math.sin(a):.1f}" r="{2.8 - k * .45:.2f}"/>')
+    o.append('<circle class="os" stroke-width="2.2" cx="50" cy="54" r="6"/>')
+    return ''.join(o)
 
 @icon('shells', 'Shells')
 def _():
-    return ('<path class="f" d="M44 82L8 50C4 30 22 16 44 16C66 16 84 30 80 50Z"/>'
-            '<path class="f" d="M32 80H56L54 90H34Z"/><path class="f" d="M30 80L22 86L30 90ZM58 80L66 86L58 90Z"/>'
-            '<path class="k" stroke-width="2.5" d="M44 80L14 46M44 80L24 28M44 80L44 20M44 80L64 28M44 80L74 46"/>'
-            '<path class="f" d="M84 94C74 94 68 84 72 72L88 56C94 66 96 84 84 94Z"/><path class="k" stroke-width="2" d="M76 80C82 80 84 74 82 70M74 88C82 88 88 82 88 74"/>')
+    o = ['<path class="f" d="M50 88C33 86 15 76 10 56C7 41 19 22 35 17C44 14 56 14 65 17C81 22 93 41 90 56C85 76 67 86 50 88Z"/>']
+    for i in range(7):
+        a = math.radians(200 + i * 23.3)
+        o.append(f'<circle class="o" cx="{50 + 37 * math.cos(a):.1f}" cy="{53 + 37 * math.sin(a):.1f}" r="2.4"/>')
+    for i in range(-3, 4):
+        a = math.radians(-90 + i * 21)
+        o.append(f'<path class="os" stroke-width="2.2" d="M50 84Q{50 + 15 * math.cos(a):.1f} {62 + 15 * math.sin(a):.1f} {50 + 33 * math.cos(a):.1f} {56 + 36 * math.sin(a):.1f}"/>')
+    o.append('<path class="f2" d="M37 84L43 95H57L63 84Q50 89 37 84Z"/>')
+    return ''.join(o)
 
 @icon('dog', 'Beach dogs')
 def _():
@@ -290,14 +346,17 @@ def _():
 @icon('peacock', 'Peacocks')
 def _():
     o = []
-    for i in range(9):
-        a = math.radians(200 + i * 17.5)
-        x, y = 40 + 46 * math.cos(a), 74 + 46 * math.sin(a)
-        o.append(f'<path class="s2" stroke-width="2.5" d="M40 74L{x:.1f} {y:.1f}"/><circle class="f2" cx="{x:.1f}" cy="{y:.1f}" r="6"/><circle class="f" cx="{x:.1f}" cy="{y:.1f}" r="2.6"/>')
-    o.append('<path class="f" d="M34 82C30 70 40 60 52 62C60 48 62 36 70 30C76 28 80 32 78 38C74 44 70 50 70 62C70 74 60 86 46 86C40 86 36 84 34 82Z"/>')
-    o.append('<path class="f" d="M76 32L88 34L78 38Z"/><circle class="k" cx="74" cy="33" r="1.8"/>')
-    o.append('<path class="s" stroke-width="2" d="M72 28L68 18M74 28L74 17M76 29L80 19"/><circle class="f" cx="68" cy="17" r="2"/><circle class="f" cx="74" cy="16" r="2"/><circle class="f" cx="80" cy="18" r="2"/>')
-    o.append('<path class="s" stroke-width="3.5" d="M50 86L48 96M58 84L60 96"/>')
+    for i in range(7):
+        a = math.radians(196 + i * 24)
+        fx, fy = 48 + 36 * math.cos(a) * .9, 58 + 36 * math.sin(a) * .9 - 5
+        o.append(f'<path class="os" stroke-width="2" d="M48 60Q{(48 + fx) / 2 + 5 * math.sin(a):.1f} {(60 + fy) / 2:.1f} {fx:.1f} {fy:.1f}"/>')
+        o.append(f'<ellipse class="f2" cx="{fx:.1f}" cy="{fy:.1f}" rx="8.4" ry="6.2" transform="rotate({math.degrees(a) + 90:.0f} {fx:.1f} {fy:.1f})"/>')
+        o.append(f'<circle class="f3 peye" cx="{fx:.1f}" cy="{fy:.1f}" r="3.4"/>')
+    o.append('<path class="f" d="M51 83C36 83 33 68 41 58C48 50 58 48 61 38C63 32 61 25 65 20C70 15 77 18 75 25C73 32 70 37 70 47C71 63 68 83 51 83Z"/>')
+    o.append('<path class="os" stroke-width="2" d="M43 70Q53 76 65 68M45 77Q53 82 63 75"/><circle class="o" cx="55" cy="61" r="2.6"/>')
+    o.append('<circle class="kp" cx="71" cy="22" r="1.8"/><path class="f3" d="M75 23L84 25.5L75 27.5Z"/>')
+    o.append('<path class="os" stroke-width="1.5" d="M69 17L66 8M70 17L70 7M71 17L74 8"/><circle class="o" cx="66" cy="8" r="2"/><circle class="o" cx="70" cy="7" r="2"/><circle class="o" cx="74" cy="8" r="2"/>')
+    o.append('<path class="os" stroke-width="2.2" d="M48 83L46 93M58 83L60 93"/>' + _cone(46, 93, math.pi, 4) + _cone(60, 93, 0, 4))
     return ''.join(o)
 
 @icon('bumpy', 'Bumpy roads')
@@ -362,15 +421,15 @@ FILLERS = {
 
 # close-to-life colours for the colourful lifestyle board (breaks the brand palette on purpose)
 COLORS = {
-    'chai': ('#9C5A2E',), 'dance': ('#C8553D',), 'jeep': ('#FFFFFF', '#231F20', '#F2A33A'), 'wakeup': ('#2B2D2F', '#8A9096', '#F26B21'),
-    'warmup': ('#D96A22',), 'popup': ('#2E86AB',), 'ride': ('#1F78A8',), 'meet': ('#25998B',),
-    'fun': ('#7B5EA7',), 'archery': ('#D64545',), 'shuttle': ('#2F7D4F',), 'volley': ('#B0830C',),
-    'cricket': ('#B5793A',), 'cycle': ('#1F6F8B',), 'kayak': ('#E8772E', '#1F6F8B'), 'skate': ('#8E5A9B', '#8A9096', '#F2C12E'),
+    'chai': ('#9C5A2E',), 'dance': ('#7B5EA7', '#25998B', '#E8772E'), 'jeep': ('#FFFFFF', '#231F20', '#F2A33A'), 'wakeup': ('#2B2D2F', '#8A9096', '#F26B21'),
+    'warmup': ('#D96A22', '#2E86AB'), 'popup': ('#2E86AB', '#F2C12E', '#C8553D'), 'ride': ('#1F78A8', '#F2C12E', '#E8772E'), 'meet': ('#25998B', '#C8553D', '#F2C12E'),
+    'fun': ('#7B5EA7', '#25998B', '#E8562A'), 'archery': ('#D64545',), 'shuttle': ('#2F7D4F',), 'volley': ('#B0830C',),
+    'cricket': ('#B5793A',), 'cycle': ('#1F6F8B',), 'kayak': ('#E8772E', '#25998B'), 'skate': ('#8E5A9B', '#8A9096', '#F2C12E'),
     'sunset': ('#D3700E',), 'beach': ('#3E8E41',), 'temple': ('#9E4A2C',),
-    'scooty': ('#2C7FB8', '#231F20', '#F2C12E'), 'car': ('#C0392B',), 'auto': ('#F2C12E', '#231F20'),
+    'scooty': ('#2C7FB8', '#231F20', '#C8553D'), 'car': ('#C0392B',), 'auto': ('#F2C12E', '#231F20'),
     'cook': ('#A87B1C',), 'camp': ('#2E8B57',), 'bonfire': ('#E8562A', '#7A4A2A', '#F6C445'),
     'icebath': ('#2D91D2',), 'well': ('#B5651D',), 'icecream': ('#DA6187',), 'starfish': ('#E75E42',),
-    'shells': ('#B77E3C',), 'dog': ('#8B5A2B',), 'cat': ('#6D6875',), 'peacock': ('#1B5FA8', '#2E8B57'),
+    'shells': ('#C9965B', '#9C6B33'), 'dog': ('#8B5A2B',), 'cat': ('#6D6875',), 'peacock': ('#1B5FA8', '#2E8B57', '#F2C12E'),
     'bumpy': ('#8B5A2B',), 'prawn': ('#EC5B2B',), 'fish': ('#C8782A',), 'falls': ('#3B96B5',), 'crash': ('#1F6F8B',),
     'bio': ('#3FD8E8', '#13294B', '#E8772E'),
 }

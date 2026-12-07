@@ -1633,11 +1633,6 @@ html:not(.kbd) :focus-visible { outline: none; }
 .illo .f { fill: var(--c1); } .illo .f2 { fill: var(--c2); } .illo .f3 { fill: var(--c3); }
 .illo .s, .illo .s2, .illo .s3 { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .illo .s { stroke: var(--c1); } .illo .s2 { stroke: var(--c2); } .illo .s3 { stroke: var(--c3); }
-.illo .illo-art .k { display: none; }
-.illo .illo-cut .f, .illo .illo-cut .f2, .illo .illo-cut .f3 { fill: none; }
-.illo .illo-cut .s, .illo .illo-cut .s2, .illo .illo-cut .s3 { stroke: none; }
-.illo .illo-cut .k { fill: #000; stroke: none; }
-.illo .illo-cut .k[stroke-width] { fill: none; stroke: #000; stroke-linecap: round; }
 .lb .s3 { fill: none; stroke: var(--c3, var(--c1)); stroke-linecap: round; stroke-linejoin: round; }
 /* illustrations in place of painted icons */
 .ticks-icons .tick-icon.has-illo { background: var(--sb-white); box-shadow: inset 0 0 0 1.5px rgba(35,31,32,.08); }
@@ -1886,3 +1881,41 @@ html:not(.kbd) :focus-visible { outline: none; }
 @media (prefers-reduced-motion: reduce) { .tk, .tk-stamp.paid, .tk-mid { animation: none; } }
 .tk-head { margin-top: 1.6rem; }
 .book-page .wrap:has(.tk-wrap) > h1 { display: none; }
+
+/* ---- Mulki mural style for the lifestyle illustrations (inspired by Shree Varahi Art, Hejamadi) ---- */
+.illo, .lb { --ln: #231F20; --paper: #F5F3EC; }
+/* outlines in a deeper shade of each shape's own colour (charcoal outlines swallowed the details when small) */
+.illo :is(.f, .f2, .f3), .lb :is(.f, .f2, .f3) { stroke-width: 1.8px; stroke-linejoin: round; }
+.illo .f, .lb .f { stroke: color-mix(in srgb, var(--c1) 55%, #231F20); }
+.illo .f2, .lb .f2 { stroke: color-mix(in srgb, var(--c2, var(--c1)) 55%, #231F20); }
+.illo .f3, .lb .f3 { stroke: color-mix(in srgb, var(--c3, var(--c2, var(--c1))) 55%, #231F20); }
+.illo .illo-art .k, .lb .k, .illo .o, .lb .o { display: inline; fill: var(--ln); stroke: none; }
+.illo .illo-art .k[stroke-width], .lb .k[stroke-width], .illo .os, .lb .os { fill: none; stroke: var(--ln); stroke-linecap: round; stroke-linejoin: round; }
+.illo .kp, .lb .kp { fill: var(--paper); stroke: none; }
+.illo .kp[stroke-width], .lb .kp[stroke-width] { fill: none; stroke: var(--paper); stroke-linecap: round; }
+.lb .lb-fill :is(.f, .f2, .f3) { stroke-width: 2.4px; }
+.lb.in .lb-n-bonfire .lb-art > path:nth-child(-n+2) { animation: none; }
+.lb.in .lb-n-bonfire .lb-art .fl { transform-origin: 50% 100%; animation: lbFlicker 1.1s ease-in-out calc(var(--d) + .7s) infinite alternate; }
+.lb.in .lb-n-bonfire .lb-art .f3.fl { animation-duration: .8s; }
+.lb.in .lb-n-peacock .lb-art circle.f2 { animation: none; }
+.lb.in .lb-n-peacock .lb-art .peye { transform-origin: center; animation: lbEye 2.4s ease-in-out calc(var(--d) + .7s) infinite; }
+
+/* Hero booking buttons (bookings go through BookingSutra / WhatsApp) */
+.hero-book { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1.6rem 0 .4rem; }
+.book-soon { max-width: 640px; margin: clamp(2rem, 6vw, 5rem) auto; text-align: center; }
+.book-soon .hand { font: 600 1.6rem/1 var(--font-hand); color: var(--sb-ocean-deep); transform: rotate(-3deg); margin: 0 0 .4rem; }
+.book-soon h1 { font-size: clamp(2.2rem, 1.6rem + 3vw, 3.6rem); margin: 0 0 .8rem; }
+.book-soon .btn-row { justify-content: center; margin: 1.6rem 0 1rem; }
+.book-soon .small a { color: var(--sb-ocean-deep); font-weight: 600; }
+
+/* Credit for the artist who inspired our illustration style */
+.art-credit { background: var(--sb-white); }
+.art-credit .two-col { align-items: center; }
+.art-photos { position: relative; padding: 0 0 2.5rem 0; }
+.art-main { width: 100%; height: auto; border-radius: 14px; box-shadow: 0 16px 36px rgba(35,31,32,.18); transform: rotate(-1.5deg); }
+.art-sign { position: absolute; right: -6px; bottom: 0; width: 30%; height: auto; border: 8px solid #fff; border-radius: 6px; box-shadow: 0 10px 24px rgba(35,31,32,.22); transform: rotate(4deg); }
+.art-contact { font-weight: 500; }
+.art-contact a, .art-line a { color: var(--sb-ocean-deep); font-weight: 600; }
+.site-footer .art-line a { color: var(--sb-lime); }
+.footer-bottom .art-line { opacity: .85; }
+@media (max-width: 760px) { .art-sign { width: 34%; right: 4px; } }

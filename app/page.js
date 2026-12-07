@@ -9,11 +9,10 @@ import MulkiMap from '@/components/MulkiMap';
 import HandLine from '@/components/HandLine';
 import WaveAnim from '@/components/WaveAnim';
 import { PackageCards, Testimonials, CrewGrid, Faq, BookingBand, FriezeBand } from '@/components/Sections';
-import BookingBar from '@/components/BookingBar';
 import AutoScroll from '@/components/AutoScroll';
 import Illo from '@/components/Illo';
 import { WarliSurfer, WarliPalm, WarliKayaker, WarliSkater } from '@/components/kit/Warli';
-import { HOME_FAQ, wa } from "@/lib/site";
+import { HOME_FAQ, wa, bookHref } from "@/lib/site";
 import { HERO_TRACK } from "@/lib/heroTrack";
 
 
@@ -21,7 +20,7 @@ import { HERO_TRACK } from "@/lib/heroTrack";
 const TILES = [
   { tone: 'ocean', icon: 'popup', label: 'surf lessons', title: 'First wave, sorted', text: 'Two hours: theory on the sand, pop-ups, then gentle whitewash with an instructor right beside you.', price: '₹2,000', unit: 'a session', href: '/surf-lessons', cta: 'How lessons work', video: '/video/beach-drill.mp4', poster: '/img/drill-poster.jpg', alt: 'An instructor teaching the pop-up on the sand', sticker: 'pop up!', figure: 'surfer' },
   { tone: 'lime', icon: 'camp', label: 'stay', title: 'Sleep under the palms', text: 'A tent inside the property or a bed in the AC hostel, with a surf lesson built into every day.', price: '₹8,000', unit: 'for 3 days', href: '/stay', cta: 'See the rooms', img: '/img/board-hostel.jpg', alt: 'A hand-painted surfboard leaning in the hostel doorway', sticker: 'home base', figure: 'palm' },
-  { tone: 'deep', icon: 'bio', label: 'only with surf brothers', title: 'Kayak a glowing river', text: 'Paddle the Shambhavi after dark. In glow season every stroke lights the water blue. Mangrove trips by day too.', price: '₹600', unit: 'morning · ₹700 at night', href: '/book?type=stay&addon=kayak-night', cta: 'Add it to a stay', img: '/img/kayak-river.jpg', alt: 'Guests kayaking on the Shambhavi river', sticker: 'bioluminescence', figure: 'kayaker' },
+  { tone: 'deep', icon: 'bio', label: 'only with surf brothers', title: 'Kayak a glowing river', text: 'Paddle the Shambhavi after dark. In glow season every stroke lights the water blue. Mangrove trips by day too.', price: '₹600', unit: 'morning · ₹700 at night', href: bookHref("Hi Mulki Surf Brothers! I'd like to book a kayak trip."), cta: 'Book a kayak', img: '/img/kayak-river.jpg', alt: 'Guests kayaking on the Shambhavi river', sticker: 'bioluminescence', figure: 'kayaker' },
   { tone: 'charcoal', icon: 'sunset', label: 'life here', title: 'The only meeting is with the ocean', text: 'Volleyball at sunset, surfskate sessions, cycling into town and waterfall days with the crew.', price: '₹300', unit: 'an hour of surfskate', href: '/gallery', cta: 'See more of Mulki', img: '/img/jeep-crew.jpg', alt: 'The crew heading out in the jeep through the coconut groves', sticker: 'golden hour', figure: 'skater' },
 ];
 const FIG = { surfer: WarliSurfer, palm: WarliPalm, kayaker: WarliKayaker, skater: WarliSkater };
@@ -37,7 +36,7 @@ export default function Home() {
             <p className="label">Mulki, Karnataka · surf school &amp; riverside stay</p>
             <h1 className="poster" id="hero-title"><span><i>Stay.</i></span><span><i>Surf.</i></span><span className="out"><i>Belong.</i></span></h1>
             <p className="lead">Surf lessons in the morning, the river in the afternoon, a bonfire at night. Most people who come here have never stood on a board.</p>
-            <BookingBar />
+            <div className="hero-book"><a className="btn btn-primary" href={bookHref()} target="_blank" rel="noopener">Book your stay</a><a className="btn btn-ghost" href={wa("Hi Mulki Surf Brothers! I have a question.")} target="_blank" rel="noopener">Ask us anything</a></div>
             <p className="hero-sub"><a className="hero-chip" href="#packages">See all packages <span aria-hidden="true">→</span></a><Link className="hero-chip" href="/surf-lessons">Just surf lessons <span aria-hidden="true">→</span></Link></p>
           </div>
           <div className="hero-media">

@@ -1,4 +1,5 @@
 'use client';
+// Not used right now: bookings go through BookingSutra (lib/site.js BOOKING_URL). Kept for later.
 import { useEffect, useMemo, useState } from 'react';
 import Wavy from './Wavy';
 import { DoodleSvg } from './Doodle';

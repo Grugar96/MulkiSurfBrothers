@@ -1,4 +1,5 @@
 'use client';
+// Not used right now: bookings go through BookingSutra (lib/site.js BOOKING_URL). Kept for later.
 import { useState } from 'react';
 import { PACKAGE_DAYS, PACKAGE_PRICE } from '@/lib/site';
 

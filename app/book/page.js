@@ -1,14 +1,13 @@
-import BookingFlow from '@/components/BookingFlow';
+import BookRedirect from '@/components/BookRedirect';
 
-export const metadata = { title: 'Book your stay', description: 'Book a Stay & Surf package or surf lessons in Mulki: pick your days, your dates and any extras, then pay online.' };
+// The online booking flow (components/BookingFlow.js) is switched off for now: bookings go through our
+// BookingSutra page (lib/site.js BOOKING_URL), or WhatsApp until that page is live.
+export const metadata = { title: 'Book your stay', description: 'Book a Stay & Surf package or surf lessons with Mulki Surf Brothers.' };
 
 export default function Book() {
   return (
     <div className="book-page">
-      <div className="wrap">
-        <h1>Book your trip</h1>
-        <div className="booking-flow"><BookingFlow /></div>
-      </div>
+      <div className="wrap"><BookRedirect /></div>
     </div>
   );
 }

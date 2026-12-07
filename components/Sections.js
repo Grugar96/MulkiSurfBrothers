@@ -10,7 +10,7 @@ import TeamClip from './TeamClip';
 import { SocialLink } from './Social';
 import Illo from './Illo';
 import { ILLOS } from '@/lib/illustrations';
-import { PACKAGES, PACKAGE_INCLUDES, PROOF, TESTIMONIALS, CREW, OWNERS, PHONES, WEEKDAY_OFFER, wa } from '@/lib/site';
+import { PACKAGES, PACKAGE_INCLUDES, PROOF, TESTIMONIALS, CREW, OWNERS, PHONES, WEEKDAY_OFFER, wa, bookHref } from '@/lib/site';
 
 // Picks a painted icon for a list item from its words; falls back to a painted tick.
 const ILLO_RULES = [
@@ -72,7 +72,7 @@ export function PackageCards() {
             <div><span>AC hostel</span><b>{p.ac}</b></div>
           </div>
           <p className="small pkg-note">Per person · stay + daily surf lessons</p>
-          <Link className={`btn ${p.primary ? 'btn-primary' : 'btn-secondary'}`} href={`/book?type=stay&days=${p.days}`}>Choose {p.days} days</Link>
+          <a className={`btn ${p.primary ? 'btn-primary' : 'btn-secondary'}`} href={bookHref(`Hi Mulki Surf Brothers! I'd like to book the ${p.days}-day Stay & Surf package.`)} target="_blank" rel="noopener">Choose {p.days} days</a>
         </article>
       ))}
     </div>
@@ -203,16 +203,16 @@ export function Faq({ items, title = 'Questions we get a lot', label = 'Before y
   );
 }
 
-export function BookingBand({ title = <>Ready for your<br />first wave?</>, href = '/book', btn = 'Plan your stay', surfer = 'man', figure }) {
+export function BookingBand({ title = <>Ready for your<br />first wave?</>, href = bookHref(), btn = 'Plan your stay', surfer = 'man', figure }) {
   const f = figure || surfer;
   return (
     <section className="booking-band has-wave-top" aria-labelledby="bb-title">
       <Wave color="var(--sb-ocean-deep)" n={1} />
       <div className="wrap">
         <h2 id="bb-title">{title}</h2>
-        <p className="lead">Pick a package and your dates, and book online in a couple of minutes.</p>
+        <p className="lead">Tell us your dates and how many of you are coming, and we’ll sort the rest.</p>
         <div className="btn-row">
-          <Link className="btn btn-primary" href={href}>{btn}</Link>
+          <a className="btn btn-primary" href={href} target="_blank" rel="noopener">{btn}</a>
           <a className="btn btn-ghost" href={wa("Hi Mulki Surf Brothers! I have a question before booking.")}>Ask us a question</a>
         </div>
         <p className="small" style={{ marginTop: '1rem', marginBottom: '2rem', opacity: 0.85 }}>Check in Monday to Thursday: ₹{WEEKDAY_OFFER.toLocaleString('en-IN')} off your Stay &amp; Surf booking</p>

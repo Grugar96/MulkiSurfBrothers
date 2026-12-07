@@ -4,7 +4,7 @@ import Link from 'next/link';
 import Wave from '@/components/Wave';
 import Doodle from '@/components/Doodle';
 import { PageHero, WaveSection, Ticks, BookingBand } from '@/components/Sections';
-import { wa, SURF_BUNDLES, PRIVATE_SESSION, SURF_INCLUDES, POLICY } from '@/lib/site';
+import { wa, SURF_BUNDLES, PRIVATE_SESSION, SURF_INCLUDES, POLICY, bookHref } from '@/lib/site';
 
 export const metadata = { title: 'Surf lessons', description: 'Beginner surf lessons in Mulki, Karnataka: 2-hour group sessions from ₹2,000, 3 to 10-day bundles and private 1:1 training.' };
 
@@ -55,8 +55,8 @@ export default function SurfLessons() {
                 </tbody>
               </table>
               <div className="band-actions" style={{ marginTop: '1.5rem' }}>
-                <Link className="btn btn-primary" href="/book?type=surf&program=group">Pick your surf days</Link>
-                <Link className="btn btn-secondary" href="/book?type=surf&program=private">Book private 1:1</Link>
+                <a className="btn btn-primary" href={bookHref("Hi Mulki Surf Brothers! I'd like to book group surf lessons.")} target="_blank" rel="noopener">Pick your surf days</a>
+                <a className="btn btn-secondary" href={bookHref("Hi Mulki Surf Brothers! I'd like to book a private 1:1 surf lesson.")} target="_blank" rel="noopener">Book private 1:1</a>
               </div>
             </div>
             <div className="reveal">
@@ -84,12 +84,12 @@ export default function SurfLessons() {
               <li className="glow"><span>Night kayak<small>✦ glows Oct–Mar</small></span><b>₹700<small>/person</small></b></li>
               <li><span>Surfskate<small>turns on land</small></span><b>₹300<small>/hour</small></b></li>
             </ul>
-            <div className="band-actions"><a className="btn btn-primary" href="/book?type=stay&addon=kayak-night">Add a night kayak</a><span className="band-bio" aria-hidden="true"><Illo name="bio" size={120} /><i /><i /><i /></span></div>
+            <div className="band-actions"><a className="btn btn-primary" href={bookHref("Hi Mulki Surf Brothers! I'd like to book a night kayak.")} target="_blank" rel="noopener">Book a night kayak</a><span className="band-bio" aria-hidden="true"><Illo name="bio" size={120} /><i /><i /><i /></span></div>
           </div>
           <div className="band-media reveal"><img className="wide tilt-l" src="/img/sunset-surfers.jpg" alt="Surfers waiting for waves at sunset" loading="lazy" width="1050" height="1400" /></div>
         </div>
       </section>
-      <BookingBand href="/book?type=surf" btn="Pick your surf days" />
+      <BookingBand href={bookHref("Hi Mulki Surf Brothers! I'd like to book surf lessons.")} btn="Pick your surf days" />
     </>
   );
 }

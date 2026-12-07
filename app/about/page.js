@@ -36,6 +36,21 @@ export default function About() {
           <LifestyleBoard />
         </div>
       </section>
+      <section className="section art-credit" aria-labelledby="art-title">
+        <div className="wrap two-col">
+          <div className="art-photos reveal">
+            <img className="art-main" src="/img/art/varahi-dancers.jpg" alt="White dancers painted on a laterite-red wall by Shree Varahi Art, Hejamadi" width="1400" height="1050" loading="lazy" />
+            <img className="art-sign" src="/img/art/varahi-signature.jpg" alt="The artist's signature on a pillar: Shree Varahi Art, Hejamadi" width="559" height="1400" loading="lazy" />
+          </div>
+          <div className="reveal">
+            <Wavy as="p" className="label eyebrow">the art behind our drawings</Wavy>
+            <h2 id="art-title" style={{ fontSize: 'var(--fs-h2)' }}>Painted by local talent</h2>
+            <p className="lead">Every drawing on this site takes its style from the wall paintings of <strong>Shree Varahi Art</strong>, from Hejamadi, right next to Mulki.</p>
+            <p>We found their dancers on a wall nearby and couldn't stop looking: big painted dhotis, ringed necks, pointed feet and little flicks of movement, in white on laterite red. Our surfers, kayakers and bonfire crew are drawn in that spirit, as our way of saying thank you and of putting local talent in front of everyone who visits.</p>
+            <p className="art-contact">Want a wall painted? Call Shree Varahi Art on <a href="tel:+918951287492">89512 87492</a>.</p>
+          </div>
+        </div>
+      </section>
       <CrewGrid link={false} />
       <Testimonials tone="charcoal" />
       <BookingBand surfer="woman" title={<>Come join<br />the crew.</>} />

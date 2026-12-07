@@ -1,7 +1,7 @@
 import { SocialLink } from '@/components/Social';
 import Wavy from '@/components/Wavy';
 import { PageHero, WaveSection, PackageCards, PackageIncludes, BookingBand } from '@/components/Sections';
-import { PACKAGE_DAYS, PACKAGE_PRICE, MEALS, POLICY, wa } from '@/lib/site';
+import { PACKAGE_DAYS, PACKAGE_PRICE, MEALS, POLICY, wa, bookHref } from '@/lib/site';
 import Doodle from '@/components/Doodle';
 import Illo from '@/components/Illo';
 
@@ -72,7 +72,7 @@ export default function Packages() {
           </ol>
         </div>
       </section>
-      <BookingBand surfer="woman" title={<>Five days is<br />the sweet spot.</>} href="/book?type=package&days=5" btn="Plan your package" />
+      <BookingBand surfer="woman" title={<>Five days is<br />the sweet spot.</>} href={bookHref("Hi Mulki Surf Brothers! I'd like to book the 5-day Stay & Surf package.")} btn="Plan your package" />
     </>
   );
 }
