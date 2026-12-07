@@ -84,6 +84,108 @@ const PKG_NOTE = { 3: 'A first taste', 5: 'Best for first-timers', 7: 'Real prog
 // Defer Stay-only booking tab in Step 0 until UX alignment with the designer
 const ENABLE_STAY_ONLY = false;
 
+function fmtShortDay(d) {
+  return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+}
+
+function fmtRunSpan(start, end) {
+  if (+start === +end) return fmtShortDay(start);
+  if (start.getFullYear() === end.getFullYear() && start.getMonth() === end.getMonth()) {
+    return `${start.getDate()}–${end.getDate()} ${start.toLocaleDateString('en-IN', { month: 'short' })}`;
+  }
+  return `${fmtShortDay(start)} – ${fmtShortDay(end)}`;
+}
+
+function isPriorityOverrideSeason(season, seasonWindows) {
+  if (!season) return false;
+  const norm = String(season.name || '').trim().toLowerCase().replace(/[\s_-]+/g, '_');
+  const isBaseName = norm === 'surf_season' || norm === 'off_season' || norm === 'monsoon';
+  if (!isBaseName) return true;
+  const windows = Array.isArray(seasonWindows) ? seasonWindows : [];
+  const basePriorities = windows
+    .filter((w) => {
+      const n = String(w.name || '').trim().toLowerCase().replace(/[\s_-]+/g, '_');
+      return n === 'surf_season' || n === 'off_season' || n === 'monsoon';
+    })
+    .map((w) => w.priority || 0);
+  const maxBaseP = basePriorities.length ? Math.max(...basePriorities) : 1;
+  return (season.priority || 0) > maxBaseP;
+}
+
+function analyzeVisibleCalendar({ months, today, catalog, guests, isDayAllowed, isStaySoldOut }) {
+  const runs = [];
+  const closedNames = new Set();
+  const specialLabels = new Set();
+  let anySoldOut = false;
+
+  for (const m of months) {
+    const n = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
+    for (let i = 1; i <= n; i++) {
+      const d = new Date(m.getFullYear(), m.getMonth(), i);
+      if (d <= today) continue;
+      const season = resolveSeasonForDay(d, catalog);
+      const allowed = isDayAllowed(d);
+      const soldOut = allowed && isStaySoldOut(d);
+      if (soldOut) anySoldOut = true;
+
+      const label = season?.displayName || 'Season rules';
+      const isSpecial = isPriorityOverrideSeason(season, catalog?.seasonWindows);
+      if (!allowed) closedNames.add(label);
+      if (isSpecial) specialLabels.add(label);
+
+      const key = `${season?.id || label}:${allowed ? 'open' : 'closed'}:${isSpecial ? '1' : '0'}`;
+      const prev = runs[runs.length - 1];
+      if (prev && prev.key === key) {
+        prev.end = d;
+        prev.count += 1;
+      } else {
+        runs.push({ key, label, allowed, isSpecial, start: d, end: d, count: 1 });
+      }
+    }
+  }
+
+  let summaryText = '';
+  if (runs.length === 0) {
+    summaryText = 'Live season rules';
+  } else if (runs.length === 1) {
+    summaryText = runs[0].allowed
+      ? `${runs[0].label} · All dates open`
+      : `${runs[0].label} · Closed for this trip type`;
+  } else if (runs.length === 2 && !runs[0].isSpecial && !runs[1].isSpecial) {
+    const [a, b] = runs;
+    if (a.allowed && !b.allowed) {
+      summaryText = `Open till ${fmtShortDay(a.end)} (${a.label}) · Closed from ${fmtShortDay(b.start)} (${b.label})`;
+    } else if (!a.allowed && b.allowed) {
+      summaryText = `Closed till ${fmtShortDay(a.end)} (${a.label}) · Open from ${fmtShortDay(b.start)} (${b.label})`;
+    } else {
+      summaryText = runs.map((r) => `${r.label} (${fmtRunSpan(r.start, r.end)})`).join(' · ');
+    }
+  } else {
+    const specials = runs.filter((r) => r.isSpecial);
+    const closedExtras = runs.filter((r) => !r.allowed && !r.isSpecial);
+    const highlights = [...specials, ...closedExtras];
+    const baseOpen = runs.find((r) => r.allowed && !r.isSpecial);
+    if (highlights.length > 0 && baseOpen) {
+      const parts = highlights.map((r) => `${fmtRunSpan(r.start, r.end)}: ${r.label} (${r.allowed ? 'open' : 'closed'})`);
+      parts.push(`Other dates open (${baseOpen.label})`);
+      summaryText = parts.join(' · ');
+    } else {
+      summaryText = runs
+        .map((r) => `${fmtRunSpan(r.start, r.end)}: ${r.label} (${r.allowed ? 'open' : 'closed'})`)
+        .join(' · ');
+    }
+  }
+
+  return {
+    anySoldOut,
+    noDatesOpen: runs.every((r) => !r.allowed),
+    closedNames: [...closedNames],
+    specialLabels: [...specialLabels],
+    summaryText,
+    guests,
+  };
+}
+
 function Calendar({
   value,
   onPick,
@@ -95,16 +197,16 @@ function Calendar({
   setMonth,
   availByRoom,
   guests,
+  catalog,
   isDayAllowed,
-  seasonSummary,
 }) {
   const today = useMemo(() => { const t = new Date(); return new Date(t.getFullYear(), t.getMonth(), t.getDate()); }, []);
   const [hover, setHover] = useState(null);
   const start = hover || value;
   const end = start ? addDays(start, span - 1) : null;
-  const months = [month, new Date(month.getFullYear(), month.getMonth() + 1, 1)];
+  const months = useMemo(() => [month, new Date(month.getFullYear(), month.getMonth() + 1, 1)], [month]);
 
-  function isStaySoldOut(day) {
+  const isStaySoldOut = useCallback((day) => {
     if (!availByRoom || span < 2) return false;
     const loadedRooms = ['camp', 'ac'].filter(
       (r) => availByRoom[r] && Object.keys(availByRoom[r]).length > 0
@@ -119,7 +221,12 @@ function Calendar({
       }
       return false;
     });
-  }
+  }, [availByRoom, span, guests]);
+
+  const calScan = useMemo(
+    () => analyzeVisibleCalendar({ months, today, catalog, guests, isDayAllowed, isStaySoldOut }),
+    [months, today, catalog, guests, isDayAllowed, isStaySoldOut]
+  );
 
   return (
     <div className="bk-cal">
@@ -139,15 +246,39 @@ function Calendar({
                 {Array.from({ length: first }, (_, i) => <span key={'e' + i} />)}
                 {Array.from({ length: n }, (_, i) => {
                   const d = new Date(m.getFullYear(), m.getMonth(), i + 1);
-                  const soldOut = isStaySoldOut(d);
+                  const isPast = d <= today;
+                  const season = resolveSeasonForDay(d, catalog);
+                  const isSpecial = !isPast && isPriorityOverrideSeason(season, catalog?.seasonWindows);
                   const allowed = isDayAllowed(d);
-                  const off = d <= today || !allowed || soldOut;
+                  const soldOut = !isPast && allowed && isStaySoldOut(d);
+                  const off = isPast || !allowed || soldOut;
                   const inRange = start && d >= start && d <= end;
                   const isPromoDay = offerTags && weekdayDays.includes(getIsoDow(d));
-                  const cls = ['bk-day', inRange && 'in', start && +d === +start && 'first', end && +d === +end && 'last', off && 'off'].filter(Boolean).join(' ');
+                  const cls = [
+                    'bk-day',
+                    inRange && 'in',
+                    start && +d === +start && 'first',
+                    end && +d === +end && 'last',
+                    off && 'off',
+                    soldOut && 'sold',
+                    isSpecial && 'special',
+                  ].filter(Boolean).join(' ');
+                  const tooltip = isPast
+                    ? 'Past date'
+                    : !allowed
+                      ? `Closed · ${season?.displayName || 'Seasonal closure'}`
+                      : soldOut
+                        ? `Sold out for ${guests} guest${guests > 1 ? 's' : ''}`
+                        : [
+                            isSpecial ? season?.displayName : null,
+                            isPromoDay ? weekdayLabel : null,
+                            isFullMoon(d) ? 'Full moon' : null,
+                          ]
+                            .filter(Boolean)
+                            .join(' · ') || season?.displayName || undefined;
                   return (
-                    <button type="button" key={i} className={cls} disabled={off} aria-pressed={!!(value && +d === +value)}
-                      aria-label={`${fmt(d, { weekday: 'long', day: 'numeric', month: 'long' })}${soldOut ? ', sold out' : !allowed ? ', closed for selected trip type' : ''}${!off && isPromoDay ? `, ${weekdayLabel}` : ''}${isFullMoon(d) ? ', full moon' : ''}`}
+                    <button type="button" key={i} className={cls} disabled={off} title={tooltip} aria-pressed={!!(value && +d === +value)}
+                      aria-label={`${fmt(d, { weekday: 'long', day: 'numeric', month: 'long' })}${soldOut ? ', sold out' : !allowed ? `, closed (${season?.displayName || 'seasonal rule'})` : isSpecial ? `, ${season?.displayName}` : ''}${!off && isPromoDay ? `, ${weekdayLabel}` : ''}${isFullMoon(d) ? ', full moon' : ''}`}
                       onMouseEnter={() => !off && setHover(d)} onClick={() => onPick(d)}>
                       <span>{i + 1}</span>
                       {!off && isPromoDay && <i className="bk-tag" aria-hidden="true" />}
@@ -163,7 +294,9 @@ function Calendar({
       <p className="bk-legend">
         {offerTags && weekdayDays.length > 0 && <span><i className="bk-tag" /> {weekdayLabel}</span>}
         <span><i className="bk-moon" /> full moon</span>
-        {seasonSummary && <span className="muted">{seasonSummary}</span>}
+        {calScan.anySoldOut && <span><i className="bk-sold-key" aria-hidden="true">12</i> sold out</span>}
+        {calScan.specialLabels.length > 0 && <span><i className="bk-special-dot" aria-hidden="true" /> {calScan.specialLabels.join(', ')}</span>}
+        <span className="muted">{calScan.summaryText}</span>
       </p>
     </div>
   );
@@ -385,37 +518,57 @@ export default function BookingFlow() {
   const moonNight = moons[0];
   const glow = !moonNight && (start ? (isGlowSeason(start) || isGlowSeason(end)) : isGlowSeason());
 
-  const calendarSeasonSummary = useMemo(() => {
-    const seasons = [];
-    const seen = new Set();
-    const probeDates = [
-      start,
-      calMonth,
-      new Date(calMonth.getFullYear(), calMonth.getMonth(), 15),
-      new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 15),
-    ].filter(Boolean);
-    for (const d of probeDates) {
-      const s = resolveSeasonForDay(d, catalog);
-      if (s && !seen.has(s.displayName)) {
-        seen.add(s.displayName);
-        seasons.push(s.displayName);
-      }
-    }
-    return seasons.join(' · ') || 'Live season rules';
-  }, [start, calMonth, catalog]);
-
-  const noDatesOpenInView = useMemo(() => {
+  const closedViewInfo = useMemo(() => {
     const months = [calMonth, new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 1)];
     const today = new Date(); today.setHours(0, 0, 0, 0);
+    const closedSeasons = new Set();
+    let anyOpen = false;
     for (const m of months) {
       const n = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
       for (let i = 1; i <= n; i++) {
         const d = new Date(m.getFullYear(), m.getMonth(), i);
-        if (d > today && isDayAllowed(d)) return false;
+        if (d <= today) continue;
+        if (isDayAllowed(d)) {
+          anyOpen = true;
+          break;
+        }
+        const s = resolveSeasonForDay(d, catalog);
+        if (s?.displayName) closedSeasons.add(s.displayName);
+      }
+      if (anyOpen) break;
+    }
+    if (anyOpen) return null;
+
+    // Look ahead from the month right after the visible 2-month view (up to 365 days) for the next open date
+    const afterViewStart = new Date(calMonth.getFullYear(), calMonth.getMonth() + 2, 1);
+    const minFuture = addDays(today, 1);
+    const scanStart = afterViewStart > minFuture ? afterViewStart : minFuture;
+    let nextOpen = null;
+    for (let offset = 0; offset < 365; offset++) {
+      const candidate = addDays(scanStart, offset);
+      if (isDayAllowed(candidate)) {
+        nextOpen = candidate;
+        break;
       }
     }
-    return true;
-  }, [calMonth, isDayAllowed]);
+    const monthNames = months.map((m) => fmt(m, { month: 'long' })).join('–');
+    return {
+      monthNames,
+      closedLabels: [...closedSeasons],
+      nextOpen,
+    };
+  }, [calMonth, isDayAllowed, catalog]);
+
+  const seasonRestrictionNote = useMemo(() => {
+    if (!start) return null;
+    const blocked = [];
+    if (hasStay && !activePolicy.allowFood) blocked.push('meal plans');
+    if (!activePolicy.allowDayKayaking) blocked.push('morning kayak');
+    if (!activePolicy.allowNightKayaking) blocked.push('night kayak');
+    if (blocked.length === 0) return null;
+    const prefix = activeSeason?.displayName ? `${activeSeason.displayName}: ` : '';
+    return `${prefix}${blocked.join(', ')} unavailable on these dates.`;
+  }, [start, hasStay, activePolicy, activeSeason]);
 
   // Merge catalog rates cleanly with fallback site.js rates for instant 0ms preview
   const livePrices = useMemo(() => {
@@ -1142,15 +1295,39 @@ export default function BookingFlow() {
                 setMonth={setCalMonth}
                 availByRoom={availByRoom}
                 guests={guests}
+                catalog={catalog}
                 isDayAllowed={isDayAllowed}
-                seasonSummary={calendarSeasonSummary}
               />
-              {noDatesOpenInView && (
+              {closedViewInfo && (
                 <div className="bk-alert info">
-                  These months follow different seasonal rules. Arrow ahead to browse other months
+                  {type === 'surf' ? 'Surf lessons are' : 'Stay & Surf packages are'} closed in{' '}
+                  {closedViewInfo.monthNames}
+                  {closedViewInfo.closedLabels.length ? ` (${closedViewInfo.closedLabels.join(' / ')})` : ''}.{' '}
+                  {closedViewInfo.nextOpen ? (
+                    <>
+                      Next open check-in: <b>{fmt(closedViewInfo.nextOpen)}</b>.{' '}
+                      <button
+                        type="button"
+                        className="bk-jump-btn"
+                        onClick={() =>
+                          setCalMonth(
+                            new Date(closedViewInfo.nextOpen.getFullYear(), closedViewInfo.nextOpen.getMonth(), 1)
+                          )
+                        }
+                      >
+                        Jump to {fmt(closedViewInfo.nextOpen, { month: 'long' })} →
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <a href={wa(summaryText)}>Message us on WhatsApp</a> for custom dates.
+                    </>
+                  )}
                   {hasStayOnlyOption && type !== 'stayonly' ? (
-                    <> or <button type="button" onClick={() => { explicitTypeRef.current = true; setType('stayonly'); }} style={{ background: 'none', border: 0, padding: 0, color: 'var(--sb-ocean-deep)', fontWeight: 700, textDecoration: 'underline', cursor: 'pointer' }}>switch to Stay only</button>.</>
-                  ) : '.'}
+                    <>
+                      {' '}Or <button type="button" className="bk-jump-btn" onClick={() => { explicitTypeRef.current = true; setType('stayonly'); }}>switch to Stay only</button>.
+                    </>
+                  ) : null}
                 </div>
               )}
               <div className="bk-when" aria-live="polite">
@@ -1162,6 +1339,9 @@ export default function BookingFlow() {
                     {activeSeason?.displayName && <span className="muted small">({activeSeason.displayName})</span>}
                   </p>
                 ) : <p className="muted">No date picked yet.</p>}
+                {seasonRestrictionNote && (
+                  <p className="small muted" style={{ marginTop: '.4rem' }}>{seasonRestrictionNote}</p>
+                )}
                 {!stayInsufficient && hasStay && start && (roomUnavailable.camp !== roomUnavailable.ac) && (
                   <p className="small muted" style={{ marginTop: '.4rem' }}>
                     {roomUnavailable.camp ? `${ROOMS.camp.short} is full` : `${ROOMS.ac.short} is full`} for these nights — {ROOMS[room].short} is available.

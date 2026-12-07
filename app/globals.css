@@ -1902,4 +1902,9 @@ html:not(.kbd) :focus-visible { outline: none; }
 .bk-card:disabled { opacity: .55; cursor: not-allowed; }
 .bk-card:disabled:hover { transform: none; }
 .bk-room .bk-full { padding-inline: 1rem; margin-top: .2rem; font-size: .8rem; font-weight: 600; color: #9E4A2C; }
+.bk-day.sold span { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.bk-day.special::before { content: ""; position: absolute; top: 5px; left: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--sb-laterite); }
+.bk-special-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--sb-laterite); margin-right: .3rem; vertical-align: middle; }
+.bk-sold-key { font-style: normal; font-size: .75rem; color: #A69F91; text-decoration: line-through; margin-right: .3rem; }
+.bk-jump-btn { background: none; border: 0; padding: 0; color: var(--sb-ocean-deep); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
 @media (max-width: 560px) { .bk-tabs { flex-wrap: wrap; border-radius: 20px; } }
