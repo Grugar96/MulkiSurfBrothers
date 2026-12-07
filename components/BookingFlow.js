@@ -507,11 +507,13 @@ export default function BookingFlow() {
             .catch(() => ({}))
         : Promise.resolve({});
 
-    Promise.all([loadMap(campProductId), loadMap(acProductId)]).then(([camp, ac]) => {
-      if (!active) return;
-      setAvailByRoom({ camp, ac });
-    });
-    return () => { active = false; };
+    const timer = setTimeout(() => {
+      Promise.all([loadMap(campProductId), loadMap(acProductId)]).then(([camp, ac]) => {
+        if (!active) return;
+        setAvailByRoom({ camp, ac });
+      });
+    }, 120);
+    return () => { active = false; clearTimeout(timer); };
   }, [hasStay, campProductId, acProductId, calMonth]);
 
   const moons = start ? fullMoonsBetween(addDays(start, -2), addDays(end, 2)) : [];
@@ -936,22 +938,40 @@ export default function BookingFlow() {
       const res = await createBookingQuote(payload);
       const q = res.quote;
       const fp = JSON.stringify(payload);
-      setServerQuoteState({
-        fingerprint: fp,
-        requiresEnquiry: Boolean(res.requiresEnquiry),
-        enquiryReason: res.enquiryReason || null,
-        quote: q || null,
-      });
-      setAppliedCoupon(code);
-      if (q && q.discountPaise > 0) {
+      const appliedCode = q?.discountCode ? q.discountCode.toUpperCase() : null;
+      const autoNames = new Set((catalog?.automaticDiscounts || []).map((d) => d.name));
+      const matchedCoupon =
+        appliedCode === code ||
+        (!('discountCode' in (q || {})) && Boolean(q && q.discountPaise > 0 && !autoNames.has(q.discountName)));
+
+      if (matchedCoupon && q && q.discountPaise > 0) {
+        setServerQuoteState({
+          fingerprint: fp,
+          requiresEnquiry: Boolean(res.requiresEnquiry),
+          enquiryReason: res.enquiryReason || null,
+          quote: q,
+        });
+        setAppliedCoupon(code);
         setCouponFeedback({
           ok: true,
           text: `${q.discountName || code} applied (−${inr(q.discountPaise / 100)})`,
         });
       } else {
+        setAppliedCoupon('');
+        const uncouponedPayload = buildQuoteRequest('');
+        if (uncouponedPayload && !uncouponedPayload.missingProduct) {
+          setServerQuoteState({
+            fingerprint: JSON.stringify(uncouponedPayload),
+            requiresEnquiry: Boolean(res.requiresEnquiry),
+            enquiryReason: res.enquiryReason || null,
+            quote: q || null,
+          });
+        }
         setCouponFeedback({
           ok: false,
-          text: `Code ${code} doesn’t apply to these dates or items.`,
+          text: q?.discountPaise > 0
+            ? `Code ${code} doesn’t apply or add savings — your ${q.discountName || 'automatic offer'} (−${inr(q.discountPaise / 100)}) stays active.`
+            : `Code ${code} doesn’t apply to these dates or items.`,
         });
       }
     } catch (err) {
