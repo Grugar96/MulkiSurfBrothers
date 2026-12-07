@@ -171,11 +171,11 @@ function Calendar({
 
 function Stepper({ value, set, min = 1, max = 12, label }) {
   return (
-    <div className="bk-stepper" role="group" aria-label={label}>
+    <span className="bk-stepper" role="group" aria-label={label}>
       <button type="button" onClick={() => set(Math.max(min, value - 1))} disabled={value <= min} aria-label={`Fewer ${label}`}>−</button>
       <output aria-live="polite">{value}</output>
       <button type="button" onClick={() => set(Math.min(max, value + 1))} disabled={value >= max} aria-label={`More ${label}`}>+</button>
-    </div>
+    </span>
   );
 }
 
