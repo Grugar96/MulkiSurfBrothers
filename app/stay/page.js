@@ -2,13 +2,14 @@ import Wavy from '@/components/Wavy';
 import Link from 'next/link';
 import { WarliPalm } from '@/components/kit/Warli';
 import { PageHero, WaveSection, BookingBand, Ticks, PackageIncludes } from '@/components/Sections';
-import { ROOMS, PACKAGE_DAYS, PACKAGE_PRICE, MEALS } from '@/lib/site';
+import { ROOMS } from '@/lib/site';
+import { getLiveSitePricing, inr } from '@/lib/liveCatalog';
 
+export const revalidate = 60;
 export const metadata = { title: 'Stay', description: 'Camping and AC hostel rooms by the backwaters in Mulki, booked as Stay & Surf packages from ₹8,000 per person.' };
 
-const inr = (n) => '₹' + n.toLocaleString('en-IN');
-
-export default function Stay() {
+export default async function Stay() {
+  const pricing = await getLiveSitePricing();
   return (
     <>
       <PageHero band="band-deep" label="Stay by the backwaters" lines={['Sleep by', 'the river.']} doodle="camp"
@@ -25,13 +26,13 @@ export default function Stay() {
                 <h3>{r.name}</h3>
                 <p>{r.desc}</p>
                 <Ticks items={r.feats} icons />
-                <p className="price">From {inr(PACKAGE_PRICE[k][3])}<small>/ person · 3 days with surfing</small></p>
+                <p className="price">From {inr(pricing.pkgPrice[k][3])}<small>/ person · 3 days with surfing</small></p>
                 <Link className={`btn ${k === 'ac' ? 'btn-primary' : 'btn-secondary'}`} href={`/book?type=package&room=${k}`}>Book {r.short.toLowerCase()}</Link>
               </div>
             </article>
           ))}
         </div>
-        <p className="fineprint">Rooms are booked as Stay &amp; Surf packages. See every price on the <Link href="/packages">packages page</Link>. Optional daily meals: veg {inr(MEALS.veg.rate)} or non-veg {inr(MEALS.nonveg.rate)} per person per day.</p>
+        <p className="fineprint">Rooms are booked as Stay &amp; Surf packages. See every price on the <Link href="/packages">packages page</Link>. Optional daily meals: veg {inr(pricing.meals.veg.rate)} or non-veg {inr(pricing.meals.nonveg.rate)} per person per day.</p>
         <PackageIncludes />
       </WaveSection>
       <section className="section" style={{ background: 'var(--sb-white)' }}>
@@ -47,7 +48,7 @@ export default function Stay() {
           <div className="reveal"><img src="/img/morning-tea.jpg" alt="Morning tea on the beach" style={{ borderRadius: 20, transform: 'rotate(2deg)', aspectRatio: '4/5', objectFit: 'cover', width: '100%', height: 'auto' }} loading="lazy" width="1050" height="1400" /></div>
         </div>
       </section>
-      <BookingBand title={<>Book a bed<br />by the river.</>} href="/book?type=package" btn="Plan your stay" figure="palm" />
+      <BookingBand title={<>Book a bed<br />by the river.</>} href="/book?type=package" btn="Plan your stay" figure="palm" weekdayOffer={pricing.weekdayOffer} weekdayWindow={pricing.weekdayWindowLabel} />
     </>
   );
 }

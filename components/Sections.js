@@ -54,10 +54,10 @@ export function Card({ label, title, price, unit = '/ guest', ticks, href, btn, 
 }
 
 const PKG_FIG = { 3: 'man', 5: 'woman', 7: 'man', 10: 'woman' };
-export function PackageCards() {
+export function PackageCards({ packages = PACKAGES }) {
   return (
     <div className="cards-4 pkg-cards">
-      {PACKAGES.map((p) => (
+      {packages.map((p) => (
         <article className={`card pkg${p.primary ? ' pkg-hot' : ''} reveal`} key={p.days}>
           {p.tag && <span className="tag board-tag"><span>{p.tag}</span></span>}
           <div className="pkg-top">
@@ -203,7 +203,15 @@ export function Faq({ items, title = 'Questions we get a lot', label = 'Before y
   );
 }
 
-export function BookingBand({ title = <>Ready for your<br />first wave?</>, href = '/book', btn = 'Plan your stay', surfer = 'man', figure }) {
+export function BookingBand({
+  title = <>Ready for your<br />first wave?</>,
+  href = '/book',
+  btn = 'Plan your stay',
+  surfer = 'man',
+  figure,
+  weekdayOffer = WEEKDAY_OFFER,
+  weekdayWindow = 'Monday to Thursday',
+}) {
   const f = figure || surfer;
   return (
     <section className="booking-band has-wave-top" aria-labelledby="bb-title">
@@ -215,7 +223,7 @@ export function BookingBand({ title = <>Ready for your<br />first wave?</>, href
           <Link className="btn btn-primary" href={href}>{btn}</Link>
           <a className="btn btn-ghost" href={wa("Hi Mulki Surf Brothers! I have a question before booking.")}>Ask us a question</a>
         </div>
-        <p className="small" style={{ marginTop: '1rem', marginBottom: '2rem', opacity: 0.85 }}>Check in Monday to Thursday: ₹{WEEKDAY_OFFER.toLocaleString('en-IN')} off your Stay &amp; Surf booking</p>
+        <p className="small" style={{ marginTop: '1rem', marginBottom: '2rem', opacity: 0.85 }}>Check in {weekdayWindow}: ₹{weekdayOffer.toLocaleString('en-IN')} off your Stay &amp; Surf booking</p>
       </div>
       <FlowWave variant={f === 'man' ? 'man' : 'woman'} />
     </section>

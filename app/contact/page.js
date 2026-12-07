@@ -3,7 +3,9 @@ import Doodle, { DoodleSvg } from '@/components/Doodle';
 import { SocialIcon } from '@/components/Social';
 import { PageHero, WaveSection, Faq, BookingBand } from '@/components/Sections';
 import { HOME_FAQ, ADDRESS, EMAIL, INSTAGRAM, INSTAGRAM_HANDLE, MAPS, PHONES, PHONE_LABEL, wa } from '@/lib/site';
+import { getLiveSitePricing, hydrateFaqPricing } from '@/lib/liveCatalog';
 
+export const revalidate = 60;
 export const metadata = { title: 'Contact', description: 'How to reach Mulki Surf Brothers in Mulki, Karnataka: WhatsApp, phone, email, and getting here by train, bus or plane.' };
 
 const FAQ = [
@@ -19,7 +21,9 @@ const GETTING = [
   ['by bus', 'bus', '~10', 'min by auto', 'Mulki bus stand, NH66', 'Overnight sleeper buses from Bengaluru and Mumbai drop you in Mulki town, a short auto ride away.'],
 ];
 
-export default function Contact() {
+export default async function Contact() {
+  const pricing = await getLiveSitePricing();
+  const faq = hydrateFaqPricing(FAQ, pricing);
   return (
     <>
       <PageHero band="band-lime" label="Contact" lines={['Say hi.', 'We reply fast.']} doodle="meet"
@@ -59,8 +63,8 @@ export default function Contact() {
           </div>
         </div>
       </section>
-      <Faq items={FAQ} title="Good to know" bg="var(--sb-white)" />
-      <BookingBand figure="kayaker" title={<>See you<br />in Mulki.</>} />
+      <Faq items={faq} title="Good to know" bg="var(--sb-white)" />
+      <BookingBand figure="kayaker" title={<>See you<br />in Mulki.</>} weekdayOffer={pricing.weekdayOffer} weekdayWindow={pricing.weekdayWindowLabel} />
     </>
   );
 }

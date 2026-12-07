@@ -4,10 +4,13 @@ import { WarliCircle } from '@/components/kit/Warli';
 import LifestyleBoard from '@/components/LifestyleBoard';
 import Wavy from '@/components/Wavy';
 import Link from 'next/link';
+import { getLiveSitePricing } from '@/lib/liveCatalog';
 
+export const revalidate = 60;
 export const metadata = { title: 'About', description: 'Mulki Surf Brothers is a surf school and riverside hostel in Mulki, Karnataka, run by a crew that feels like family.' };
 
-export default function About() {
+export default async function About() {
+  const pricing = await getLiveSitePricing();
   return (
     <>
       <PageHero band="band-charcoal" label="About us" lines={['A community,', 'not a holiday ad.']} doodle="fun"
@@ -38,7 +41,7 @@ export default function About() {
       </section>
       <CrewGrid link={false} />
       <Testimonials tone="charcoal" />
-      <BookingBand surfer="woman" title={<>Come join<br />the crew.</>} />
+      <BookingBand surfer="woman" title={<>Come join<br />the crew.</>} weekdayOffer={pricing.weekdayOffer} weekdayWindow={pricing.weekdayWindowLabel} />
     </>
   );
 }

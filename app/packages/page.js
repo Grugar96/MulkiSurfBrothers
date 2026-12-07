@@ -1,13 +1,13 @@
 import { SocialLink } from '@/components/Social';
 import Wavy from '@/components/Wavy';
 import { PageHero, WaveSection, PackageCards, PackageIncludes, BookingBand } from '@/components/Sections';
-import { PACKAGE_DAYS, PACKAGE_PRICE, MEALS, POLICY, wa } from '@/lib/site';
+import { PACKAGE_DAYS, wa } from '@/lib/site';
+import { getLiveSitePricing, inr } from '@/lib/liveCatalog';
 import Doodle from '@/components/Doodle';
 import Illo from '@/components/Illo';
 
+export const revalidate = 60;
 export const metadata = { title: 'Stay & Surf packages', description: '3, 5, 7 and 10-day Stay & Surf packages in Mulki: camping or AC hostel with daily surf lessons, from ₹8,000 per person.' };
-
-const inr = (n) => '₹' + n.toLocaleString('en-IN');
 // media: drop a photo (.jpg) or a clip (.mp4) into public/img or public/video and point to it here.
 const DAY = [
   ['Morning', 'Surf session', 'Two hours with your instructors: theory on the sand, drills, then into the water.', 'popup', '/img/beach-theory.jpg'],
@@ -23,29 +23,30 @@ function DayMedia({ src, alt, icon }) {
   return <div className="day-media"><img src={src} alt={alt} loading="lazy" /></div>;
 }
 
-export default function Packages() {
+export default async function Packages() {
+  const pricing = await getLiveSitePricing();
   return (
     <>
       <PageHero band="band-lime" label="Stay & Surf packages" lines={['Stay. Surf.', 'Belong.']} doodle="beach"
         lead="One price per person covers your bed and a surf lesson every day. Ice baths, cycles and bonfire nights come with it."
         img="/img/sunset-walk.jpg" alt="A surfer walking into the sea at sunset" />
       <WaveSection bg="--sb-offwhite" n={1}>
-        <div style={{ marginTop: '3.5rem' }}><PackageCards /></div>
+        <div style={{ marginTop: '3.5rem' }}><PackageCards packages={pricing.packages} /></div>
         <div className="two-col" style={{ marginTop: '2.5rem' }}>
           <div className="reveal">
             <table className="price-table">
               <thead><tr><th scope="col">Package</th><th scope="col" className="num">Camping</th><th scope="col" className="num">AC hostel</th></tr></thead>
-              <tbody>{PACKAGE_DAYS.map((d) => <tr key={d}><td>{d} days / {d - 1} nights</td><td className="num">{inr(PACKAGE_PRICE.camp[d])}</td><td className="num">{inr(PACKAGE_PRICE.ac[d])}</td></tr>)}</tbody>
+              <tbody>{PACKAGE_DAYS.map((d) => <tr key={d}><td>{d} days / {d - 1} nights</td><td className="num">{inr(pricing.pkgPrice.camp[d])}</td><td className="num">{inr(pricing.pkgPrice.ac[d])}</td></tr>)}</tbody>
             </table>
-            <p className="fineprint">Per person, accommodation + surfing. Optional daily meals: veg {inr(MEALS.veg.rate)} · non-veg {inr(MEALS.nonveg.rate)} per day.</p>
+            <p className="fineprint">Per person, accommodation + surfing. Optional daily meals: veg {inr(pricing.meals.veg.rate)} · non-veg {inr(pricing.meals.nonveg.rate)} per day.</p>
           </div>
           <div className="reveal">
             <div className="offer-box">
               <span className="badge-icon" style={{ background: 'var(--sb-offwhite)' }}><Doodle name="sparkle" /></span>
-              <div><h3>Surf into savings</h3><ul>{POLICY.offer.map((x) => <li key={x}>{x}</li>)}</ul></div>
+              <div><h3>Surf into savings</h3><ul>{pricing.policy.offer.map((x) => <li key={x}>{x}</li>)}</ul></div>
             </div>
             <p className="label" style={{ marginTop: '1.75rem' }}>Booking information</p>
-            <ul className="policy">{POLICY.package.map((x) => <li key={x}>{x}</li>)}<li>{POLICY.general}</li></ul>
+            <ul className="policy">{pricing.policy.package.map((x) => <li key={x}>{x}</li>)}<li>{pricing.policy.general}</li></ul>
             <p className="small muted" style={{ marginTop: '1rem' }}>Groups and longer stays: <SocialLink kind="whatsapp" href={wa("Hi! I'd like a custom package for a group / long stay.")}>message us on WhatsApp</SocialLink></p>
           </div>
         </div>
@@ -72,7 +73,7 @@ export default function Packages() {
           </ol>
         </div>
       </section>
-      <BookingBand surfer="woman" title={<>Five days is<br />the sweet spot.</>} href="/book?type=package&days=5" btn="Plan your package" />
+      <BookingBand surfer="woman" title={<>Five days is<br />the sweet spot.</>} href="/book?type=package&days=5" btn="Plan your package" weekdayOffer={pricing.weekdayOffer} weekdayWindow={pricing.weekdayWindowLabel} />
     </>
   );
 }

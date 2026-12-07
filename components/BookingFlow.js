@@ -1,10 +1,9 @@
 'use client';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Wavy from './Wavy';
-import { DoodleSvg } from './Doodle';
 import Illo from './Illo';
 import SurfTicket from './SurfTicket';
-import { makeRef } from '@/lib/payment';
+import { makeRef, startPayment } from '@/lib/payment';
 import {
   wa,
   ROOMS,
@@ -20,27 +19,28 @@ import {
   ADVANCE_PER_PERSON,
 } from '@/lib/site';
 import {
+  calculateCatalogAdvance,
+  calculateCatalogGstRupees,
   createBookingQuote,
   fetchBookingAvailability,
   fetchBookingCatalog,
+  fetchPendingBookingPayment,
   fetchPublicBookingStatus,
-  loadRazorpayCheckout,
+  resolveSeasonForDay,
   submitBookingCheckout,
 } from '@/lib/bookingApi';
 
 // Four short steps: what & how long → when & who → make it yours → details & pay.
-// Live prices hydrate once per season from GET /api/booking/catalog for 0ms client math;
-// availability checks on date selection; POST /quote + /checkout run only when clicking Pay.
+// Seasonal rules, prices, GST, and advance policies hydrate from GET /api/booking/catalog;
+// room availability checks per visible calendar window; quotes & Razorpay orders run server-side.
 
 const inr = (n) => '₹' + Math.round(n).toLocaleString('en-IN');
 const DAY = 86400000;
 const toKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-const fromKey = (k) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+const fromKey = (k) => { const [y, m, d] = String(k).slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d); };
 const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 const fmt = (d, o = { weekday: 'short', day: 'numeric', month: 'short' }) => d.toLocaleDateString('en-IN', o);
 const getIsoDow = (d) => { const day = d.getDay(); return day === 0 ? 7 : day; };
-const isWeekdayOffer = (d) => { const w = d.getDay(); return w >= 1 && w <= 4; };
-const inSurfSeason = (d) => { const m = d.getMonth(); return m >= 8 || m <= 4; };
 
 const LEVEL_MAP = {
   Beginner: 'BEGINNER',
@@ -82,7 +82,20 @@ const isFullMoon = (d) => fullMoonsBetween(addDays(d, 0), addDays(d, 0)).length 
 const STEPS = ['What & how long', 'When & who', 'Make it yours', 'Details & pay'];
 const PKG_NOTE = { 3: 'A first taste', 5: 'Best for first-timers', 7: 'Real progress', 10: 'Live the surf life' };
 
-function Calendar({ value, onPick, span, offerTags, month, setMonth, availMap, guests }) {
+function Calendar({
+  value,
+  onPick,
+  span,
+  offerTags,
+  weekdayDays,
+  weekdayLabel,
+  month,
+  setMonth,
+  availMap,
+  guests,
+  isDayAllowed,
+  seasonSummary,
+}) {
   const today = useMemo(() => { const t = new Date(); return new Date(t.getFullYear(), t.getMonth(), t.getDate()); }, []);
   const [hover, setHover] = useState(null);
   const start = hover || value;
@@ -117,15 +130,17 @@ function Calendar({ value, onPick, span, offerTags, month, setMonth, availMap, g
                 {Array.from({ length: n }, (_, i) => {
                   const d = new Date(m.getFullYear(), m.getMonth(), i + 1);
                   const soldOut = isStaySoldOut(d);
-                  const off = d <= today || !inSurfSeason(d) || !inSurfSeason(addDays(d, span - 1)) || soldOut;
+                  const allowed = isDayAllowed(d);
+                  const off = d <= today || !allowed || soldOut;
                   const inRange = start && d >= start && d <= end;
+                  const isPromoDay = offerTags && weekdayDays.includes(getIsoDow(d));
                   const cls = ['bk-day', inRange && 'in', start && +d === +start && 'first', end && +d === +end && 'last', off && 'off'].filter(Boolean).join(' ');
                   return (
                     <button type="button" key={i} className={cls} disabled={off} aria-pressed={!!(value && +d === +value)}
-                      aria-label={`${fmt(d, { weekday: 'long', day: 'numeric', month: 'long' })}${soldOut ? ', sold out' : ''}${offerTags && isWeekdayOffer(d) ? ', weekday offer' : ''}${isFullMoon(d) ? ', full moon' : ''}`}
+                      aria-label={`${fmt(d, { weekday: 'long', day: 'numeric', month: 'long' })}${soldOut ? ', sold out' : !allowed ? ', closed for selected trip type' : ''}${!off && isPromoDay ? `, ${weekdayLabel}` : ''}${isFullMoon(d) ? ', full moon' : ''}`}
                       onMouseEnter={() => !off && setHover(d)} onClick={() => onPick(d)}>
                       <span>{i + 1}</span>
-                      {!off && offerTags && isWeekdayOffer(d) && <i className="bk-tag" aria-hidden="true" />}
+                      {!off && isPromoDay && <i className="bk-tag" aria-hidden="true" />}
                       {isFullMoon(d) && <i className="bk-moon" aria-hidden="true" />}
                     </button>
                   );
@@ -135,7 +150,11 @@ function Calendar({ value, onPick, span, offerTags, month, setMonth, availMap, g
           );
         })}
       </div>
-      <p className="bk-legend">{offerTags && <span><i className="bk-tag" /> ₹1,000 off Mon–Thu arrivals</span>}<span><i className="bk-moon" /> full moon</span><span className="muted">Surf season Sep–May</span></p>
+      <p className="bk-legend">
+        {offerTags && weekdayDays.length > 0 && <span><i className="bk-tag" /> {weekdayLabel}</span>}
+        <span><i className="bk-moon" /> full moon</span>
+        {seasonSummary && <span className="muted">{seasonSummary}</span>}
+      </p>
     </div>
   );
 }
@@ -152,9 +171,10 @@ function Stepper({ value, set, min = 1, max = 12, label }) {
 
 export default function BookingFlow() {
   const [step, setStep] = useState(0);
-  const [type, setType] = useState('stay');
+  const [type, setType] = useState('stay'); // stay | stayonly | surf
   const [days, setDays] = useState(5);
-  const [surfMode, setSurfMode] = useState('group');
+  const [stayOnlyNights, setStayOnlyNights] = useState(3);
+  const [surfMode, setSurfMode] = useState('group'); // group | private
   const [sessions, setSessions] = useState(1);
   const [surfDays, setSurfDays] = useState(3);
   const [start, setStart] = useState(null);
@@ -169,36 +189,68 @@ export default function BookingFlow() {
   const [skateHours, setSkateHours] = useState(1);
   const [pay, setPay] = useState('advance');
   const [form, setForm] = useState({ name: '', email: '', phone: '', levels: ['Beginner'], others: [], ecName: '', ecPhone: '', coupon: '', waiver: false });
+  const [appliedCoupon, setAppliedCoupon] = useState('');
+  const [couponFeedback, setCouponFeedback] = useState(null);
+  const [couponChecking, setCouponChecking] = useState(false);
   const [touched, setTouched] = useState({});
   const [tried, setTried] = useState(false);
 
-  // Server sync states (non-blocking for 0ms math)
+  // Server sync states
   const [catalog, setCatalog] = useState(null);
   const [availMap, setAvailMap] = useState({});
+  const [serverQuoteState, setServerQuoteState] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  const [paymentPhase, setPaymentPhase] = useState(''); // '' | 'locking' | 'gateway' | 'confirming'
   const [submitError, setSubmitError] = useState(null);
+  const [submitNotice, setSubmitNotice] = useState(null);
+  const [pendingCheckout, setPendingCheckout] = useState(null);
   const [confirmedBooking, setConfirmedBooking] = useState(null);
   const [done, setDone] = useState(false);
   const [status, setStatus] = useState('pending');
   const [bookingRef, setBookingRef] = useState('');
+  const [loadingLookup, setLoadingLookup] = useState(false);
 
+  const explicitTypeRef = useRef(false);
+
+  // Pre-fill from URL params or restore persisted ticket via ?bookingId=...
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
-    const t = q.get('type'); const d = Number(q.get('days')); const r = q.get('room'); const dt = q.get('date'); const g = Number(q.get('guests'));
-    if (t === 'surf' || t === 'stay' || t === 'package') setType(t === 'surf' ? 'surf' : 'stay');
+    const bid = q.get('bookingId');
+    if (bid) {
+      setLoadingLookup(true);
+      fetchPublicBookingStatus(bid)
+        .then((st) => {
+          setConfirmedBooking({
+            ...st,
+            restoredTitle: st.lines?.[0]?.description || 'Surf Brothers Booking',
+          });
+        })
+        .catch((err) => {
+          setSubmitError(err instanceof Error ? err.message : 'Booking not found.');
+        })
+        .finally(() => setLoadingLookup(false));
+      return;
+    }
+
+    const t = q.get('type'); const d = Number(q.get('days')); const n = Number(q.get('nights')); const r = q.get('room'); const dt = q.get('date'); const g = Number(q.get('guests'));
+    if (t === 'surf' || t === 'stay' || t === 'package' || t === 'stayonly') {
+      explicitTypeRef.current = true;
+      setType(t === 'surf' ? 'surf' : t === 'stayonly' ? 'stayonly' : 'stay');
+    }
     if (t === 'surf' && SURF_BUNDLES[d]) setSurfDays(d);
     if (t !== 'surf' && PACKAGE_DAYS.includes(d)) setDays(d);
+    if (n >= 1 && n <= 30) setStayOnlyNights(n);
     if (r === 'ac' || r === 'camp') setRoom(r);
     if (g > 0 && g <= 12) setGuests(g);
     const pr = q.get('program'); if (t === 'surf' && (pr === 'private' || pr === 'group')) setSurfMode(pr);
     const ad = q.get('addon'); if (ad === 'kayak-night') setExtras((x) => ({ ...x, night: true }));
-    if (q.get('preview') === 'ticket' || q.get('preview') === 'held') { // design preview of the last screen
+    if (q.get('preview') === 'ticket' || q.get('preview') === 'held') {
       const d0 = addDays(new Date(), 21); setStart(d0); setGuests(2); setExtras((x) => ({ ...x, night: true }));
       setForm((f) => ({ ...f, name: 'Asha Rao', others: ['Kiran Rao'], levels: ['Beginner', 'Been a few times'] }));
       setBookingRef(makeRef(d0)); setStatus(q.get('preview') === 'ticket' ? 'paid' : 'pending'); setDone(true);
     }
     const now = new Date(); now.setHours(0, 0, 0, 0);
-    const okDate = dt && /^\d{4}-\d{2}-\d{2}$/.test(dt) && fromKey(dt) > now && inSurfSeason(fromKey(dt));
+    const okDate = dt && /^\d{4}-\d{2}-\d{2}$/.test(dt) && fromKey(dt) > now;
     if (okDate) {
       const picked = fromKey(dt);
       setStart(picked);
@@ -207,27 +259,90 @@ export default function BookingFlow() {
     if (t || ad) setStep(okDate ? 2 : 1);
   }, []);
 
-  // Hydrate live catalog prices once (and refresh if start date changes season)
+  // Hydrate catalog (and re-fetch when start date shifts season window / price effective date)
   const catalogDateKey = useMemo(() => toKey(start || addDays(new Date(), 1)), [start]);
   useEffect(() => {
     let active = true;
     fetchBookingCatalog(catalogDateKey)
-      .then((res) => { if (active) setCatalog(res); })
+      .then((res) => {
+        if (!active) return;
+        setCatalog(res);
+        // If landing fresh during a Stay-Only season (e.g., Monsoon) without URL override, default to Stay only
+        if (
+          !explicitTypeRef.current &&
+          res?.season?.policy &&
+          !res.season.policy.allowStaySurfPackages &&
+          res.season.policy.allowStayOnly
+        ) {
+          setType('stayonly');
+        }
+      })
       .catch(() => {});
     return () => { active = false; };
   }, [catalogDateKey]);
 
   const productsByCode = useMemo(() => {
     const map = {};
-    for (const p of catalog?.products || []) map[p.code] = p;
+    const list = catalog?.allProducts?.length ? catalog.allProducts : (catalog?.products || []);
+    for (const p of list) map[p.code] = p;
     return map;
   }, [catalog]);
 
-  // Fetch bed availability only for visible calendar window when Stay & Surf is chosen
+  const hasStayOnlyOption = useMemo(() => {
+    if (catalog?.seasonWindows?.length) {
+      return catalog.seasonWindows.some((w) => w.policy?.allowStayOnly);
+    }
+    return true;
+  }, [catalog]);
+
+  const isDayAllowed = useCallback((d) => {
+    const season = resolveSeasonForDay(d, catalog);
+    if (!season?.policy) return false;
+    const p = season.policy;
+    if (type === 'stay') return Boolean(p.allowStaySurfPackages);
+    if (type === 'stayonly') return Boolean(p.allowStayOnly);
+    return surfMode === 'group' ? Boolean(p.allowSurfSessions) : Boolean(p.allowSurfSessions || p.allowSurfPrograms);
+  }, [catalog, type, surfMode]);
+
+  // Ensure invalid start date clears cleanly if user switches booking type or catalog loads stricter season
+  useEffect(() => {
+    if (start && !isDayAllowed(start)) {
+      setStart(null);
+    }
+  }, [start, isDayAllowed]);
+
+  const hasStay = type === 'stay' || type === 'stayonly';
+  const stayNights = type === 'stay' ? days - 1 : stayOnlyNights;
+  const span = hasStay ? stayNights + 1 : surfMode === 'group' ? surfDays : sessions;
+  const end = start ? addDays(start, span - 1) : null;
+
+  const activeSeason = useMemo(
+    () => resolveSeasonForDay(start || addDays(new Date(), 1), catalog),
+    [start, catalog]
+  );
+  const activePolicy = activeSeason?.policy || catalog?.season?.policy || {
+    allowStayOnly: false,
+    allowSurfSessions: true,
+    allowSurfPrograms: true,
+    allowStaySurfPackages: true,
+    allowFood: true,
+    allowDayKayaking: true,
+    allowNightKayaking: true,
+  };
+
+  // Clear seasonal disallowed extras / meals automatically when switching into a season like Off Season
+  useEffect(() => {
+    if (!start) return;
+    if (!activePolicy.allowFood && meals !== 'none') setMeals('none');
+    if (!activePolicy.allowDayKayaking && extras.day) setExtras((e) => ({ ...e, day: false }));
+    if (!activePolicy.allowNightKayaking && extras.night) setExtras((e) => ({ ...e, night: false }));
+  }, [start, activePolicy, meals, extras.day, extras.night]);
+
+  // Fetch bed availability only for visible calendar window when stay/package is chosen
   const selectedRoomCode = room === 'ac' ? 'ac_hostel' : 'camping';
   const selectedRoomProductId = productsByCode[selectedRoomCode]?.id || null;
   useEffect(() => {
-    if (type !== 'stay' || !selectedRoomProductId) {
+    if (!hasStay || !selectedRoomProductId) {
       setAvailMap({});
       return;
     }
@@ -243,17 +358,45 @@ export default function BookingFlow() {
       })
       .catch(() => {});
     return () => { active = false; };
-  }, [type, selectedRoomProductId, calMonth]);
+  }, [hasStay, selectedRoomProductId, calMonth]);
 
-  const span = type === 'stay' ? days : surfMode === 'group' ? surfDays : sessions;
-  const end = start ? addDays(start, span - 1) : null;
-  useEffect(() => { if (start && end && !inSurfSeason(end)) setStart(null); }, [start, end]); // length changed so the trip now runs into monsoon
-  const moons = start ? fullMoonsBetween(addDays(start, -2), addDays(end, 2)) : []; // full moon on or within 2 days of the trip
+  const moons = start ? fullMoonsBetween(addDays(start, -2), addDays(end, 2)) : [];
   const moonNight = moons[0];
-  // Moonlight drowns out bioluminescence, so a trip near a full moon gets the full-moon kayak instead of the glow pitch.
   const glow = !moonNight && (start ? (isGlowSeason(start) || isGlowSeason(end)) : isGlowSeason());
 
-  // Merge catalog rates seamlessly with static site.js defaults for 0ms math
+  const calendarSeasonSummary = useMemo(() => {
+    const seasons = [];
+    const seen = new Set();
+    const probeDates = [
+      start,
+      calMonth,
+      new Date(calMonth.getFullYear(), calMonth.getMonth(), 15),
+      new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 15),
+    ].filter(Boolean);
+    for (const d of probeDates) {
+      const s = resolveSeasonForDay(d, catalog);
+      if (s && !seen.has(s.displayName)) {
+        seen.add(s.displayName);
+        seasons.push(s.displayName);
+      }
+    }
+    return seasons.join(' · ') || 'Live season rules';
+  }, [start, calMonth, catalog]);
+
+  const noDatesOpenInView = useMemo(() => {
+    const months = [calMonth, new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 1)];
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    for (const m of months) {
+      const n = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
+      for (let i = 1; i <= n; i++) {
+        const d = new Date(m.getFullYear(), m.getMonth(), i);
+        if (d > today && isDayAllowed(d)) return false;
+      }
+    }
+    return true;
+  }, [calMonth, isDayAllowed]);
+
+  // Merge catalog rates cleanly with fallback site.js rates for instant 0ms preview
   const livePrices = useMemo(() => {
     const rupee = (code, fallback) =>
       productsByCode[code]?.price?.amountPaise != null
@@ -274,6 +417,10 @@ export default function BookingFlow() {
         10: rupee('pkg_ac_10day', PACKAGE_PRICE.ac[10]),
       },
     };
+    const stayNightly = {
+      camp: rupee('camping', 800),
+      ac: rupee('ac_hostel', 1200),
+    };
     const surfBundles = {
       1: rupee('group_session', SURF_BUNDLES[1]),
       3: rupee('surf_3day', SURF_BUNDLES[3]),
@@ -286,12 +433,14 @@ export default function BookingFlow() {
     );
     const weekdayOffRupees = autoOffer?.amountPaise ? Math.round(autoOffer.amountPaise / 100) : WEEKDAY_OFFER;
     const weekdayPerGuest = autoOffer ? Boolean(autoOffer.perGuest) : false;
+    const weekdayDays = autoOffer?.daysOfWeek || [1, 2, 3, 4];
 
     const pkgAdvancePaise = catalog?.payment?.packageAdvancePaise;
     const advPerPerson = pkgAdvancePaise != null ? Math.round(pkgAdvancePaise / 100) : ADVANCE_PER_PERSON;
 
     return {
       pkgPrice,
+      stayNightly,
       surfBundles,
       privateSession: rupee('private_session', PRIVATE_SESSION),
       vegMeal: rupee('food_veg', MEALS.veg.rate),
@@ -302,51 +451,252 @@ export default function BookingFlow() {
       skateHour: rupee('surfskate', SKATE_HOUR),
       weekdayOffRupees,
       weekdayPerGuest,
-      weekdayDays: autoOffer?.daysOfWeek || [1, 2, 3, 4],
+      weekdayDays,
+      weekdayLabel: `${inr(weekdayOffRupees)} off Mon–Thu arrivals`,
       advPerPerson,
     };
   }, [productsByCode, catalog]);
 
-  const lines = useMemo(() => {
+  // Build exact quote payload & fingerprint matching src/lib/validators/booking.ts
+  const buildQuoteRequest = useCallback((couponOverride) => {
+    if (!start) return null;
+    const activityIds = [];
+    const activityQuantities = {};
+    if (extras.night && activePolicy.allowNightKayaking && productsByCode.night_kayaking) {
+      activityIds.push(productsByCode.night_kayaking.id);
+    }
+    if (extras.moon && moonNight && productsByCode.full_moon_kayaking) {
+      activityIds.push(productsByCode.full_moon_kayaking.id);
+    }
+    if (extras.day && activePolicy.allowDayKayaking && productsByCode.day_kayaking) {
+      activityIds.push(productsByCode.day_kayaking.id);
+    }
+    if (extras.skate && productsByCode.surfskate) {
+      activityIds.push(productsByCode.surfskate.id);
+      activityQuantities[productsByCode.surfskate.id] = skateHours;
+    }
+
+    const foodProductId =
+      hasStay && activePolicy.allowFood && meals === 'veg'
+        ? productsByCode.food_veg?.id || null
+        : hasStay && activePolicy.allowFood && meals === 'nonveg'
+          ? productsByCode.food_nonveg?.id || null
+          : null;
+
+    const effectiveCoupon = (couponOverride !== undefined ? couponOverride : appliedCoupon).trim().toUpperCase();
+
+    if (type === 'stay') {
+      const pkgCode = `pkg_${room}_${days}day`;
+      const pkgProductId = productsByCode[pkgCode]?.id;
+      if (!pkgProductId) return { missingProduct: 'package' };
+      return {
+        checkInDate: toKey(start),
+        checkOutDate: toKey(addDays(start, days - 1)),
+        guestCount: guests,
+        packageProductId: pkgProductId,
+        foodProductId,
+        activityProductIds: activityIds,
+        ...(Object.keys(activityQuantities).length ? { activityQuantities } : {}),
+        ...(effectiveCoupon ? { couponCode: effectiveCoupon } : {}),
+      };
+    }
+
+    if (type === 'stayonly') {
+      const accProductId = productsByCode[selectedRoomCode]?.id;
+      if (!accProductId) return { missingProduct: 'accommodation' };
+      return {
+        checkInDate: toKey(start),
+        checkOutDate: toKey(addDays(start, stayOnlyNights)),
+        guestCount: guests,
+        accommodationProductId: accProductId,
+        foodProductId,
+        activityProductIds: activityIds,
+        ...(Object.keys(activityQuantities).length ? { activityQuantities } : {}),
+        ...(effectiveCoupon ? { couponCode: effectiveCoupon } : {}),
+      };
+    }
+
+    const sessionCount = surfMode === 'group' ? surfDays : sessions;
+    const surfCode = surfMode === 'group' ? 'group_session' : 'private_session';
+    const surfProductId = productsByCode[surfCode]?.id;
+    if (!surfProductId) return { missingProduct: 'surf lesson' };
+    const sessionDates = Array.from({ length: sessionCount }, (_, idx) => toKey(addDays(start, idx)));
+    return {
+      checkInDate: toKey(start),
+      checkOutDate: toKey(addDays(start, Math.max(1, sessionCount - 1))),
+      sessionDates,
+      guestCount: guests,
+      surfProductId,
+      surfQuantity: sessionCount,
+      activityProductIds: activityIds,
+      ...(Object.keys(activityQuantities).length ? { activityQuantities } : {}),
+      ...(effectiveCoupon ? { couponCode: effectiveCoupon } : {}),
+    };
+  }, [
+    start,
+    extras,
+    activePolicy,
+    productsByCode,
+    moonNight,
+    skateHours,
+    hasStay,
+    meals,
+    appliedCoupon,
+    type,
+    room,
+    days,
+    guests,
+    selectedRoomCode,
+    stayOnlyNights,
+    surfMode,
+    surfDays,
+    sessions,
+  ]);
+
+  const quotePayload = useMemo(() => buildQuoteRequest(), [buildQuoteRequest]);
+  const selectionFingerprint = useMemo(
+    () => (quotePayload && !quotePayload.missingProduct ? JSON.stringify(quotePayload) : ''),
+    [quotePayload]
+  );
+
+  // Drop stale pending hold if the user modifies dates/guests/rooms/extras/coupon
+  useEffect(() => {
+    if (pendingCheckout && pendingCheckout.fingerprint !== selectionFingerprint) {
+      setPendingCheckout(null);
+      setSubmitNotice(null);
+    }
+  }, [selectionFingerprint, pendingCheckout]);
+
+  // Clear invalid/stale server quote if selection changes
+  const matchedServerQuote =
+    serverQuoteState && serverQuoteState.fingerprint === selectionFingerprint
+      ? serverQuoteState
+      : null;
+
+  // Refresh server quote cleanly on Step 3 (and whenever selection changes while on Step 3)
+  useEffect(() => {
+    if (step !== 3 || !selectionFingerprint || !quotePayload || quotePayload.missingProduct) return;
+    if (matchedServerQuote) return;
+    let active = true;
+    const t = setTimeout(() => {
+      createBookingQuote(quotePayload)
+        .then((res) => {
+          if (!active) return;
+          setServerQuoteState({
+            fingerprint: selectionFingerprint,
+            requiresEnquiry: Boolean(res.requiresEnquiry),
+            enquiryReason: res.enquiryReason || null,
+            quote: res.quote || null,
+          });
+        })
+        .catch((err) => {
+          if (!active) return;
+          setServerQuoteState({
+            fingerprint: selectionFingerprint,
+            error: err instanceof Error ? err.message : 'Unable to quote selection',
+            quote: null,
+          });
+        });
+    }, 180);
+    return () => { active = false; clearTimeout(t); };
+  }, [step, selectionFingerprint, quotePayload, matchedServerQuote]);
+
+  const localPricing = useMemo(() => {
     const L = [];
+    let autoDisc = 0;
+    let autoDiscLabel = null;
+    const mealUnits = type === 'stay' ? days : stayOnlyNights;
+
     if (type === 'stay') {
       L.push([`${ROOMS[room].short} · ${days}D/${days - 1}N × ${guests}`, livePrices.pkgPrice[room][days] * guests]);
-      if (meals !== 'none') {
+      if (meals !== 'none' && activePolicy.allowFood) {
         const mealRate = meals === 'veg' ? livePrices.vegMeal : livePrices.nonVegMeal;
-        L.push([`${MEALS[meals].name} · ${days} days × ${guests}`, mealRate * days * guests]);
+        L.push([`${MEALS[meals].name} · ${mealUnits} days × ${guests}`, mealRate * mealUnits * guests]);
       }
       if (start && livePrices.weekdayDays.includes(getIsoDow(start))) {
-        const disc = livePrices.weekdayPerGuest ? livePrices.weekdayOffRupees * guests : livePrices.weekdayOffRupees;
-        L.push(['Mon–Thu arrival', -disc]);
+        autoDisc = livePrices.weekdayPerGuest ? livePrices.weekdayOffRupees * guests : livePrices.weekdayOffRupees;
+        autoDiscLabel = 'Mon–Thu arrival';
+        L.push([autoDiscLabel, -autoDisc]);
+      }
+    } else if (type === 'stayonly') {
+      L.push([`${ROOMS[room].short} · ${stayOnlyNights} night${stayOnlyNights > 1 ? 's' : ''} × ${guests}`, livePrices.stayNightly[room] * stayOnlyNights * guests]);
+      if (meals !== 'none' && activePolicy.allowFood) {
+        const mealRate = meals === 'veg' ? livePrices.vegMeal : livePrices.nonVegMeal;
+        L.push([`${MEALS[meals].name} · ${mealUnits} night${mealUnits > 1 ? 's' : ''} × ${guests}`, mealRate * mealUnits * guests]);
       }
     } else if (surfMode === 'group') {
       L.push([`Group lessons · ${surfDays} day${surfDays > 1 ? 's' : ''} × ${guests}`, computeOptimalGroupSurfRupees(surfDays, livePrices.surfBundles) * guests]);
     } else {
       L.push([`Private 1:1 · ${sessions} session${sessions > 1 ? 's' : ''} × ${guests}`, livePrices.privateSession * sessions * guests]);
     }
-    if (extras.night) L.push([`Night kayak × ${guests}`, livePrices.nightKayak * guests]);
-    if (extras.moon && moonNight) L.push([`Full-moon kayak × ${guests}`, livePrices.moonKayak * guests]);
-    if (extras.day) L.push([`Morning kayak × ${guests}`, livePrices.dayKayak * guests]);
-    if (extras.skate) L.push([`Surfskate · ${skateHours} hr × ${guests}`, livePrices.skateHour * skateHours * guests]);
-    return L;
-  }, [type, room, days, guests, meals, start, surfMode, surfDays, sessions, extras, skateHours, moonNight, livePrices]);
 
-  const total = Math.max(0, lines.reduce((a, [, v]) => a + v, 0));
-  const canAdvance = type === 'stay';
-  const advance = Math.min(total, livePrices.advPerPerson * guests);
+    if (extras.night && activePolicy.allowNightKayaking) L.push([`Night kayak × ${guests}`, livePrices.nightKayak * guests]);
+    if (extras.moon && moonNight) L.push([`Full-moon kayak × ${guests}`, livePrices.moonKayak * guests]);
+    if (extras.day && activePolicy.allowDayKayaking) L.push([`Morning kayak × ${guests}`, livePrices.dayKayak * guests]);
+    if (extras.skate) L.push([`Surfskate · ${skateHours} hr × ${guests}`, livePrices.skateHour * skateHours * guests]);
+
+    const afterDiscount = Math.max(0, L.reduce((a, [, v]) => a + v, 0));
+    const gstRupees = calculateCatalogGstRupees(afterDiscount, catalog?.gst);
+    if (catalog?.gst?.isEnabled && gstRupees > 0) {
+      L.push([
+        catalog.gst.isInclusive
+          ? `Includes ${catalog.gst.percentage}% GST`
+          : `GST (${catalog.gst.percentage}%)`,
+        catalog.gst.isInclusive ? 0 : gstRupees,
+      ]);
+    }
+    const totalRupees = catalog?.gst?.isEnabled && catalog.gst.isInclusive ? afterDiscount : afterDiscount + gstRupees;
+    const advInfo = calculateCatalogAdvance(totalRupees, catalog?.payment, {
+      isStaySurfPackage: type === 'stay',
+      isSurfOnly: type === 'surf',
+      guestCount: guests,
+    });
+
+    return {
+      lines: L,
+      total: totalRupees,
+      canAdvance: advInfo.canAdvance,
+      advance: advInfo.advanceRupees,
+    };
+  }, [type, room, days, stayOnlyNights, guests, meals, start, surfMode, surfDays, sessions, extras, skateHours, moonNight, livePrices, activePolicy, catalog]);
+
+  // Prefer server-verified quote amounts when synced on Step 3
+  const lines = useMemo(() => {
+    const q = matchedServerQuote?.quote;
+    if (!q) return localPricing.lines;
+    const serverLines = (q.lines || []).map((l) => [l.description, Math.round(l.totalPaise / 100)]);
+    if (q.discountPaise > 0) {
+      serverLines.push([q.discountName || 'Discount applied', -Math.round(q.discountPaise / 100)]);
+    }
+    if (q.gstPaise > 0) {
+      const gstTotal = Math.round(q.gstPaise / 100);
+      serverLines.push([
+        catalog?.gst?.isInclusive ? `Includes ${catalog.gst.percentage}% GST` : `GST (${catalog?.gst?.percentage ?? 0}%)`,
+        catalog?.gst?.isInclusive ? 0 : gstTotal,
+      ]);
+    }
+    return serverLines;
+  }, [matchedServerQuote, localPricing.lines, catalog?.gst]);
+
+  const total = matchedServerQuote?.quote ? Math.round(matchedServerQuote.quote.totalPaise / 100) : localPricing.total;
+  const advance = matchedServerQuote?.quote ? Math.round(matchedServerQuote.quote.advancePaise / 100) : localPricing.advance;
+  const canAdvance = matchedServerQuote?.quote
+    ? advance > 0 && advance < total
+    : localPricing.canAdvance;
   const dueNow = canAdvance && pay === 'advance' ? advance : total;
 
   const stayMinAvailable = useMemo(() => {
-    if (type !== 'stay' || !start || !Object.keys(availMap).length) return null;
+    if (!hasStay || !start || !Object.keys(availMap).length) return null;
     let min = Infinity;
-    for (let i = 0; i < days - 1; i++) {
+    for (let i = 0; i < stayNights; i++) {
       const k = toKey(addDays(start, i));
       if (k in availMap && availMap[k] < min) min = availMap[k];
     }
     return Number.isFinite(min) ? min : null;
-  }, [type, start, days, availMap]);
+  }, [hasStay, start, stayNights, availMap]);
 
   const stayInsufficient = stayMinAvailable !== null && stayMinAvailable < guests;
+  const enquiryRequired = Boolean(matchedServerQuote?.requiresEnquiry);
 
   const digits = (v) => v.replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '');
   const errs = {
@@ -366,8 +716,55 @@ export default function BookingFlow() {
     true,
     Boolean(start) && !stayInsufficient,
     !stayInsufficient,
-    missing.length === 0 && !stayInsufficient,
+    missing.length === 0 && !stayInsufficient && !enquiryRequired,
   ];
+
+  async function applyCouponCode() {
+    const code = form.coupon.trim().toUpperCase();
+    if (!code) {
+      setAppliedCoupon('');
+      setCouponFeedback(null);
+      return;
+    }
+    const payload = buildQuoteRequest(code);
+    if (!payload || payload.missingProduct) {
+      setAppliedCoupon(code);
+      setCouponFeedback({ ok: true, text: `Code ${code} will verify once dates finish loading.` });
+      return;
+    }
+    setCouponChecking(true);
+    setCouponFeedback(null);
+    try {
+      const res = await createBookingQuote(payload);
+      const q = res.quote;
+      const fp = JSON.stringify(payload);
+      setServerQuoteState({
+        fingerprint: fp,
+        requiresEnquiry: Boolean(res.requiresEnquiry),
+        enquiryReason: res.enquiryReason || null,
+        quote: q || null,
+      });
+      setAppliedCoupon(code);
+      if (q && q.discountPaise > 0) {
+        setCouponFeedback({
+          ok: true,
+          text: `${q.discountName || code} applied (−${inr(q.discountPaise / 100)})`,
+        });
+      } else {
+        setCouponFeedback({
+          ok: false,
+          text: `Code ${code} doesn’t apply to these dates or items.`,
+        });
+      }
+    } catch (err) {
+      setCouponFeedback({
+        ok: false,
+        text: err instanceof Error ? err.message : 'Unable to verify coupon right now.',
+      });
+    } finally {
+      setCouponChecking(false);
+    }
+  }
 
   async function handleCheckoutSubmit() {
     if (!start) return;
@@ -377,140 +774,121 @@ export default function BookingFlow() {
       return;
     }
     setSubmitError(null);
+    setSubmitNotice(null);
     setSubmitting(true);
+    setPaymentPhase('locking');
 
     try {
-      const activityIds = [];
-      const activityQuantities = {};
-      if (extras.night && productsByCode.night_kayaking) activityIds.push(productsByCode.night_kayaking.id);
-      if (extras.moon && moonNight && productsByCode.full_moon_kayaking) activityIds.push(productsByCode.full_moon_kayaking.id);
-      if (extras.day && productsByCode.day_kayaking) activityIds.push(productsByCode.day_kayaking.id);
-      if (extras.skate && productsByCode.surfskate) {
-        activityIds.push(productsByCode.surfskate.id);
-        activityQuantities[productsByCode.surfskate.id] = skateHours;
-      }
+      // Reuse active hold + Razorpay order if user previously closed the payment modal without changing selection
+      let bookingInfo = null;
+      let rzpDetails = null;
+      const desiredChoice = canAdvance ? pay : 'full';
 
-      const foodProductId =
-        type === 'stay' && meals === 'veg'
-          ? productsByCode.food_veg?.id || null
-          : type === 'stay' && meals === 'nonveg'
-            ? productsByCode.food_nonveg?.id || null
-            : null;
-
-      let quotePayload;
-      if (type === 'stay') {
-        const pkgCode = `pkg_${room}_${days}day`;
-        const pkgProductId = productsByCode[pkgCode]?.id;
-        if (!pkgProductId) {
-          throw new Error('Live catalog could not match selected package. Ensure server database is seeded.');
+      if (
+        pendingCheckout &&
+        pendingCheckout.fingerprint === selectionFingerprint &&
+        pendingCheckout.paymentChoice === desiredChoice
+      ) {
+        try {
+          const resumed = await fetchPendingBookingPayment(pendingCheckout.bookingId);
+          if (resumed?.razorpay?.orderId) {
+            bookingInfo = {
+              id: resumed.bookingId,
+              bookingReference: resumed.bookingReference,
+              status: resumed.status,
+              totalPaise: pendingCheckout.totalPaise,
+              advancePaidPaise: 0,
+              balancePaise: pendingCheckout.balancePaise,
+              amountDuePaise: resumed.amountDuePaise,
+            };
+            rzpDetails = resumed.razorpay;
+          }
+        } catch {
+          setPendingCheckout(null);
         }
-        quotePayload = {
-          checkInDate: toKey(start),
-          checkOutDate: toKey(addDays(start, days - 1)),
-          guestCount: guests,
-          packageProductId: pkgProductId,
-          foodProductId,
-          activityProductIds: activityIds,
-          ...(Object.keys(activityQuantities).length ? { activityQuantities } : {}),
-          ...(form.coupon.trim() ? { couponCode: form.coupon.trim().toUpperCase() } : {}),
-        };
-      } else {
-        const sessionCount = surfMode === 'group' ? surfDays : sessions;
-        const surfCode = surfMode === 'group' ? 'group_session' : 'private_session';
-        const surfProductId = productsByCode[surfCode]?.id;
-        if (!surfProductId) {
-          throw new Error('Live catalog could not match selected surf lesson.');
+      }
+
+      if (!bookingInfo || !rzpDetails) {
+        if (!quotePayload || quotePayload.missingProduct) {
+          throw new Error('Live catalog could not match selected options. Ensure server database is seeded.');
         }
-        const sessionDates = Array.from({ length: sessionCount }, (_, idx) => toKey(addDays(start, idx)));
-        quotePayload = {
-          checkInDate: toKey(start),
-          checkOutDate: toKey(addDays(start, Math.max(1, sessionCount - 1))),
-          sessionDates,
-          guestCount: guests,
-          surfProductId,
-          surfQuantity: sessionCount,
-          activityProductIds: activityIds,
-          ...(Object.keys(activityQuantities).length ? { activityQuantities } : {}),
-          ...(form.coupon.trim() ? { couponCode: form.coupon.trim().toUpperCase() } : {}),
-        };
+        const quoted = matchedServerQuote?.quote
+          ? { quote: matchedServerQuote.quote, requiresEnquiry: matchedServerQuote.requiresEnquiry, enquiryReason: matchedServerQuote.enquiryReason }
+          : await createBookingQuote(quotePayload);
+
+        if (quoted.requiresEnquiry || !quoted.quote?.id) {
+          throw new Error(quoted.enquiryReason || 'Custom enquiry required for these dates.');
+        }
+
+        const mealPref = meals === 'veg' ? 'VEG' : meals === 'nonveg' ? 'NON_VEG' : undefined;
+        const checkout = await submitBookingCheckout({
+          quoteId: quoted.quote.id,
+          paymentChoice: desiredChoice,
+          leadGuest: {
+            name: form.name.trim(),
+            email: form.email.trim(),
+            phone: form.phone.trim(),
+          },
+          additionalGuests: form.others.slice(0, Math.max(0, guests - 1)).map((name, i) => ({
+            name: (name || `Guest ${i + 2}`).trim(),
+            surfLevel: LEVEL_MAP[form.levels[i + 1]] || 'BEGINNER',
+            ...(mealPref ? { mealPreference: mealPref } : {}),
+          })),
+          emergencyContact: {
+            name: form.ecName.trim(),
+            phone: form.ecPhone.trim(),
+          },
+          waiverAccepted: true,
+        });
+
+        bookingInfo = checkout.booking;
+        rzpDetails = checkout.razorpay;
+        setPendingCheckout({
+          bookingId: checkout.booking.id,
+          bookingReference: checkout.booking.bookingReference,
+          totalPaise: checkout.booking.totalPaise,
+          balancePaise: checkout.booking.balancePaise,
+          paymentChoice: desiredChoice,
+          fingerprint: selectionFingerprint,
+        });
       }
 
-      const quoted = await createBookingQuote(quotePayload);
-      if (quoted.requiresEnquiry || !quoted.quote?.id) {
-        throw new Error(quoted.enquiryReason || 'Custom enquiry required for these dates.');
-      }
-
-      const mealPref = meals === 'veg' ? 'VEG' : meals === 'nonveg' ? 'NON_VEG' : undefined;
-      const checkout = await submitBookingCheckout({
-        quoteId: quoted.quote.id,
-        paymentChoice: canAdvance ? pay : 'full',
-        leadGuest: {
-          name: form.name.trim(),
-          email: form.email.trim(),
-          phone: form.phone.trim(),
-        },
-        additionalGuests: form.others.slice(0, Math.max(0, guests - 1)).map((name, i) => ({
-          name: (name || `Guest ${i + 2}`).trim(),
-          surfLevel: LEVEL_MAP[form.levels[i + 1]] || 'BEGINNER',
-          ...(mealPref ? { mealPreference: mealPref } : {}),
-        })),
-        emergencyContact: {
-          name: form.ecName.trim(),
-          phone: form.ecPhone.trim(),
-        },
-        waiverAccepted: true,
+      setPaymentPhase('gateway');
+      const result = await startPayment({
+        bookingId: bookingInfo.id,
+        bookingReference: bookingInfo.bookingReference,
+        razorpay: rzpDetails,
+        name: form.name.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim(),
+        onPhaseChange: (phase) => setPaymentPhase(phase),
       });
 
-      const rzpReady = checkout.razorpay?.keyId && checkout.razorpay?.orderId && (await loadRazorpayCheckout());
-      if (!rzpReady) {
-        setConfirmedBooking({
-          bookingReference: checkout.booking.bookingReference,
-          status: checkout.booking.status,
-          totalPaise: checkout.booking.totalPaise,
-          advancePaidPaise: 0,
-          balancePaise: checkout.booking.balancePaise,
-          amountDuePaise: checkout.booking.amountDuePaise,
-          pendingPaymentOnly: true,
-        });
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (result.cancelled) {
+        setSubmitNotice(`Payment window closed — your bed hold (${bookingInfo.bookingReference}) stays active for ~${catalog?.payment?.holdDurationMinutes ?? 15} min. Click Pay to finish.`);
+        return;
+      }
+      if (result.failed) {
+        setPendingCheckout(null);
+        setSubmitError(result.error || 'Payment failed. Your beds are released cleanly; please retry.');
         return;
       }
 
-      const rzp = new window.Razorpay({
-        key: checkout.razorpay.keyId,
-        amount: checkout.razorpay.amountPaise,
-        currency: checkout.razorpay.currency,
-        name: 'Surf Brothers Mulki',
-        description: `Booking ${checkout.booking.bookingReference}`,
-        order_id: checkout.razorpay.orderId,
-        prefill: {
-          name: form.name.trim(),
-          email: form.email.trim(),
-          contact: form.phone.trim(),
-        },
-        theme: { color: '#1F6F8B' },
-        handler: async () => {
-          for (let attempt = 0; attempt < 8; attempt++) {
-            try {
-              const st = await fetchPublicBookingStatus(checkout.booking.id);
-              if (st.status === 'CONFIRMED' || attempt === 7) {
-                setConfirmedBooking(st);
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-                return;
-              }
-            } catch { /* retry */ }
-            await new Promise((r) => setTimeout(r, 1500));
-          }
-        },
-      });
-      rzp.on('payment.failed', (resp) => {
-        setSubmitError(resp?.error?.description || 'Payment failed. Your beds are released cleanly; please retry.');
-      });
-      rzp.open();
+      setPendingCheckout(null);
+      if (result.booking) {
+        setConfirmedBooking(result.booking);
+      } else {
+        setConfirmedBooking({
+          ...bookingInfo,
+          pendingPaymentOnly: true,
+        });
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : 'Unable to start checkout.');
     } finally {
       setSubmitting(false);
+      setPaymentPhase('');
     }
   }
 
@@ -525,41 +903,108 @@ export default function BookingFlow() {
   const toggle = (k) => setExtras((e) => ({ ...e, [k]: !e[k] }));
   const setF = (k, v) => setForm((f) => ({ ...f, [k]: v }));
 
+  const tripTitle =
+    type === 'stay'
+      ? `Stay & Surf · ${days}D/${days - 1}N`
+      : type === 'stayonly'
+        ? `Monsoon Stay · ${stayOnlyNights} night${stayOnlyNights > 1 ? 's' : ''}`
+        : surfMode === 'group'
+          ? `Group lessons · ${surfDays} day${surfDays > 1 ? 's' : ''}`
+          : `Private lessons · ${sessions} session${sessions > 1 ? 's' : ''}`;
+
   const summaryText = [
     'Hi Mulki Surf Brothers! Booking request:',
-    type === 'stay' ? `${ROOMS[room].short} · ${days}D/${days - 1}N` : surfMode === 'group' ? `Group lessons · ${surfDays} days` : `Private lessons · ${sessions} sessions`,
+    tripTitle,
     start ? `From ${fmt(start)} · ${guests} guest${guests > 1 ? 's' : ''}` : '',
-    ...lines.slice(1).map(([k]) => k),
+    ...lines.filter(([, v]) => v !== 0).slice(1).map(([k]) => k),
     `Total ${inr(total)} · paying ${pay === 'advance' && canAdvance ? 'advance ' + inr(advance) : 'in full'}`,
     `${form.name} · ${form.phone} · ${form.email}`,
   ].filter(Boolean).join('\n');
 
-  if ((confirmedBooking || done) && start) {
-    const activeBooking = confirmedBooking;
-    const isPaidTicket = activeBooking ? activeBooking.status === 'CONFIRMED' : status === 'paid';
-    const ticketRef = activeBooking?.bookingReference || bookingRef;
+  const resetBooking = () => {
+    setConfirmedBooking(null);
+    setDone(false);
+    setPendingCheckout(null);
+    setSubmitError(null);
+    setSubmitNotice(null);
+    setStep(0);
+    if (typeof window !== 'undefined' && window.location.search.includes('bookingId')) {
+      window.history.replaceState({}, '', '/book');
+    }
+  };
+
+  if (loadingLookup) {
+    return (
+      <div className="bk-done">
+        <p className="tk-eyebrow">loading booking</p>
+        <h2>Fetching your surf pass…</h2>
+      </div>
+    );
+  }
+
+  if (confirmedBooking) {
+    const ticketStatus =
+      confirmedBooking.status === 'CONFIRMED'
+        ? 'paid'
+        : confirmedBooking.status === 'PAID_NEEDS_RESOLUTION'
+          ? 'needs_resolution'
+          : 'pending';
+    const cCheckIn = confirmedBooking.checkInDate ? fromKey(confirmedBooking.checkInDate) : (start || new Date());
+    const cCheckOut = confirmedBooking.checkOutDate ? fromKey(confirmedBooking.checkOutDate) : (start ? addDays(start, span - 1) : addDays(new Date(), 1));
+    const cNights = confirmedBooking.nights ?? (hasStay ? stayNights : 0);
+    const totalRupees = confirmedBooking.totalPaise != null ? Math.round(confirmedBooking.totalPaise / 100) : total;
+    const paidNowRupees =
+      ticketStatus === 'paid' || ticketStatus === 'needs_resolution'
+        ? Math.round((confirmedBooking.advancePaidPaise || 0) / 100)
+        : Math.round((confirmedBooking.amountDuePaise ?? dueNow * 100) / 100);
+    const dueLaterRupees =
+      ticketStatus === 'paid'
+        ? Math.round((confirmedBooking.balancePaise || 0) / 100)
+        : Math.max(0, totalRupees - paidNowRupees);
+    const ex = [
+      extras.night && activePolicy.allowNightKayaking && 'Night kayak',
+      extras.moon && moonNight && 'Full-moon kayak',
+      extras.day && activePolicy.allowDayKayaking && 'Morning kayak',
+      extras.skate && `Surfskate ${skateHours}h`,
+      meals !== 'none' && activePolicy.allowFood && (meals === 'veg' ? 'Veg meals' : 'Non-veg meals'),
+    ].filter(Boolean).join(' · ') || confirmedBooking.lines?.slice(1).map((l) => l.description).join(' · ') || '';
+    const guestNames = [form.name, ...form.others.slice(0, guests - 1)].filter(Boolean).join(', ') || confirmedBooking.leadFirstName || 'Guest';
+    const lv = form.name ? [...new Set(form.levels.slice(0, guests))].join(' · ') : '';
+
+    return (
+      <SurfTicket
+        status={ticketStatus}
+        bookingRef={confirmedBooking.bookingReference}
+        fmt={fmt}
+        title={confirmedBooking.restoredTitle || tripTitle}
+        who={guestNames}
+        guests={confirmedBooking.guestCount ?? guests}
+        checkIn={cCheckIn}
+        checkOut={cCheckOut}
+        nights={cNights}
+        room={hasStay ? ROOMS[room].short : ''}
+        extras={ex}
+        levels={lv}
+        paidNow={inr(paidNowRupees)}
+        dueLater={dueLaterRupees > 0 ? inr(dueLaterRupees) : ''}
+        total={inr(totalRupees)}
+        summaryText={summaryText}
+        onReset={resetBooking}
+      />
+    );
+  }
+
+  if (done && start) {
     const last = addDays(start, span - 1);
     const ex = [extras.night && 'Night kayak', extras.moon && moonNight && 'Full-moon kayak', extras.day && 'Morning kayak', extras.skate && `Surfskate ${skateHours}h`, meals !== 'none' && (meals === 'veg' ? 'Veg meals' : 'Non-veg meals')].filter(Boolean).join(' · ');
     const lv = [...new Set(form.levels.slice(0, guests))].join(' · ');
-    const ticketTotalRupees = activeBooking?.totalPaise != null ? Math.round(activeBooking.totalPaise / 100) : total;
-    const ticketPaidNowRupees = activeBooking
-      ? activeBooking.status === 'CONFIRMED'
-        ? Math.round((activeBooking.advancePaidPaise || 0) / 100)
-        : Math.round((activeBooking.amountDuePaise ?? dueNow * 100) / 100)
-      : dueNow;
-    const ticketDueLaterRupees = activeBooking
-      ? activeBooking.status === 'CONFIRMED'
-        ? Math.round((activeBooking.balancePaise || 0) / 100)
-        : Math.max(0, ticketTotalRupees - ticketPaidNowRupees)
-      : Math.max(0, total - dueNow);
-
     return (
-      <SurfTicket status={isPaidTicket ? 'paid' : 'pending'} bookingRef={ticketRef} fmt={fmt}
-        title={type === 'stay' ? `Stay & Surf · ${days}D/${days - 1}N` : surfMode === 'group' ? `Group lessons · ${surfDays} days` : `Private lessons · ${sessions} session${sessions > 1 ? 's' : ''}`}
+      <SurfTicket status={status} bookingRef={bookingRef} fmt={fmt}
+        title={tripTitle}
         who={[form.name, ...form.others.slice(0, guests - 1)].filter(Boolean).join(', ')}
-        guests={guests} checkIn={start} checkOut={last} nights={type === 'stay' ? days - 1 : 0}
-        room={type === 'stay' ? ROOMS[room].short : ''} extras={ex} levels={lv}
-        paidNow={inr(ticketPaidNowRupees)} dueLater={ticketDueLaterRupees > 0 ? inr(ticketDueLaterRupees) : ''} total={inr(ticketTotalRupees)} summaryText={summaryText} />
+        guests={guests} checkIn={start} checkOut={last} nights={hasStay ? stayNights : 0}
+        room={hasStay ? ROOMS[room].short : ''} extras={ex} levels={lv}
+        paidNow={inr(dueNow)} dueLater={dueNow < total ? inr(total - dueNow) : ''} total={inr(total)} summaryText={summaryText} onReset={resetBooking} />
     );
   }
 
@@ -581,8 +1026,11 @@ export default function BookingFlow() {
             <section aria-labelledby="bk-h0">
               <h2 id="bk-h0">What are you booking?</h2>
               <div className="bk-tabs" role="tablist">
-                <button type="button" role="tab" aria-selected={type === 'stay'} onClick={() => setType('stay')}>Stay &amp; Surf</button>
-                <button type="button" role="tab" aria-selected={type === 'surf'} onClick={() => setType('surf')}>Surf only</button>
+                <button type="button" role="tab" aria-selected={type === 'stay'} onClick={() => { explicitTypeRef.current = true; setType('stay'); }}>Stay &amp; Surf</button>
+                {hasStayOnlyOption && (
+                  <button type="button" role="tab" aria-selected={type === 'stayonly'} onClick={() => { explicitTypeRef.current = true; setType('stayonly'); }}>Stay only</button>
+                )}
+                <button type="button" role="tab" aria-selected={type === 'surf'} onClick={() => { explicitTypeRef.current = true; setType('surf'); }}>Surf only</button>
               </div>
               {type === 'stay' ? (
                 <>
@@ -596,6 +1044,14 @@ export default function BookingFlow() {
                         <span className="bk-price">from {inr(livePrices.pkgPrice.camp[d])}<small>/person</small></span>
                       </button>
                     ))}
+                  </div>
+                </>
+              ) : type === 'stayonly' ? (
+                <>
+                  <p className="bk-hint">Quiet riverfront stays (open in monsoon &amp; Stay-Only windows) with optional meal plans. Surf lessons resume when swell conditions allow.</p>
+                  <div className="bk-row" style={{ marginTop: '.2rem', borderTop: 0, paddingTop: '.4rem' }}>
+                    <div><b>How many nights?</b><p className="muted small">Camping from {inr(livePrices.stayNightly.camp)}/night · AC hostel from {inr(livePrices.stayNightly.ac)}/night per guest</p></div>
+                    <Stepper value={stayOnlyNights} set={setStayOnlyNights} min={1} max={30} label="nights" />
                   </div>
                 </>
               ) : (
@@ -629,16 +1085,41 @@ export default function BookingFlow() {
           {step === 1 && (
             <section aria-labelledby="bk-h1">
               <h2 id="bk-h1">When are you coming?</h2>
-              <p className="bk-hint">Tap your first day. {type === 'stay' ? `We fill in the ${days - 1} nights for you.` : 'Lessons run on consecutive mornings.'}</p>
-              <Calendar value={start} onPick={setStart} span={span} offerTags={type === 'stay'} month={calMonth} setMonth={setCalMonth} availMap={availMap} guests={guests} />
+              <p className="bk-hint">Tap your first day. {type === 'stay' ? `We fill in the ${days - 1} nights for you.` : type === 'stayonly' ? `We reserve ${stayOnlyNights} night${stayOnlyNights > 1 ? 's' : ''} of stay for you.` : 'Lessons run on consecutive mornings.'}</p>
+              <Calendar
+                value={start}
+                onPick={setStart}
+                span={span}
+                offerTags={type === 'stay' && livePrices.weekdayDays.length > 0}
+                weekdayDays={livePrices.weekdayDays}
+                weekdayLabel={livePrices.weekdayLabel}
+                month={calMonth}
+                setMonth={setCalMonth}
+                availMap={availMap}
+                guests={guests}
+                isDayAllowed={isDayAllowed}
+                seasonSummary={calendarSeasonSummary}
+              />
+              {noDatesOpenInView && (
+                <div className="bk-alert info">
+                  These months follow different seasonal rules. Arrow ahead to browse other months
+                  {hasStayOnlyOption && type !== 'stayonly' ? (
+                    <> or <button type="button" onClick={() => { explicitTypeRef.current = true; setType('stayonly'); }} style={{ background: 'none', border: 0, padding: 0, color: 'var(--sb-ocean-deep)', fontWeight: 700, textDecoration: 'underline', cursor: 'pointer' }}>switch to Stay only</button>.</>
+                  ) : '.'}
+                </div>
+              )}
               <div className="bk-when" aria-live="polite">
                 {start ? (
-                  <p><b>{fmt(start)}</b> → <b>{fmt(type === 'stay' ? addDays(start, days - 1) : end)}</b> <span className="muted">· {type === 'stay' ? `${days - 1} nights` : `${span} morning${span > 1 ? 's' : ''}`}</span>
-                    {type === 'stay' && livePrices.weekdayDays.includes(getIsoDow(start)) && <span className="bk-badge">Weekday offer applied</span>}</p>
+                  <p>
+                    <b>{fmt(start)}</b> → <b>{fmt(type === 'stay' ? addDays(start, days - 1) : type === 'stayonly' ? addDays(start, stayOnlyNights) : end)}</b>{' '}
+                    <span className="muted">· {hasStay ? `${stayNights} night${stayNights > 1 ? 's' : ''}` : `${span} morning${span > 1 ? 's' : ''}`}</span>
+                    {type === 'stay' && livePrices.weekdayDays.includes(getIsoDow(start)) && <span className="bk-badge">{livePrices.weekdayLabel}</span>}
+                    {activeSeason?.displayName && <span className="muted small">({activeSeason.displayName})</span>}
+                  </p>
                 ) : <p className="muted">No date picked yet.</p>}
                 {stayInsufficient ? (
-                  <p className="small" style={{ color: '#B91C1C', marginTop: '.4rem' }}>
-                    Only {stayMinAvailable} bed(s) left in {ROOMS[room].short} for these nights — reduce guests or pick other dates.
+                  <p className="small" style={{ color: '#9E4A2C', marginTop: '.4rem' }}>
+                    Only {stayMinAvailable} bed(s) left in {ROOMS[room].short} for these nights — reduce guests, switch stay option, or <a href={wa(summaryText)} style={{ textDecoration: 'underline', fontWeight: 600 }}>message us on WhatsApp</a>.
                   </p>
                 ) : null}
               </div>
@@ -651,8 +1132,8 @@ export default function BookingFlow() {
 
           {step === 2 && (
             <section aria-labelledby="bk-h2">
-              <h2 id="bk-h2">{type === 'stay' ? 'Make it yours' : 'Add something extra?'}</h2>
-              {type === 'stay' && (
+              <h2 id="bk-h2">{hasStay ? 'Make it yours' : 'Add something extra?'}</h2>
+              {hasStay && (
                 <>
                   <h3 className="bk-h3">Where you&apos;ll sleep</h3>
                   <div className="bk-cards two">
@@ -661,23 +1142,33 @@ export default function BookingFlow() {
                         <img src={ROOMS[r].img} alt="" />
                         <b>{ROOMS[r].short}</b>
                         <span className="bk-sub">{r === 'camp' ? 'Tents under the palms' : 'Air-conditioned rooms'}</span>
-                        <span className="bk-price">{r === 'camp' ? 'In the price' : <>+{inr(livePrices.pkgPrice.ac[days] - livePrices.pkgPrice.camp[days])}<small>/person</small></>}</span>
+                        <span className="bk-price">
+                          {type === 'stayonly'
+                            ? <>{inr(livePrices.stayNightly[r])}<small>/night · guest</small></>
+                            : r === 'camp'
+                              ? 'In the price'
+                              : <>+{inr(livePrices.pkgPrice.ac[days] - livePrices.pkgPrice.camp[days])}<small>/person</small></>}
+                        </span>
                       </button>
                     ))}
                   </div>
-                  <h3 className="bk-h3">Meals</h3>
-                  <div className="bk-seg" role="radiogroup" aria-label="Meals">
-                    {Object.entries(MEALS).map(([k]) => {
-                      const rate = k === 'veg' ? livePrices.vegMeal : k === 'nonveg' ? livePrices.nonVegMeal : 0;
-                      return (
-                        <button type="button" role="radio" key={k} aria-checked={meals === k} onClick={() => setMeals(k)}>
-                          {k === 'none' ? 'No meals' : `${k === 'veg' ? 'Veg' : 'Non-veg'} · ${inr(rate)}/day`}
-                        </button>
-                      );
-                    })}
-                  </div>
+                  {activePolicy.allowFood ? (
+                    <>
+                      <h3 className="bk-h3">Meals</h3>
+                      <div className="bk-seg" role="radiogroup" aria-label="Meals">
+                        {Object.entries(MEALS).map(([k]) => {
+                          const rate = k === 'veg' ? livePrices.vegMeal : k === 'nonveg' ? livePrices.nonVegMeal : 0;
+                          return (
+                            <button type="button" role="radio" key={k} aria-checked={meals === k} onClick={() => setMeals(k)}>
+                              {k === 'none' ? 'No meals' : `${k === 'veg' ? 'Veg' : 'Non-veg'} · ${inr(rate)}/day`}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </>
+                  ) : null}
                   {stayInsufficient ? (
-                    <p className="small" style={{ color: '#B91C1C', marginTop: '.5rem' }}>
+                    <p className="small" style={{ color: '#9E4A2C', marginTop: '.5rem' }}>
                       Only {stayMinAvailable} bed(s) left in {ROOMS[room].short} for these dates — switch stay option or adjust dates.
                     </p>
                   ) : null}
@@ -685,32 +1176,36 @@ export default function BookingFlow() {
               )}
               <h3 className="bk-h3">Extras <span className="muted small">optional</span></h3>
               <ul className="bk-extras">
-                <li className={`featured${extras.night ? ' on' : ''}`}>
-                  <span className="bk-x-icon"><Illo name={glow ? 'bio' : 'kayak'} /></span>
-                  <div><b>Night kayak <span className="bk-only">only with Surf Brothers</span></b>{glow && <span className="bk-glow">✦ glow season now</span>}<p>Paddle the Shambhavi after dark. {glow ? 'On dark nights every stroke lights the water blue.' : moonNight ? 'Your dates fall near the full moon, so the river is bright rather than glowing.' : 'Glow season is usually October to March.'} Timing follows the tide.</p></div>
-                  <span className="bk-x-price">{inr(livePrices.nightKayak)}<small>/person</small></span>
-                  <button type="button" className="bk-toggle" aria-pressed={extras.night} onClick={() => toggle('night')}><span className="sr-only">Add night kayak</span></button>
-                </li>
-                {moonNight && (
+                {activePolicy.allowNightKayaking ? (
+                  <li className={`featured${extras.night ? ' on' : ''}`}>
+                    <span className="bk-x-icon"><Illo name={glow ? 'bio' : 'kayak'} /></span>
+                    <div><b>Night kayak <span className="bk-only">only with Surf Brothers</span></b>{glow && <span className="bk-glow">✦ glow season now</span>}<p>Paddle the Shambhavi after dark. {glow ? 'On dark nights every stroke lights the water blue.' : moonNight ? 'Your dates fall near the full moon, so the river is bright rather than glowing.' : 'Glow season is usually October to March.'} Timing follows the tide.</p></div>
+                    <span className="bk-x-price">{inr(livePrices.nightKayak)}<small>/person</small></span>
+                    <button type="button" className="bk-toggle" aria-pressed={extras.night} onClick={() => toggle('night')}><span className="sr-only">Add night kayak</span></button>
+                  </li>
+                ) : null}
+                {moonNight && activePolicy.allowNightKayaking ? (
                   <li className={extras.moon ? 'on' : ''}>
                     <span className="bk-x-icon"><Illo name="kayak" /></span>
                     <div><b>Full-moon kayak</b><p>Full moon on {fmt(moonNight)}. We go out that night or the nights either side, depending on cloud. Same price as a night trip.</p></div>
                     <span className="bk-x-price">{inr(livePrices.moonKayak)}<small>/person</small></span>
                     <button type="button" className="bk-toggle" aria-pressed={extras.moon} onClick={() => toggle('moon')}><span className="sr-only">Add full-moon kayak</span></button>
                   </li>
-                )}
+                ) : null}
                 <li className={extras.skate ? 'on' : ''}>
                   <span className="bk-x-icon"><Illo name="skate" /></span>
                   <div><b>Surfskate session</b><p>A skateboard that turns like a surfboard. Repeat your turns and pumping on land, so they come easier in the water.{extras.skate && <span className="bk-inline"> Hours: <Stepper value={skateHours} set={setSkateHours} max={5} label="hours" /></span>}</p></div>
                   <span className="bk-x-price">{inr(livePrices.skateHour)}<small>/hr</small></span>
                   <button type="button" className="bk-toggle" aria-pressed={extras.skate} onClick={() => toggle('skate')}><span className="sr-only">Add surfskate session</span></button>
                 </li>
-                <li className={extras.day ? 'on' : ''}>
-                  <span className="bk-x-icon"><Illo name="kayak" /></span>
-                  <div><b>Morning kayak</b><p>Through the mangroves on the river. Timing follows the tide.</p></div>
-                  <span className="bk-x-price">{inr(livePrices.dayKayak)}<small>/person</small></span>
-                  <button type="button" className="bk-toggle" aria-pressed={extras.day} onClick={() => toggle('day')}><span className="sr-only">Add morning kayak</span></button>
-                </li>
+                {activePolicy.allowDayKayaking ? (
+                  <li className={extras.day ? 'on' : ''}>
+                    <span className="bk-x-icon"><Illo name="kayak" /></span>
+                    <div><b>Morning kayak</b><p>Through the mangroves on the river. Timing follows the tide.</p></div>
+                    <span className="bk-x-price">{inr(livePrices.dayKayak)}<small>/person</small></span>
+                    <button type="button" className="bk-toggle" aria-pressed={extras.day} onClick={() => toggle('day')}><span className="sr-only">Add morning kayak</span></button>
+                  </li>
+                ) : null}
               </ul>
             </section>
           )}
@@ -731,20 +1226,58 @@ export default function BookingFlow() {
                 ))}
                 <label>Emergency contact<input value={form.ecName} onChange={(e) => setF('ecName', e.target.value)} onBlur={blur('ecName')} aria-invalid={!!show('ecName')} placeholder="Name" />{show('ecName') && <em className="bk-err">{errs.ecName}</em>}</label>
                 <label>Their phone<input type="tel" value={form.ecPhone} onChange={(e) => setF('ecPhone', e.target.value)} onBlur={blur('ecPhone')} aria-invalid={!!show('ecPhone')} placeholder="+91" />{show('ecPhone') && <em className="bk-err">{errs.ecPhone}</em>}</label>
-                <label>Promo / coupon code (optional)<input value={form.coupon} onChange={(e) => setF('coupon', e.target.value.toUpperCase())} placeholder="SURFBROS10" /></label>
+                <div className="bk-coupon">
+                  <label htmlFor="bk-coupon-input" style={{ font: '500 .9rem/1.2 var(--font-body)' }}>Promo / coupon code (optional)</label>
+                  <div className="bk-coupon-row">
+                    <input
+                      id="bk-coupon-input"
+                      value={form.coupon}
+                      onChange={(e) => setF('coupon', e.target.value.toUpperCase())}
+                      placeholder="SURFBROS10"
+                    />
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      disabled={couponChecking}
+                      onClick={() => void applyCouponCode()}
+                    >
+                      {couponChecking ? 'Checking…' : form.coupon.trim() ? 'Apply' : 'Clear'}
+                    </button>
+                  </div>
+                  {couponFeedback && (
+                    <p className={`bk-coupon-msg${couponFeedback.ok ? '' : ' warn'}`}>{couponFeedback.text}</p>
+                  )}
+                </div>
               </div>
               {canAdvance && (
                 <div className="bk-pay" role="radiogroup" aria-label="Payment">
-                  <button type="button" role="radio" aria-checked={pay === 'advance'} onClick={() => setPay('advance')}><b>Pay {inr(advance)} now</b><span>{inr(livePrices.advPerPerson)} per person, rest ({inr(total - advance)}) at check-in</span></button>
-                  <button type="button" role="radio" aria-checked={pay === 'full'} onClick={() => setPay('full')}><b>Pay {inr(total)} now</b><span>Nothing due at the hostel</span></button>
+                  <button type="button" role="radio" aria-checked={pay === 'advance'} onClick={() => setPay('advance')}>
+                    <b>Pay {inr(advance)} now</b>
+                    <span>Rest ({inr(total - advance)}) due at check-in</span>
+                  </button>
+                  <button type="button" role="radio" aria-checked={pay === 'full'} onClick={() => setPay('full')}>
+                    <b>Pay {inr(total)} now</b>
+                    <span>Nothing due at the hostel</span>
+                  </button>
                 </div>
               )}
-              {!canAdvance && <p className="bk-hint">Lessons are paid in full to confirm.</p>}
+              {!canAdvance && <p className="bk-hint">{type === 'surf' ? 'Lessons are paid in full to confirm.' : 'Full trip total is due on booking.'}</p>}
               <label className={`bk-check${show('waiver') ? ' bad' : ''}`}><input type="checkbox" checked={form.waiver} onChange={(e) => setF('waiver', e.target.checked)} aria-invalid={!!show('waiver')} /> {canAdvance ? 'I accept the liability waiver for everyone in this booking, and that the advance is non-refundable.' : 'I accept the liability waiver for everyone in this booking.'}</label>
               {show('waiver') && <em className="bk-err">{errs.waiver}</em>}
+              {enquiryRequired ? (
+                <p role="alert" className="bk-alert info">
+                  {matchedServerQuote?.enquiryReason || 'Custom group bookings require direct confirmation.'}{' '}
+                  <a href={wa(summaryText)}>Send via WhatsApp</a>
+                </p>
+              ) : null}
+              {submitNotice ? (
+                <p role="status" className="bk-alert info">
+                  {submitNotice}
+                </p>
+              ) : null}
               {submitError ? (
-                <p role="alert" className="small" style={{ color: '#B91C1C', marginTop: '0.9rem' }}>
-                  {submitError} — <a href={wa(summaryText)} style={{ textDecoration: 'underline' }}>Send via WhatsApp instead</a>
+                <p role="alert" className="bk-alert">
+                  {submitError} — <a href={wa(summaryText)}>Send via WhatsApp instead</a>
                 </p>
               ) : null}
             </section>
@@ -752,8 +1285,16 @@ export default function BookingFlow() {
 
           <div className="bk-nav">
             {step > 0 && <button type="button" className="btn btn-secondary" onClick={() => setStep(step - 1)}>Back</button>}
-            <button type="button" className={`btn btn-primary${step === 3 && !valid[3] ? ' is-blocked' : ''}`} disabled={step < 3 ? !valid[step] : submitting} aria-disabled={step === 3 && !valid[3]} onClick={next}>
-              {step < 3 ? 'Continue' : submitting ? 'Opening payment…' : `Pay ${inr(dueNow)}`}
+            <button type="button" className={`btn btn-primary${step === 3 && !valid[3] ? ' is-blocked' : ''}`} disabled={step < 3 ? !valid[step] : submitting || enquiryRequired} aria-disabled={step === 3 && !valid[3]} onClick={next}>
+              {step < 3
+                ? 'Continue'
+                : paymentPhase === 'confirming'
+                  ? 'Confirming payment…'
+                  : paymentPhase === 'gateway'
+                    ? 'Waiting for Razorpay…'
+                    : submitting
+                      ? 'Holding beds…'
+                      : `Pay ${inr(dueNow)}`}
             </button>
           </div>
           {step === 3 && !valid[3] && (tried || Object.keys(touched).length > 0) && <p className="bk-missing" role="status">Still needed: {missing.join(', ')}</p>}
@@ -761,9 +1302,15 @@ export default function BookingFlow() {
 
         <aside className="bk-summary" aria-label="Your booking">
           <Wavy as="p" className="label eyebrow">your trip</Wavy>
-          <p className="bk-s-when">{start ? <>{fmt(start)} → {fmt(type === 'stay' ? addDays(start, days - 1) : end)}</> : 'Pick your dates'} · {guests} {guests > 1 ? 'guests' : 'guest'}</p>
-          <ul>{lines.map(([k, v]) => <li key={k}><span>{k}</span><span className={v < 0 ? 'neg' : ''}>{v < 0 ? '−' + inr(-v) : inr(v)}</span></li>)}</ul>
-          {form.coupon.trim() ? <p className="muted small" style={{ color: '#CFDE58', margin: '0 0 .5rem' }}>Coupon {form.coupon.trim()} verified at checkout</p> : null}
+          <p className="bk-s-when">{start ? <>{fmt(start)} → {fmt(type === 'stay' ? addDays(start, days - 1) : type === 'stayonly' ? addDays(start, stayOnlyNights) : end)}</> : 'Pick your dates'} · {guests} {guests > 1 ? 'guests' : 'guest'}</p>
+          <ul>
+            {lines.map(([k, v]) => (
+              <li key={k}>
+                <span>{k}</span>
+                <span className={v < 0 ? 'neg' : ''}>{v === 0 ? 'Included' : v < 0 ? '−' + inr(-v) : inr(v)}</span>
+              </li>
+            ))}
+          </ul>
           <p className="bk-total"><span>Total</span><b>{inr(total)}</b></p>
           {canAdvance && <p className="bk-due muted small">{inr(advance)} advance to book · rest at check-in</p>}
         </aside>
@@ -771,7 +1318,9 @@ export default function BookingFlow() {
 
       <div className="bk-bar">
         <div><b>{inr(total)}</b><span>{start ? fmt(start) : 'Pick dates'} · {guests} {guests > 1 ? 'guests' : 'guest'}</span></div>
-        <button type="button" className={`btn btn-primary${step === 3 && !valid[3] ? ' is-blocked' : ''}`} disabled={step < 3 ? !valid[step] : submitting} aria-disabled={step === 3 && !valid[3]} onClick={next}>{step < 3 ? 'Continue' : submitting ? 'Saving…' : `Pay ${inr(dueNow)}`}</button>
+        <button type="button" className={`btn btn-primary${step === 3 && !valid[3] ? ' is-blocked' : ''}`} disabled={step < 3 ? !valid[step] : submitting || enquiryRequired} aria-disabled={step === 3 && !valid[3]} onClick={next}>
+          {step < 3 ? 'Continue' : paymentPhase === 'confirming' ? 'Confirming…' : submitting ? 'Saving…' : `Pay ${inr(dueNow)}`}
+        </button>
       </div>
     </div>
   );

@@ -4,14 +4,15 @@ import Illo from './Illo';
 import { wa, MAPS } from '@/lib/site';
 
 // The screen after the last step: the booking as a surf ticket.
-// status 'paid'    → gateway confirmed the payment (PAID stamp, share, calendar, directions)
-// status 'pending' → payment not live yet: ticket is reserved, guest gets the payment link on WhatsApp
-const SITE = 'https://mulki-surf-brothers.vercel.app';
+// status 'paid'             → webhook confirmed payment (PAID stamp, share, calendar, directions)
+// status 'pending'          → hold active / payment link or awaiting webhook settlement
+// status 'needs_resolution' → payment captured after hold expiry and beds filled; manual reschedule/refund needed
+const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'https://mulki-surf-brothers.vercel.app';
 
 function Barcode({ text }) {
   // decorative bars derived from the booking ref, so each ticket looks its own
   const bars = []; let x = 0;
-  for (const ch of text.replace(/-/g, '')) {
+  for (const ch of String(text || 'SB').replace(/-/g, '')) {
     const c = ch.charCodeAt(0);
     for (let k = 0; k < 3; k++) { const w = 1 + ((c >> k) & 1) * 2; bars.push(<rect key={x} x={x} y="0" width={w} height="34" />); x += w + 1 + ((c >> (k + 2)) & 1); }
   }
@@ -20,9 +21,10 @@ function Barcode({ text }) {
 
 const icsDate = (d) => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
 
-export default function SurfTicket({ status, bookingRef, title, who, guests, checkIn, checkOut, nights, room, extras, paidNow, dueLater, total, levels, summaryText, fmt }) {
+export default function SurfTicket({ status, bookingRef, title, who, guests, checkIn, checkOut, nights, room, extras, paidNow, dueLater, total, levels, summaryText, fmt, onReset }) {
   const [copied, setCopied] = useState(false);
   const paid = status === 'paid';
+  const needsResolution = status === 'needs_resolution';
   const range = `${fmt(checkIn, { day: 'numeric', month: 'short' })} – ${fmt(checkOut, { day: 'numeric', month: 'short', year: 'numeric' })}`;
   const shareText = `I'm going surfing in Mulki! ${title} with Mulki Surf Brothers, ${range}. Come along:`;
 
@@ -45,18 +47,20 @@ export default function SurfTicket({ status, bookingRef, title, who, guests, che
   return (
     <div className="tk-wrap">
       <header className="tk-head">
-        <p className="tk-eyebrow">{paid ? 'you’re booked' : 'almost there'}</p>
-        <h2>{paid ? 'See you in the water' : 'Your spot is held'}</h2>
+        <p className="tk-eyebrow">{paid ? 'you’re booked' : needsResolution ? 'needs a quick call' : 'almost there'}</p>
+        <h2>{paid ? 'See you in the water' : needsResolution ? 'We received your payment' : 'Your spot is held'}</h2>
         <p className="tk-lede">{paid
           ? <>Payment received. Your ticket is below. Share it, save it, and we’ll see you in Mulki.</>
-          : <>Online payment isn’t switched on yet, so nothing has been charged. Tap below and we’ll send your payment link on WhatsApp to confirm the booking.</>}</p>
+          : needsResolution
+            ? <>Your payment came through after the hold window closed and those beds filled up. Message us below so our team can confirm alternate dates or issue an immediate refund.</>
+            : <>Your spot is temporarily held while payment finishes. Tap below to message us on WhatsApp or request a direct payment link.</>}</p>
       </header>
 
       <article className={`tk ${paid ? 'is-paid' : 'is-pending'}`} aria-label="Your surf ticket">
         <div className="tk-top">
           <img src="/img/logo-mark.png" alt="" width="54" height="54" className="tk-logo" />
           <div><p className="tk-brand">Mulki Surf Brothers</p><p className="tk-kind">Surf pass · {title}</p></div>
-          <span className={`tk-stamp ${paid ? 'paid' : 'held'}`}>{paid ? 'Paid' : 'Held'}</span>
+          <span className={`tk-stamp ${paid ? 'paid' : 'held'}`}>{paid ? 'Paid' : needsResolution ? 'Review' : 'Held'}</span>
           <svg className="tk-wave" viewBox="0 0 400 18" preserveAspectRatio="none" aria-hidden="true"><path d="M0 9 Q25 0 50 9 T100 9 T150 9 T200 9 T250 9 T300 9 T350 9 T400 9 V18 H0Z" /></svg>
         </div>
 
@@ -64,13 +68,13 @@ export default function SurfTicket({ status, bookingRef, title, who, guests, che
           <div className="tk-dates">
             <div><span>Check-in</span><b>{fmt(checkIn, { day: 'numeric', month: 'short' })}</b><small>{fmt(checkIn, { weekday: 'long' })}</small></div>
             <Illo name="ride" size={46} className="tk-mid" />
-            <div className="r"><span>Last day</span><b>{fmt(checkOut, { day: 'numeric', month: 'short' })}</b><small>{fmt(checkOut, { weekday: 'long' })}</small></div>
+            <div className="r"><span>{nights ? 'Check-out' : 'Last day'}</span><b>{fmt(checkOut, { day: 'numeric', month: 'short' })}</b><small>{fmt(checkOut, { weekday: 'long' })}</small></div>
           </div>
           <dl className="tk-grid">
             <div><dt>Surfer{guests > 1 ? 's' : ''}</dt><dd>{who}</dd></div>
             <div><dt>Guests</dt><dd>{guests}</dd></div>
-            {room && <div><dt>Stay</dt><dd>{room}{nights ? ` · ${nights} nights` : ''}</dd></div>}
-            <div><dt>Level</dt><dd>{levels}</dd></div>
+            {room && <div><dt>Stay</dt><dd>{room}{nights ? ` · ${nights} night${nights > 1 ? 's' : ''}` : ''}</dd></div>}
+            {levels && <div><dt>Level</dt><dd>{levels}</dd></div>}
             {extras && <div className="wide"><dt>Extras</dt><dd>{extras}</dd></div>}
           </dl>
         </div>
@@ -79,7 +83,7 @@ export default function SurfTicket({ status, bookingRef, title, who, guests, che
 
         <div className="tk-stub">
           <div className="tk-money">
-            <div><span>{paid ? 'Paid' : 'To pay now'}</span><b>{paidNow}</b></div>
+            <div><span>{paid || needsResolution ? 'Paid' : 'To pay now'}</span><b>{paidNow}</b></div>
             {dueLater && <div><span>At check-in</span><b>{dueLater}</b></div>}
             <div className="muted"><span>Trip total</span><b>{total}</b></div>
           </div>
@@ -88,7 +92,7 @@ export default function SurfTicket({ status, bookingRef, title, who, guests, che
       </article>
 
       <div className="tk-actions">
-        {!paid && <a className="btn btn-primary tk-main" href={wa(`${summaryText}\nBooking ref: ${bookingRef}\nPlease send the payment link.`)}>Get payment link on WhatsApp</a>}
+        {!paid && <a className="btn btn-primary tk-main" href={wa(`${summaryText}\nBooking ref: ${bookingRef}\n${needsResolution ? 'Payment captured after hold expiry — please help reschedule or refund.' : 'Please send the payment link.'}`)}>{needsResolution ? 'Resolve with us on WhatsApp' : 'Get payment link on WhatsApp'}</a>}
         <button type="button" className={`btn ${paid ? 'btn-primary tk-main' : 'btn-secondary'}`} onClick={share}>
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
           Share my trip
@@ -101,11 +105,15 @@ export default function SurfTicket({ status, bookingRef, title, who, guests, che
       </div>
 
       <ol className="tk-next">
-        <li><b>{paid ? 'Confirmation' : 'Payment link'}</b><span>{paid ? 'We’ll message you on WhatsApp to say hi and answer anything.' : 'We send it on WhatsApp. Once paid, your ticket says Paid.'}</span></li>
+        <li><b>{paid ? 'Confirmation' : needsResolution ? 'Immediate follow-up' : 'Payment link'}</b><span>{paid ? 'We’ll message you on WhatsApp to say hi and answer anything.' : needsResolution ? 'Our camp lead has flagged your payment and will reschedule or refund right away.' : 'We send it on WhatsApp. Once paid, your ticket says Paid.'}</span></li>
         <li><b>Before you come</b><span>We share what to pack and how to reach us.</span></li>
         <li><b>On arrival</b><span>{dueLater ? `Settle the rest (${dueLater}) at check-in, then straight to the beach.` : 'Nothing to pay at check-in. Straight to the beach.'}</span></li>
       </ol>
-      <p className="tk-foot">Questions? <a href={wa(`Hi! About my booking ${bookingRef}`)}>WhatsApp us</a> · <a href="/">Back to home</a></p>
+      <p className="tk-foot">
+        Questions? <a href={wa(`Hi! About my booking ${bookingRef}`)}>WhatsApp us</a>
+        {' · '}<a href="/">Back to home</a>
+        {onReset ? <> · <button type="button" onClick={onReset} style={{ background: 'none', border: 0, padding: 0, color: 'inherit', font: 'inherit', textDecoration: 'underline', cursor: 'pointer' }}>Book another trip</button></> : null}
+      </p>
     </div>
   );
 }

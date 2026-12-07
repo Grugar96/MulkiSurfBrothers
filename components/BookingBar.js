@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { PACKAGE_DAYS, PACKAGE_PRICE } from '@/lib/site';
 
 // Quick start in the hero: days, arrival and guests, then straight into the booking flow with it all filled in.
-export default function BookingBar() {
+export default function BookingBar({ packageDays = PACKAGE_DAYS, packagePrice = PACKAGE_PRICE }) {
   const [days, setDays] = useState(5);
   const [date, setDate] = useState('');
   const [guests, setGuests] = useState(1);
@@ -13,7 +13,7 @@ export default function BookingBar() {
     <form className="book-bar" action="/book" onSubmit={(e) => { e.preventDefault(); window.location.href = href; }}>
       <label><span>Stay &amp; surf</span>
         <select value={days} onChange={(e) => setDays(Number(e.target.value))}>
-          {PACKAGE_DAYS.map((d) => <option key={d} value={d}>{d} days · from ₹{PACKAGE_PRICE.camp[d].toLocaleString('en-IN')}</option>)}
+          {packageDays.map((d) => <option key={d} value={d}>{d} days · from ₹{packagePrice.camp[d].toLocaleString('en-IN')}</option>)}
         </select>
       </label>
       <label><span>Arriving</span><input type="date" min={tomorrow} value={date} onChange={(e) => setDate(e.target.value)} /></label>

@@ -15,19 +15,24 @@ import Illo from '@/components/Illo';
 import { WarliSurfer, WarliPalm, WarliKayaker, WarliSkater } from '@/components/kit/Warli';
 import { HOME_FAQ, wa } from "@/lib/site";
 import { HERO_TRACK } from "@/lib/heroTrack";
+import { getLiveSitePricing, hydrateFaqPricing, inr } from '@/lib/liveCatalog';
 
+export const revalidate = 60;
 
-
-const TILES = [
-  { tone: 'ocean', icon: 'popup', label: 'surf lessons', title: 'First wave, sorted', text: 'Two hours: theory on the sand, pop-ups, then gentle whitewash with an instructor right beside you.', price: '₹2,000', unit: 'a session', href: '/surf-lessons', cta: 'How lessons work', video: '/video/beach-drill.mp4', poster: '/img/drill-poster.jpg', alt: 'An instructor teaching the pop-up on the sand', sticker: 'pop up!', figure: 'surfer' },
-  { tone: 'lime', icon: 'camp', label: 'stay', title: 'Sleep under the palms', text: 'A tent inside the property or a bed in the AC hostel, with a surf lesson built into every day.', price: '₹8,000', unit: 'for 3 days', href: '/stay', cta: 'See the rooms', img: '/img/board-hostel.jpg', alt: 'A hand-painted surfboard leaning in the hostel doorway', sticker: 'home base', figure: 'palm' },
-  { tone: 'deep', icon: 'bio', label: 'only with surf brothers', title: 'Kayak a glowing river', text: 'Paddle the Shambhavi after dark. In glow season every stroke lights the water blue. Mangrove trips by day too.', price: '₹600', unit: 'morning · ₹700 at night', href: '/book?type=stay&addon=kayak-night', cta: 'Add it to a stay', img: '/img/kayak-river.jpg', alt: 'Guests kayaking on the Shambhavi river', sticker: 'bioluminescence', figure: 'kayaker' },
-  { tone: 'charcoal', icon: 'sunset', label: 'life here', title: 'The only meeting is with the ocean', text: 'Volleyball at sunset, surfskate sessions, cycling into town and waterfall days with the crew.', price: '₹300', unit: 'an hour of surfskate', href: '/gallery', cta: 'See more of Mulki', img: '/img/jeep-crew.jpg', alt: 'The crew heading out in the jeep through the coconut groves', sticker: 'golden hour', figure: 'skater' },
-];
+function buildTiles(pricing) {
+  return [
+    { tone: 'ocean', icon: 'popup', label: 'surf lessons', title: 'First wave, sorted', text: 'Two hours: theory on the sand, pop-ups, then gentle whitewash with an instructor right beside you.', price: inr(pricing.surfBundles[1]), unit: 'a session', href: '/surf-lessons', cta: 'How lessons work', video: '/video/beach-drill.mp4', poster: '/img/drill-poster.jpg', alt: 'An instructor teaching the pop-up on the sand', sticker: 'pop up!', figure: 'surfer' },
+    { tone: 'lime', icon: 'camp', label: 'stay', title: 'Sleep under the palms', text: 'A tent inside the property or a bed in the AC hostel, with a surf lesson built into every day.', price: inr(pricing.pkgPrice.camp[3]), unit: 'for 3 days', href: '/stay', cta: 'See the rooms', img: '/img/board-hostel.jpg', alt: 'A hand-painted surfboard leaning in the hostel doorway', sticker: 'home base', figure: 'palm' },
+    { tone: 'deep', icon: 'bio', label: 'only with surf brothers', title: 'Kayak a glowing river', text: 'Paddle the Shambhavi after dark. In glow season every stroke lights the water blue. Mangrove trips by day too.', price: inr(pricing.kayak.day), unit: `morning · ${inr(pricing.kayak.night)} at night`, href: '/book?type=stay&addon=kayak-night', cta: 'Add it to a stay', img: '/img/kayak-river.jpg', alt: 'Guests kayaking on the Shambhavi river', sticker: 'bioluminescence', figure: 'kayaker' },
+    { tone: 'charcoal', icon: 'sunset', label: 'life here', title: 'The only meeting is with the ocean', text: 'Volleyball at sunset, surfskate sessions, cycling into town and waterfall days with the crew.', price: inr(pricing.skateHour), unit: 'an hour of surfskate', href: '/gallery', cta: 'See more of Mulki', img: '/img/jeep-crew.jpg', alt: 'The crew heading out in the jeep through the coconut groves', sticker: 'golden hour', figure: 'skater' },
+  ];
+}
 const FIG = { surfer: WarliSurfer, palm: WarliPalm, kayaker: WarliKayaker, skater: WarliSkater };
 const HOME_FAQ_SHORT = [...HOME_FAQ.slice(0, 5), HOME_FAQ.find(([q]) => q.startsWith('What is your refund'))];
 
-export default function Home() {
+export default async function Home() {
+  const pricing = await getLiveSitePricing();
+  const tiles = buildTiles(pricing);
   return (
     <>
       {/* 1 HERO + quick booking */}
@@ -37,7 +42,7 @@ export default function Home() {
             <p className="label">Mulki, Karnataka · surf school &amp; riverside stay</p>
             <h1 className="poster" id="hero-title"><span><i>Stay.</i></span><span><i>Surf.</i></span><span className="out"><i>Belong.</i></span></h1>
             <p className="lead">Surf lessons in the morning, the river in the afternoon, a bonfire at night. Most people who come here have never stood on a board.</p>
-            <BookingBar />
+            <BookingBar packagePrice={pricing.pkgPrice} />
             <p className="hero-sub"><a className="hero-chip" href="#packages">See all packages <span aria-hidden="true">→</span></a><Link className="hero-chip" href="/surf-lessons">Just surf lessons <span aria-hidden="true">→</span></Link></p>
           </div>
           <div className="hero-media">
@@ -46,7 +51,7 @@ export default function Home() {
                 <div className="hero-stats">
                   <div className="stat"><b>8–11 AM</b><span>sessions follow the tide</span></div>
                   <div className="stat"><b>SEP–MAY</b><span>surf season</span></div>
-                  <div className="stat"><b>₹2,000</b><span>first session</span></div>
+                  <div className="stat"><b>{inr(pricing.surfBundles[1])}</b><span>first session</span></div>
                 </div>
               </AutoVideo>
             </div>
@@ -70,7 +75,7 @@ export default function Home() {
             <HandLine text="Find your flow" />
           </div>
           <AutoScroll className="tiles" speed={0.4}>
-            {TILES.map((t, i) => {
+            {tiles.map((t, i) => {
               const Fig = FIG[t.figure];
               const dark = t.tone === 'deep' || t.tone === 'charcoal';
               return (
@@ -104,8 +109,8 @@ export default function Home() {
             <div><Wavy as="p" className="label eyebrow">{"Stay & Surf"}</Wavy><h2 id="pk-title">How many days have you got?</h2></div>
             <Link className="link-arrow" href="/packages">Compare all options</Link>
           </div>
-          <PackageCards />
-          <p className="fineprint">Arrive Monday to Thursday and get ₹1,000 off your booking, subject to availability. Add daily meals (veg ₹300 / non-veg ₹400) when you book.</p>
+          <PackageCards packages={pricing.packages} />
+          <p className="fineprint">Arrive {pricing.weekdayWindowLabel} and get {inr(pricing.weekdayOffer)} off your booking, subject to availability. Add daily meals (veg {inr(pricing.meals.veg.rate)} / non-veg {inr(pricing.meals.nonveg.rate)}) when you book.</p>
         </div>
       </section>
 
@@ -132,8 +137,8 @@ export default function Home() {
       <Testimonials />
 
       {/* 10 FAQ + BOOK */}
-      <Faq items={HOME_FAQ_SHORT} bg="var(--sb-white)" more />
-      <BookingBand surfer="woman" />
+      <Faq items={hydrateFaqPricing(HOME_FAQ_SHORT, pricing)} bg="var(--sb-white)" more />
+      <BookingBand surfer="woman" weekdayOffer={pricing.weekdayOffer} weekdayWindow={pricing.weekdayWindowLabel} />
     </>
   );
 }

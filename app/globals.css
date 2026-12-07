@@ -1886,3 +1886,17 @@ html:not(.kbd) :focus-visible { outline: none; }
 @media (prefers-reduced-motion: reduce) { .tk, .tk-stamp.paid, .tk-mid { animation: none; } }
 .tk-head { margin-top: 1.6rem; }
 .book-page .wrap:has(.tk-wrap) > h1 { display: none; }
+
+/* ---- Coupon input & live booking alerts ---- */
+.bk-coupon { grid-column: 1 / -1; display: flex; flex-direction: column; gap: .35rem; }
+.bk-coupon-row { display: flex; gap: .5rem; align-items: stretch; }
+.bk-coupon-row input { flex: 1; min-width: 0; font: 400 1rem/1.3 var(--font-body); padding: .8rem .9rem; border: 1.5px solid var(--sb-line); border-radius: 12px; background: var(--sb-white); color: var(--sb-charcoal); text-transform: uppercase; }
+.bk-coupon-row input:focus { outline: none; border-color: var(--sb-ocean-deep); }
+.bk-coupon-row .btn { white-space: nowrap; padding-inline: 1.1rem; min-height: 0; }
+.bk-coupon-msg { margin: .15rem 0 0; font-size: .84rem; color: var(--sb-ocean-deep); font-weight: 500; }
+.bk-coupon-msg.warn { color: #9E4A2C; }
+.bk-alert { margin-top: .85rem; padding: .85rem 1rem; border-radius: 14px; background: #FBF3EF; border: 1.5px solid rgba(158, 74, 44, .35); color: var(--sb-charcoal); font-size: .9rem; line-height: 1.45; }
+.bk-alert.info { background: #E7F1F4; border-color: rgba(31, 111, 139, .3); }
+.bk-alert a { color: var(--sb-ocean-deep); font-weight: 600; text-decoration: underline; }
+.bk-tabs button { white-space: nowrap; }
+@media (max-width: 560px) { .bk-tabs { flex-wrap: wrap; border-radius: 20px; } }
