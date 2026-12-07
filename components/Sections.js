@@ -8,9 +8,19 @@ import FlowWave from './FlowWave';
 import { WarliSurfer, WarliPalm, WarliSkater, WarliKayaker, WarliFrieze, Zigzag } from './kit/Warli';
 import TeamClip from './TeamClip';
 import { SocialLink } from './Social';
+import Illo from './Illo';
+import { ILLOS } from '@/lib/illustrations';
 import { PACKAGES, PACKAGE_INCLUDES, PROOF, TESTIMONIALS, CREW, OWNERS, PHONES, WEEKDAY_OFFER, wa } from '@/lib/site';
 
 // Picks a painted icon for a list item from its words; falls back to a painted tick.
+const ILLO_RULES = [
+  [/surf lesson|surf session|group surf|daily surf/i, 'popup'], [/ice bath/i, 'icebath'], [/cycl/i, 'cycle'],
+  [/bonfire/i, 'bonfire'], [/karaoke|music|movie/i, 'dance'], [/kitchen|meal|cook/i, 'cook'], [/kayak/i, 'kayak'],
+  [/small-batch|instructor|guidance|coach/i, 'meet'], [/surfboard|board/i, 'ride'], [/camp|tent/i, 'camp'],
+  [/each other|friends|community/i, 'fun'], [/ocean|wave/i, 'crash'], [/leave the place|beach|palm/i, 'beach'],
+  [/sunset/i, 'sunset'], [/chai|tea/i, 'chai'], [/volleyball/i, 'volley'], [/skate/i, 'skate'], [/waterfall/i, 'falls'],
+];
+export const illoFor = (t) => (ILLO_RULES.find(([re]) => re.test(t)) || [0, null])[1];
 const ICON_RULES = [
   [/surf lesson|surf session|group surf/i, 'wave'], [/2-hour|hours?\b/i, 'clock'], [/surfboard|board/i, 'board'],
   [/small-batch|instructor|guidance|coach/i, 'group'], [/ice bath/i, 'snow'], [/cycl/i, 'cycle'],
@@ -24,7 +34,7 @@ export function Ticks({ items, icons = false }) {
   return (
     <ul className={`ticks${icons ? ' ticks-icons' : ''}`}>
       {items.map((t) => (
-        <li key={t}><span className="tick-icon" aria-hidden="true"><DoodleSvg name={icons ? iconFor(t) : 'tick'} /></span><span>{t}</span></li>
+        <li key={t}><span className={`tick-icon${icons && illoFor(t) ? ' has-illo' : ''}`} aria-hidden="true">{icons && illoFor(t) ? <Illo name={illoFor(t)} /> : <DoodleSvg name={icons ? iconFor(t) : 'tick'} />}</span><span>{t}</span></li>
       ))}
     </ul>
   );
@@ -33,7 +43,7 @@ export function Ticks({ items, icons = false }) {
 export function Card({ label, title, price, unit = '/ guest', ticks, href, btn, primary = false, tag }) {
   return (
     <article className="card reveal">
-      {tag && <Wavy className="tag">{tag}</Wavy>}
+      {tag && <span className="tag"><span>{tag}</span></span>}
       <p className="label">{label}</p>
       <h3>{title}</h3>
       <p className="price">{price}<small>{unit}</small></p>
@@ -49,13 +59,13 @@ export function PackageCards() {
     <div className="cards-4 pkg-cards">
       {PACKAGES.map((p) => (
         <article className={`card pkg${p.primary ? ' pkg-hot' : ''} reveal`} key={p.days}>
-          {p.tag && <Wavy className="tag board-tag">{p.tag}</Wavy>}
+          {p.tag && <span className="tag board-tag"><span>{p.tag}</span></span>}
           <div className="pkg-top">
             <span className="pkg-num">{p.days}</span>
-            <span className="pkg-unit"><Wavy className="hand">days</Wavy><small>{p.days - 1} nights</small></span>
+            <span className="pkg-unit"><span className="hand">days</span><small>{p.days - 1} nights</small></span>
             <WarliSurfer tone={p.primary ? 'dark' : 'light'} variant={PKG_FIG[p.days]} size={74} className="pkg-fig" noWater title="" />
           </div>
-          <svg className="pkg-wave" viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M0 6 q12.5 -6 25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0" /></svg>
+          <svg className="pkg-wave" viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M-50 6 q12.5 -6 25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0" /></svg>
           <h3>{p.title}</h3>
           <div className="price-pair">
             <div><span>Camping</span><b>{p.camp}</b></div>
@@ -217,7 +227,7 @@ export function PageHero({ band, label, lines, lead, img, alt, doodle }) {
     <section className={`page-hero ${band}`}>
       <div className="wrap page-hero-grid">
         <div>
-          <div className="band-head"><span className="badge-icon"><Doodle name={doodle} /></span><Wavy as="p" className="label eyebrow" style={{ margin: 0 }}>{label}</Wavy></div>
+          <div className="band-head"><span className="badge-icon">{ILLOS[doodle] ? <Illo name={doodle} /> : <Doodle name={doodle} />}</span><Wavy as="p" className="label eyebrow" style={{ margin: 0 }}>{label}</Wavy></div>
           <h1 className="poster">{lines.map((l) => <span key={l}><i>{l}</i></span>)}</h1>
           <p className="lead">{lead}</p>
         </div>

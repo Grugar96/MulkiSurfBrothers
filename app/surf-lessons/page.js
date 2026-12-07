@@ -1,7 +1,7 @@
+import Illo from '@/components/Illo';
 import Wavy from '@/components/Wavy';
 import Link from 'next/link';
 import Wave from '@/components/Wave';
-import { WarliSkater } from '@/components/kit/Warli';
 import Doodle from '@/components/Doodle';
 import { PageHero, WaveSection, Ticks, BookingBand } from '@/components/Sections';
 import { wa, SURF_BUNDLES, PRIVATE_SESSION, SURF_INCLUDES, POLICY } from '@/lib/site';
@@ -11,7 +11,7 @@ export const metadata = { title: 'Surf lessons', description: 'Beginner surf les
 export default function SurfLessons() {
   return (
     <>
-      <PageHero band="band-ocean" label="Surf lessons" lines={['First wave,', 'sorted.']} doodle="board"
+      <PageHero band="band-ocean" label="Surf lessons" lines={['First wave,', 'sorted.']} doodle="popup"
         lead="Two hours on a gentle, sandy beach with an instructor next to you. We bring the board."
         img="/img/beach-theory.jpg" alt="Students learning surf theory on the sand" />
       <WaveSection bg="--sb-offwhite" n={0}>
@@ -76,12 +76,15 @@ export default function SurfLessons() {
         <Wave color="var(--sb-ocean)" n={2} />
         <div className="wrap band-grid">
           <div className="reveal">
-            <div className="band-head"><span className="badge-icon"><Doodle name="kayak" /></span><Wavy as="p" className="label eyebrow" style={{ margin: 0 }}>{"Beyond the lesson"}</Wavy></div>
+            <div className="band-head"><span className="badge-icon"><Illo name="kayak" /></span><Wavy as="p" className="label eyebrow" style={{ margin: 0 }}>{"Beyond the lesson"}</Wavy></div>
             <h2 id="sl-extra">More time<br />on the water.</h2>
             <p className="lead">Already surfing? Rent a soft-top or epoxy board. Want a break from the waves? Paddle the mangroves in the morning, go out on a full-moon night, or in glow season watch the river light up blue with every stroke. Or work on your turns on a surfskate.</p>
-            <p className="price-from">Kayak ₹600 morning · ₹700 night <small>per person · surfskate ₹300/hr</small></p>
-            <p className="glow-note"><span aria-hidden="true">✦</span> Bioluminescence season is usually October to March. Night trips (₹700) go out when the river glows.</p>
-            <div className="band-actions"><a className="btn btn-primary" href="/book?type=stay&addon=kayak-night">Add a night kayak</a><WarliSkater tone="light" size={160} className="band-kayaker" title="" /></div>
+            <ul className="water-prices">
+              <li><span>Morning kayak<small>through the mangroves</small></span><b>₹600<small>/person</small></b></li>
+              <li className="glow"><span>Night kayak<small>✦ glows Oct–Mar</small></span><b>₹700<small>/person</small></b></li>
+              <li><span>Surfskate<small>turns on land</small></span><b>₹300<small>/hour</small></b></li>
+            </ul>
+            <div className="band-actions"><a className="btn btn-primary" href="/book?type=stay&addon=kayak-night">Add a night kayak</a><span className="band-bio" aria-hidden="true"><Illo name="bio" size={120} /><i /><i /><i /></span></div>
           </div>
           <div className="band-media reveal"><img className="wide tilt-l" src="/img/sunset-surfers.jpg" alt="Surfers waiting for waves at sunset" loading="lazy" width="1050" height="1400" /></div>
         </div>

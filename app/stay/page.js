@@ -11,7 +11,7 @@ const inr = (n) => '₹' + n.toLocaleString('en-IN');
 export default function Stay() {
   return (
     <>
-      <PageHero band="band-deep" label="Stay by the backwaters" lines={['Sleep by', 'the river.']} doodle="palm"
+      <PageHero band="band-deep" label="Stay by the backwaters" lines={['Sleep by', 'the river.']} doodle="camp"
         lead="Two ways to stay: a tent under the palms or an AC room in the hostel. Both come with a surf lesson every day."
         img="/img/board-hostel.jpg" alt="A painted surfboard at the hostel entrance" />
       <WaveSection bg="--sb-offwhite" n={0}>

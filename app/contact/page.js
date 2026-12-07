@@ -22,7 +22,7 @@ const GETTING = [
 export default function Contact() {
   return (
     <>
-      <PageHero band="band-lime" label="Contact" lines={['Say hi.', 'We reply fast.']} doodle="pin"
+      <PageHero band="band-lime" label="Contact" lines={['Say hi.', 'We reply fast.']} doodle="meet"
         lead="The quickest way to reach us is WhatsApp. We usually reply within 15 minutes, between tides."
         img="/img/mulki-road.jpg" alt="A palm-lined road in Mulki" />
       <WaveSection bg="--sb-offwhite" n={1}>

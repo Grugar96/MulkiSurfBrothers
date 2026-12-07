@@ -9,7 +9,7 @@ export const metadata = { title: 'Gallery', description: 'Photos from Mulki Surf
 export default function Gallery() {
   return (
     <>
-      <PageHero band="band-ocean" label="Gallery" lines={['Life between', 'river & ocean.']} doodle="sun"
+      <PageHero band="band-ocean" label="Gallery" lines={['Life between', 'river & ocean.']} doodle="sunset"
         lead="Real days at Surf Brothers. No stock photos, no filters beyond a little sunset."
         img="/img/sunset-surfers.jpg" alt="Surfers waiting for waves at sunset" />
       <WaveSection bg="--sb-offwhite" n={0}>

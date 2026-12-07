@@ -3,3 +3,8 @@ node_modules
 out
 .vercel
 .env*.local
+
+# lifestyle illustration generator scratch
+brand/illustrations/lifestyle/src/__pycache__/
+brand/illustrations/lifestyle/src/mask/
+brand/illustrations/lifestyle/src/masks.html
