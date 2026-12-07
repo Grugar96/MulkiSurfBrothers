@@ -1,5 +1,7 @@
 # Life at Mulki Surf Brothers: lifestyle illustrations + lifestyle board
 
+> **Style (Dec 2026): Mulki mural style**, inspired by the wall paintings of **Shree Varahi Art, Hejamadi** (local artist, 89512 87492). Figures have round heads with a bun, ringed necks, bowl tops or shirts, balloon dhoti lobes with painted bands and dots, and pointed hands and feet. Shapes are outlined in a deeper shade of their own colour; details are painted in charcoal (off-white on dark). Credit the artist wherever the style is shown. The previous flat style is archived in `../_archive/lifestyle-v1-flat/` and on the branch `backup/before-mural-style`.
+
 **The idea:** coming to Mulki is a lifestyle, not just surfing. There's more to it than popping up on a board.
 The lifestyle board says that in one picture. A surfboard silhouette is built entirely out of small illustrations of
 everything that happens here, so people read "surfing" first and then discover the life inside it. The technique is
