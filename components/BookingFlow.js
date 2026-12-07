@@ -81,6 +81,8 @@ const isFullMoon = (d) => fullMoonsBetween(addDays(d, 0), addDays(d, 0)).length 
 
 const STEPS = ['What & how long', 'When & who', 'Make it yours', 'Details & pay'];
 const PKG_NOTE = { 3: 'A first taste', 5: 'Best for first-timers', 7: 'Real progress', 10: 'Live the surf life' };
+// Defer Stay-only booking tab in Step 0 until UX alignment with the designer
+const ENABLE_STAY_ONLY = false;
 
 function Calendar({
   value,
@@ -233,7 +235,7 @@ export default function BookingFlow() {
     }
 
     const t = q.get('type'); const d = Number(q.get('days')); const n = Number(q.get('nights')); const r = q.get('room'); const dt = q.get('date'); const g = Number(q.get('guests'));
-    if (t === 'surf' || t === 'stay' || t === 'package' || t === 'stayonly') {
+    if (t === 'surf' || t === 'stay' || t === 'package' || (ENABLE_STAY_ONLY && t === 'stayonly')) {
       explicitTypeRef.current = true;
       setType(t === 'surf' ? 'surf' : t === 'stayonly' ? 'stayonly' : 'stay');
     }
@@ -269,6 +271,7 @@ export default function BookingFlow() {
         setCatalog(res);
         // If landing fresh during a Stay-Only season (e.g., Monsoon) without URL override, default to Stay only
         if (
+          ENABLE_STAY_ONLY &&
           !explicitTypeRef.current &&
           res?.season?.policy &&
           !res.season.policy.allowStaySurfPackages &&
@@ -289,6 +292,7 @@ export default function BookingFlow() {
   }, [catalog]);
 
   const hasStayOnlyOption = useMemo(() => {
+    if (!ENABLE_STAY_ONLY) return false;
     if (catalog?.seasonWindows?.length) {
       return catalog.seasonWindows.some((w) => w.policy?.allowStayOnly);
     }
