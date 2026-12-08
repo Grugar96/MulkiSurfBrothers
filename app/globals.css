@@ -1408,7 +1408,7 @@ html:not(.kbd) :focus-visible { outline: none; }
 .tile-deep h3, .tile-charcoal h3 { color: var(--sb-offwhite); }
 
 /* ---- round 3 fixes ---- */
-.video-break { background: linear-gradient(var(--sb-white) 50%, var(--sb-offwhite) 50%); }
+.video-break { background: linear-gradient(var(--sb-offwhite) 50%, var(--sb-white) 50%); } /* matches the section above (cream) and below (white), so only the wave shape shows */
 .video-break .caption { left: auto; right: var(--gutter); top: clamp(2.5rem, 6vw, 5rem); bottom: auto; text-align: right; font: 600 clamp(1.7rem, 1.2rem + 1.6vw, 2.6rem)/1.05 var(--font-hand); text-transform: none; transform: rotate(-3deg); text-shadow: 0 2px 14px rgba(0,0,0,.45); }
 @media (max-width: 700px) { .video-break .caption { top: 2.2rem; } }
 .social-link { display: inline-flex; align-items: center; gap: .45rem; vertical-align: middle; }
