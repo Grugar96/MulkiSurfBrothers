@@ -2029,9 +2029,9 @@ html:not(.kbd) :focus-visible { outline: none; }
 }
 .sc-over .sc-num, .sc-over .sc-num .roll, .sc-over b { text-shadow: none; color: var(--sb-offwhite); }
 .sc-count::before { background: linear-gradient(180deg, rgba(14,40,52,.15), rgba(14,40,52,.55)); }
-.sc-over { justify-content: flex-end; }
-.sc-count .sc-num { order: 1; }
-.sc-count .sc-over > span { order: 2; }
+.sc-count .sc-over { justify-content: center; gap: .2rem; }
+.sc-count .sc-ring { width: 62%; margin: 0 0 .5rem; }
+.sc-count .sc-num { line-height: 1; }
 /* Stat cards: a tidy 2 x 2 on phones instead of four full-screen cards */
 @media (max-width: 700px) {
   .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
@@ -2043,3 +2043,33 @@ html:not(.kbd) :focus-visible { outline: none; }
 /* Explore cards without icons: the coloured top edge carries the category */
 .explore-card { padding-top: 1.2rem; }
 @media (max-width: 900px) { .ig-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* Icons kept large and on pale grounds so they read */
+.stat-card .sc-icon { width: clamp(72px, 7vw, 96px); margin-bottom: .6rem; }
+.sc-ocean .sc-icon { background: var(--sb-offwhite); border-radius: 50%; padding: 10px; box-sizing: content-box; width: clamp(56px, 5.4vw, 76px); }
+@media (max-width: 700px) {
+  .stat-card .sc-icon { width: 56px; margin-bottom: .3rem; }
+  .sc-ocean .sc-icon { width: 44px; padding: 8px; }
+  .sc-count .sc-ring { width: 58%; }
+}
+/* Hero: a hand-made mark under BELONG and a painted stamp, so it reads as ours, not a template */
+.hero-immersive .hero-over { position: relative; }
+.hero-immersive .poster .out i { position: relative; display: inline-block; }
+.hero-brush { position: absolute; left: -2%; bottom: -.12em; width: 104%; height: .22em; overflow: visible; }
+.hero-brush path { fill: none; stroke: var(--sb-lime); stroke-width: 7; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: brushDraw 1s cubic-bezier(.6,0,.3,1) .9s forwards; }
+@keyframes brushDraw { to { stroke-dashoffset: 0; } }
+.hero-stamp { display: inline-block; margin: .9rem 0 0; transform: rotate(-4deg); background: var(--sb-offwhite); color: var(--sb-charcoal); font: 600 clamp(1.15rem, 1rem + .5vw, 1.5rem)/1 var(--font-hand); padding: 7px 14px 9px; border-radius: 8px; box-shadow: 0 8px 18px rgba(0,0,0,.22); animation: stampIn .5s cubic-bezier(.2,1.4,.4,1) 1.5s both; }
+@keyframes stampIn { from { opacity: 0; transform: rotate(-12deg) scale(1.3); } to { opacity: 1; transform: rotate(-4deg) scale(1); } }
+.hero-immersive .lead { margin-top: 1.1rem; }
+@media (max-width: 700px) {
+  .hero.hero-immersive { min-height: 86svh; }
+  .hf-video { object-position: 50% 70%; }
+}
+@media (prefers-reduced-motion: reduce) { .hero-brush path { animation: none; stroke-dashoffset: 0; } .hero-stamp { animation: none; } }
+.explore-photo { margin: -1.2rem -1.2rem .8rem; position: relative; }
+.explore-photo img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 16px 16px 0 0; }
+.explore-photo figcaption { position: absolute; right: 8px; bottom: 6px; font-size: .68rem; color: #fff; background: rgba(35,31,32,.55); padding: 2px 7px; border-radius: 999px; }
+.explore-photo figcaption a { color: inherit; }
+.explore-card > .illo { width: 64px; height: 64px; }
+.surf-today { margin: .5rem 0 0; font-weight: 500; }
+.surf-today a { color: var(--sb-ocean-deep); text-decoration: underline; text-underline-offset: 3px; }

@@ -5,7 +5,7 @@ import { DoodleSvg } from '@/components/Doodle';
 import AutoVideo from '@/components/AutoVideo';
 import HeroFilm from '@/components/HeroFilm';
 import SocialFeed from '@/components/SocialFeed';
-import { getGoogleReviews, getInstagram, getYouTube } from '@/lib/feeds';
+import { getGoogleReviews, getInstagram, getYouTube, getPlacePhotos } from '@/lib/feeds';
 import StatCards from '@/components/StatCards';
 import Happenings from '@/components/Happenings';
 import MulkiMap from '@/components/MulkiMap';
@@ -30,7 +30,7 @@ const FIG = { surfer: WarliSurfer, palm: WarliPalm, kayaker: WarliKayaker, skate
 const HOME_FAQ_SHORT = [...HOME_FAQ.slice(0, 5), HOME_FAQ.find(([q]) => q.startsWith('What is your refund'))];
 
 export default async function Home() {
-  const [google, ig, yt] = await Promise.all([getGoogleReviews(), getInstagram(), getYouTube()]);
+  const [google, ig, yt, photos] = await Promise.all([getGoogleReviews(), getInstagram(), getYouTube(), getPlacePhotos()]);
   return (
     <>
       {/* 1 HERO + quick booking */}
@@ -39,10 +39,10 @@ export default async function Home() {
         <div className="hero-shade" aria-hidden="true" />
         <div className="wrap hero-over">
           <p className="label">Mulki, Karnataka · surf school &amp; riverside stay</p>
-          <h1 className="poster" id="hero-title"><span><i>Stay.</i></span><span><i>Surf.</i></span><span className="out"><i>Belong.</i></span></h1>
+          <h1 className="poster" id="hero-title"><span><i>Stay.</i></span><span><i>Surf.</i></span><span className="out"><i>Belong.<svg className="hero-brush" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 16C60 6 140 4 200 9S280 17 296 10" /></svg></i></span></h1>
+          <span className="hero-stamp" aria-hidden="true">since 2025 · Bappanadu</span>
           <p className="lead">Surf lessons in the morning, the river in the afternoon, a bonfire at night. Most people who come here have never stood on a board.</p>
           <div className="hero-book"><a className="btn btn-primary" href={bookHref()} target="_blank" rel="noopener">Book your stay</a><a className="btn btn-ghost" href={wa("Hi Mulki Surf Brothers! I have a question.")} target="_blank" rel="noopener">Ask us anything</a></div>
-          
         </div>
         <a className="hero-scroll" href="#after-hero" aria-label="Scroll down"><span /></a>
         <WaveAnim back="var(--sb-ocean-deep)" mid="var(--sb-lime)" front="var(--sb-offwhite)" />
@@ -75,7 +75,7 @@ export default async function Home() {
                     <Wavy className="tile-sticker">{t.sticker}</Wavy>
                   </Link>
                   <div className="tile-body">
-                    <p className="tile-label">{t.label}</p>
+                    <div className="tile-head"><span className="badge-icon"><Illo name={t.icon} /></span><p className="tile-label">{t.label}</p></div>
                     <h3>{t.title}</h3>
                     <p>{t.text}</p>
                     <div className="tile-foot">
@@ -118,7 +118,7 @@ export default async function Home() {
       {/* 7 MAP, opened by the painted frieze */}
       <FriezeBand edgeBottom="var(--sb-white)" />
       <section className="section map-section" id="mulki">
-        <MulkiMap />
+        <MulkiMap photos={photos} />
       </section>
 
       {/* 8 CREW, 9 REVIEWS */}

@@ -18,7 +18,7 @@ const KM = S / 111; // map units per km
 const [hx, hy] = px(HOME.lat, HOME.lng);
 const DIR = { north: 'Udupi side', south: 'Mangaluru side', inland: 'Inland', here: 'Next door' };
 
-export default function RegionMap() {
+export default function RegionMap({ photos = null }) {
   const [cat, setCat] = useState('all');
   const [sel, setSel] = useState(null); // chosen on the map: scroll its card into view
   const [hot, setHot] = useState(null); // hovered card: just light up its dot
@@ -83,6 +83,12 @@ export default function RegionMap() {
         <AutoScroll className="explore-row" speed={0.25} key={cat}>
             {list.map((p) => (
               <article className={`explore-card c-${p.cat}${sel === p.name ? ' sel' : ''}`} key={p.name} data-place={p.name} onMouseEnter={() => setHot(p.name)} onMouseLeave={() => setHot(null)}>
+                {photos?.[p.name] ? (
+                  <figure className="explore-photo">
+                    <img src={photos[p.name].src} alt={p.name} loading="lazy" referrerPolicy="no-referrer" />
+                    <figcaption>{photos[p.name].by ? <>Photo: {photos[p.name].byUrl ? <a href={photos[p.name].byUrl} target="_blank" rel="noopener">{photos[p.name].by}</a> : photos[p.name].by} · </> : null}Google Maps</figcaption>
+                  </figure>
+                ) : <Illo name={p.i} size={64} />}
                 <p className="explore-d">{p.d} · {p.km} km · {DIR[p.dir]}</p>
                 <h4>{p.name}</h4>
                 <p>{p.text}</p>

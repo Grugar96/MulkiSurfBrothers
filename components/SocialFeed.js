@@ -1,4 +1,4 @@
-import { INSTAGRAM, INSTAGRAM_HANDLE, GALLERY, YOUTUBE_URL } from '@/lib/site';
+import { INSTAGRAM, INSTAGRAM_HANDLE, GALLERY, YOUTUBE_URL, SURF_REPORT_URL } from '@/lib/site';
 import Wavy from './Wavy';
 
 // "Follow along": latest Instagram posts and YouTube videos. ig / yt come from lib/feeds.js on the server.
@@ -12,6 +12,7 @@ export default function SocialFeed({ ig, yt }) {
           <div>
             <Wavy as="p" className="label eyebrow">follow along</Wavy>
             <h2 id="social-title" style={{ fontSize: 'var(--fs-h2)' }}>Today at Surf Brothers</h2>
+            <p className="surf-today"><a href={SURF_REPORT_URL} target="_blank" rel="noopener">How are the waves today? See the Mulki surf report on Surfline <span aria-hidden="true">↗</span></a></p>
           </div>
           <div className="social-btns">
             <a className="btn btn-secondary" href={INSTAGRAM} target="_blank" rel="noopener">Instagram {INSTAGRAM_HANDLE}</a>

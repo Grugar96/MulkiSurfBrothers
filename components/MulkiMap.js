@@ -18,7 +18,7 @@ function ripples(d, n, x0, y0, dx, dy) {
   return Array.from({ length: n }, (_, k) => <path key={k} d={`M${x0 + dx * k} ${y0 + dy * k} ${d}`} />);
 }
 
-export default function MulkiMap() {
+export default function MulkiMap({ photos = null }) {
   const [i, setI] = useState(null); // nothing open until someone taps a pin
   const [touched, setTouched] = useState(false); // hide the 'tap me' hints after the first tap
   const pick = (k) => { setI(k); setTouched(true); };
@@ -137,7 +137,7 @@ export default function MulkiMap() {
         </svg>
       </div>
     </div>
-    <RegionMap />
+    <RegionMap photos={photos} />
     </>
   );
 }

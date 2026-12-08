@@ -1,4 +1,6 @@
 'use client';
+import Illo from './Illo';
+import { Rider, LineWave } from './RideWave';
 import Wavy from './Wavy';
 import { useEffect, useRef, useState } from 'react';
 import { PROOF } from '@/lib/site';
@@ -86,6 +88,10 @@ function CountCard({ label }) {
     <article ref={ref} className={`stat-card sc-count${run ? ' go' : ''}${done ? ' done' : ''}`} style={{ '--ride': `${RIDE}ms` }}>
       <Clip src="/video/hero-surf.mp4" poster="/img/hero-poster.jpg" label="Students riding waves in Mulki" />
       <div className="sc-over">
+        <div className="sc-ring" aria-hidden="true">
+          <svg viewBox="0 0 100 100"><circle className="sc-track" cx="50" cy="50" r="46" /><circle key={n} className="sc-fill" cx="50" cy="50" r="46" pathLength="100" /></svg>
+          <div className="sc-ride"><LineWave base={80} amp={5} len={300} /><Rider className="sc-travel" /></div>
+        </div>
         <b className="sc-num" aria-label={`${END}+ ${label}`}>
           <Roll value={n} stagger={0} forward />{done && <span className="roll-ch" aria-hidden="true">+</span>}
         </b>
@@ -101,6 +107,7 @@ export default function StatCards() {
     <section className="stat-cards" aria-label="Surf Brothers in numbers">
       <div className="wrap stat-grid">
         <Card className="sc-ocean">{(on) => (<>
+          <Illo name="sunset" className="sc-icon" />
           <Roll value={rating.value} run={on} /><span>{rating.label}</span>
         </>)}</Card>
         <Card className="sc-video">{() => (<>
@@ -108,6 +115,7 @@ export default function StatCards() {
           <Wavy className="sc-tag hand">pop-up drills</Wavy>
         </>)}</Card>
         <Card className="sc-lime2">{(on) => (<>
+          <Illo name="meet" className="sc-icon" />
           <Roll value={ratio.value} run={on} /><span>Max students per ISA-certified coach</span>
         </>)}</Card>
         <CountCard label={students.label} />
