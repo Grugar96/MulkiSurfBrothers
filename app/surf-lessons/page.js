@@ -33,7 +33,7 @@ export default function SurfLessons() {
           <h2 id="safe-title" style={{ fontSize: 'var(--fs-h2)' }}>One of the safest places in India to learn</h2>
           <p className="lead">Mulki has gentle, sandy-bottom breaks. Our coaches are trained in surf rescue and CPR, and we keep groups small so you're always watched.</p>
           <div className="safety">
-            <div className="reveal"><b>4:1</b>Max students per coach</div>
+            <div className="reveal"><b>5:1</b>Max students per coach</div>
             <div className="reveal"><b>ISA</b>Certified coaches</div>
             <div className="reveal"><b>CPR</b>Rescue &amp; first-aid trained</div>
           </div>
