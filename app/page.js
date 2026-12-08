@@ -40,7 +40,7 @@ export default async function Home() {
         <HeroFilm />
         <div className="hero-shade" aria-hidden="true" />
         <div className="wrap hero-over">
-          <p className="label">Beginner surf school &amp; riverside stay · Mulki, Karnataka</p>
+          <p className="label">Mulki, Karnataka · Surf stay &amp; community</p>
           <h1 className="poster" id="hero-title"><span><i>Stay.</i></span><span><i>Surf.</i></span><span className="out"><i>Belong.<svg className="hero-brush" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 16C60 6 140 4 200 9S280 17 296 10" /></svg></i></span></h1>
           <span className="hero-stamp" aria-hidden="true">since 2025 · Mulki</span>
           <p className="lead">Never surfed? Neither had most of our guests. You learn on a gentle, sandy beach with a coach beside you, then spend afternoons on the river and nights around the bonfire.</p>
