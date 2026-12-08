@@ -46,7 +46,7 @@ export default function SurfLessons() {
           <div className="two-col">
             <div className="reveal">
               <table className="price-table">
-                <thead><tr><th scope="col">Group sessions</th><th scope="col" className="num">Price</th><th scope="col" className="num">Peak*</th></tr></thead>
+                <thead><tr><th scope="col">Group sessions</th><th scope="col" className="num">Regular</th><th scope="col" className="num">Peak*</th></tr></thead>
                 <tbody>
                   {Object.entries(SURF_BUNDLES).map(([n, price]) => (
                     <tr key={n}><td>{n === '1' ? '1 day / 1 session' : `${n} days / ${n} sessions`}</td><td className="num">₹{price.toLocaleString('en-IN')}</td><td className="num">₹{PEAK.surf[n].toLocaleString('en-IN')}</td></tr>

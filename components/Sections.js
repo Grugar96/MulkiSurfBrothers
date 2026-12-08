@@ -10,7 +10,7 @@ import TeamClip from './TeamClip';
 import { SocialLink } from './Social';
 import Illo from './Illo';
 import { ILLOS } from '@/lib/illustrations';
-import { PACKAGES, PACKAGE_INCLUDES, PROOF, TESTIMONIALS, CREW, OWNERS, PHONES, WEEKDAY_OFFER, PEAK, isPeak, wa, bookHref } from '@/lib/site';
+import { PACKAGES, PACKAGE_INCLUDES, PROOF, TESTIMONIALS, CREW, OWNERS, PHONES, WEEKDAY_OFFER, PEAK, wa, bookHref } from '@/lib/site';
 
 // Picks a painted icon for a list item from its words; falls back to a painted tick.
 const ILLO_RULES = [
@@ -55,12 +55,11 @@ export function Card({ label, title, price, unit = '/ guest', ticks, href, btn, 
 
 const PKG_FIG = { 3: 'man', 5: 'woman', 7: 'man', 10: 'woman' };
 export function PackageCards() {
-  const peak = isPeak();
+  // Regular and peak prices side by side all year: guests book ahead, so a Dec 25 booking made today
+  // must see the same peak price here as on BookingSutra.
   return (
     <>
-    {peak
-      ? <p className="peak-note"><b>Peak season prices</b> · {PEAK.when} · daily veg brunch included</p>
-      : <p className="peak-note">Peak season ({PEAK.when}): packages from {'₹' + PEAK.package.camp[3].toLocaleString('en-IN')}. <Link href="/packages#peak">See peak prices</Link></p>}
+    <p className="peak-note"><b>Peak</b> = {PEAK.when}. Peak stays include a daily veg brunch.</p>
     <div className="cards-4 pkg-cards">
       {PACKAGES.map((p) => (
         <article className={`card pkg${p.primary ? ' pkg-hot' : ''} reveal`} key={p.days}>
@@ -72,8 +71,8 @@ export function PackageCards() {
           <svg className="pkg-wave" viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M-50 6 q12.5 -6 25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0" /></svg>
           <h3>{p.title}</h3>
           <div className="price-pair">
-            <div><span>Camping</span><b>{peak ? p.peakCamp : p.camp}</b></div>
-            <div><span>AC hostel</span><b>{peak ? p.peakAc : p.ac}</b></div>
+            <div><span>Camping</span><b>{p.camp}</b><em className="peak-price">Peak {p.peakCamp}</em></div>
+            <div><span>AC hostel</span><b>{p.ac}</b><em className="peak-price">Peak {p.peakAc}</em></div>
           </div>
           <p className="small pkg-note">Per person · stay + daily surf lessons</p>
           <a className={`btn ${p.primary ? 'btn-primary' : 'btn-secondary'}`} href={bookHref(`Hi Surf Brothers! I'd like to book the ${p.days}-day Stay & Surf package.`)} target="_blank" rel="noopener">Choose {p.days} days</a>

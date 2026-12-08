@@ -2083,3 +2083,19 @@ html:not(.kbd) :focus-visible { outline: none; }
 .peak-note a { color: var(--sb-ocean-deep); text-decoration: underline; text-underline-offset: 3px; }
 .peak-table { margin-top: 1.6rem; }
 .peak-table caption { text-align: left; font: 600 1.35rem/1.1 var(--font-hand); color: var(--sb-ocean-deep); padding-bottom: .5rem; }
+.peak-price { display: block; font-style: normal; font-size: .85rem; font-weight: 500; margin-top: .25rem; opacity: .8; }
+.tile-peak { display: block; font-size: .8rem; opacity: .8; margin-top: .15rem; }
+/* Hero on laptop screens: size the headline by screen height too, and clear the logo */
+.hero.hero-immersive { padding-top: 4.5rem; }
+.hero-immersive .poster { font-size: min(var(--fs-poster), 13.5vh); }
+.hero-immersive .lead { font-size: clamp(1rem, .9rem + .35vw, 1.2rem); max-width: 34ch; }
+@media (min-width: 701px) and (max-height: 820px) {
+  .hero-immersive .poster { font-size: min(var(--fs-poster), 12vh); }
+  .hero-immersive .hero-stamp { margin-top: .6rem; }
+  .hero-immersive .lead { margin-top: .7rem; }
+  .hero.hero-immersive { padding-bottom: 5rem; }
+}
+.peak-price { white-space: nowrap; font-size: .78rem; }
+.pkg-cards { margin-top: 0; }
+.peak-note { margin-bottom: 1.8rem; }
+.hero-immersive .lead { max-width: 40ch; }

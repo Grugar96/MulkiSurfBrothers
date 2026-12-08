@@ -26,7 +26,7 @@ export default function Stay() {
                 <p>{r.desc}</p>
                 <Ticks items={r.feats} icons />
                 <p className="price">From {inr(PACKAGE_PRICE[k][3])}<small>/ person · 3 days with surfing</small></p>
-                <p className="small muted">Peak season ({PEAK.when}): from {inr(PEAK.package[k][3])}</p>
+                <p className="small muted">Peak ({PEAK.when}): from {inr(PEAK.package[k][3])}</p>
                 <a className={`btn ${k === 'ac' ? 'btn-primary' : 'btn-secondary'}`} href={bookHref(`Hi Surf Brothers! I'd like to book a stay in the ${r.short.toLowerCase()}.`)} target="_blank" rel="noopener">Book {r.short.toLowerCase()}</a>
               </div>
             </article>
