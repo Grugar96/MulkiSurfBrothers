@@ -3,13 +3,14 @@ import './globals.css';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import ScrollEffects from '@/components/ScrollEffects';
+import { SITE_URL } from '@/lib/site';
 
 const oswald = Oswald({ subsets: ['latin'], weight: ['500', '600'], variable: '--font-oswald', display: 'swap' });
 const roboto = Roboto({ subsets: ['latin'], weight: ['400', '500', '700'], variable: '--font-roboto', display: 'swap' });
 const caveat = Caveat({ subsets: ['latin'], weight: ['600'], variable: '--font-caveat', display: 'swap' });
 
 export const metadata = {
-  metadataBase: new URL(process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'http://localhost:3000'),
+  metadataBase: new URL(SITE_URL),
   title: { default: 'Mulki Surf Brothers — Surf school & riverside stay in Mulki', template: '%s — Mulki Surf Brothers' },
   description: 'Learn to surf in Mulki, Karnataka. Beginner surf lessons, camping and an AC hostel by the Shambhavi river, kayaking and a crew that feels like family.',
   openGraph: { title: 'Mulki Surf Brothers — Stay • Surf • Belong', description: 'Surf lessons, riverside stays and good people in Mulki, Karnataka.', images: ['/img/sunset-board.jpg'], type: 'website' },

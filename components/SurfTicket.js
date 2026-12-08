@@ -6,7 +6,7 @@ import { wa, MAPS } from '@/lib/site';
 // The screen after the last step: the booking as a surf ticket.
 // status 'paid'    → gateway confirmed the payment (PAID stamp, share, calendar, directions)
 // status 'pending' → payment not live yet: ticket is reserved, guest gets the payment link on WhatsApp
-const SITE = 'https://mulki-surf-brothers.vercel.app';
+import { SITE_URL as SITE } from '@/lib/site';
 
 function Barcode({ text }) {
   // decorative bars derived from the booking ref, so each ticket looks its own

@@ -1,8 +1,8 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import Wavy from './Wavy';
-import { MAP_SPOTS, EXPLORE, GUEST_MAP_URL } from '@/lib/site';
-import AutoScroll from './AutoScroll';
+import { MAP_SPOTS } from '@/lib/site';
+import RegionMap from './RegionMap';
 import Illo from './Illo';
 import { Person } from './kit/Warli';
 
@@ -137,26 +137,7 @@ export default function MulkiMap() {
         </svg>
       </div>
     </div>
-    <div className="wrap explore">
-      <div className="explore-head">
-        <div>
-          <p className="label eyebrow">a little further</p>
-          <h3>Places to explore on a rest day</h3>
-        </div>
-        {GUEST_MAP_URL && <a className="btn btn-secondary" href={GUEST_MAP_URL} target="_blank" rel="noopener">Open our map in Google Maps</a>}
-      </div>
-      <AutoScroll className="explore-row" speed={0.25}>
-        {EXPLORE.map((p) => (
-          <article className="explore-card" key={p.name}>
-            <Illo name={p.i} size={54} />
-            <p className="explore-d">{p.d} away</p>
-            <h4>{p.name}</h4>
-            <p>{p.text}</p>
-            <a href={`https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`} target="_blank" rel="noopener">Directions <span aria-hidden="true">→</span></a>
-          </article>
-        ))}
-      </AutoScroll>
-    </div>
+    <RegionMap />
     </>
   );
 }

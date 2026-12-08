@@ -1981,3 +1981,40 @@ html:not(.kbd) :focus-visible { outline: none; }
 .yt-thumb .yt-play::after { left: 21px; top: 17px; border-left-width: 16px; border-top-width: 10px; border-bottom-width: 10px; }
 .yt-title { display: block; margin-top: .5rem; font-weight: 500; }
 @media (max-width: 760px) { .ig-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .yt-row { grid-template-columns: minmax(0, 1fr); } }
+
+/* Region map: Mangaluru to Udupi */
+.explore-sub { margin: .4rem 0 0; max-width: 46ch; }
+.explore-chips { display: flex; flex-wrap: wrap; gap: .45rem; margin: 0 0 1.2rem; }
+.explore-chips button { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--sb-charcoal); background: transparent; color: var(--sb-charcoal); font: 600 .9rem/1 var(--font-body); cursor: pointer; display: inline-flex; align-items: center; gap: .4rem; }
+.explore-chips button span { font-size: .75rem; opacity: .7; }
+.explore-chips button[aria-pressed="true"] { background: var(--sb-lime); }
+.explore-chips button::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--c, transparent); }
+.explore-chips .ec-all::before { display: none; }
+.c-beach, .ec-beach { --c: #3B96B5; }
+.c-temple, .ec-temple { --c: #E1A748; }
+.c-heritage, .ec-heritage { --c: #9E4A2C; }
+.c-nature, .ec-nature { --c: #4C8A3F; }
+.c-food, .ec-food { --c: #C2457A; }
+.explore-grid { display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); gap: clamp(1rem, 3vw, 2rem); align-items: start; }
+.explore-cards { min-width: 0; }
+.region-map { margin: 0; background: var(--sb-white); border-radius: 18px; padding: 10px; box-shadow: 0 8px 22px rgba(35,31,32,.07); }
+.region-map svg { display: block; width: 100%; height: auto; border-radius: 12px; }
+.region-map figcaption { font-size: .78rem; padding: .5rem .3rem 0; }
+.rm-dot { cursor: pointer; outline: none; }
+.rm-dot .hit { fill: transparent; }
+.rm-dot .dot { fill: var(--c); stroke: #fff; stroke-width: 1.6; transition: r .2s, opacity .2s; }
+.rm-dot.off { opacity: .18; pointer-events: none; }
+.rm-dot.sel .dot, .rm-dot:focus-visible .dot { stroke: var(--sb-charcoal); stroke-width: 2; }
+.rm-town { font: 600 10.5px var(--font-body); fill: var(--sb-muted); }
+.rm-ring { font: 500 7.5px var(--font-body); fill: var(--sb-ocean-deep); opacity: .75; }
+.rm-sea { fill: #fff; opacity: .8; font-size: 15px; }
+.rm-home circle { fill: var(--sb-lime); stroke: var(--sb-charcoal); stroke-width: 1.5; }
+.rm-home text { font: 700 10.5px var(--font-body); fill: var(--sb-charcoal); paint-order: stroke; stroke: #F5F3EC; stroke-width: 3px; }
+.region-map .map-north path { fill: var(--sb-charcoal); }
+.region-map .map-north text { font: 700 9px var(--font-body); }
+.explore-card { border-top: 4px solid var(--c, transparent); transition: transform .2s, box-shadow .2s; }
+.explore-card.sel { transform: translateY(-3px); box-shadow: 0 12px 26px rgba(35,31,32,.13); }
+@media (max-width: 860px) {
+  .explore-grid { grid-template-columns: 1fr; }
+  .region-map { max-width: 420px; width: 100%; margin-inline: auto; }
+}
