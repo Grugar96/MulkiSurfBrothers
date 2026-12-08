@@ -107,8 +107,8 @@ export default function StatCards() {
     <section className="stat-cards" aria-label="Surf Brothers in numbers">
       <div className="wrap stat-grid">
         <Card className="sc-ocean">{(on) => (<>
-          <Illo name="sunset" className="sc-icon" />
-          <Roll value={rating.value} run={on} /><span>{rating.label}</span>
+          <svg className="sc-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5L2.5 9.4l6.6-.8z" /></svg>
+          <Roll value={rating.value.replace('★', '')} run={on} /><span>{rating.label}</span>
         </>)}</Card>
         <Card className="sc-video">{() => (<>
           <Clip src="/video/beach-drill.mp4" poster="/img/drill-poster.jpg" label="Pop-up drills on the sand" />

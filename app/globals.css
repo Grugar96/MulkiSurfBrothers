@@ -2073,3 +2073,7 @@ html:not(.kbd) :focus-visible { outline: none; }
 .explore-card > .illo { width: 64px; height: 64px; }
 .surf-today { margin: .5rem 0 0; font-weight: 500; }
 .surf-today a { color: var(--sb-ocean-deep); text-decoration: underline; text-underline-offset: 3px; }
+/* Rating card: a plain white star above the number; people icon as a black silhouette on lime */
+.sc-star { width: clamp(52px, 5vw, 72px); height: auto; fill: var(--sb-offwhite); margin-bottom: .5rem; }
+.sc-lime2 .sc-icon { --c1: #231F20 !important; --c2: #231F20 !important; --c3: #231F20 !important; --ln: #231F20; }
+@media (max-width: 700px) { .sc-star { width: 44px; margin-bottom: .3rem; } .sc-lime2 .sc-icon { width: 64px; } }
