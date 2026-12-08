@@ -1,12 +1,14 @@
 // "Find your flow": the letters write in one by one, then keep riding a slow swell,
 // with a lime line flowing underneath like a ribbon of water.
 export default function HandLine({ text = 'Find your flow', className = '' }) {
-  const letters = [...text];
+  // Animate whole words, not letters: splitting a handwriting font letter by letter breaks its
+  // joins and spacing in Safari (iPhone), so each word stays one piece of text.
+  const words = text.split(' ');
   return (
     <span className={`flow-line draw ${className}`} role="img" aria-label={text}>
       <span className="flow-text" aria-hidden="true">
-        {letters.map((c, i) => (
-          <span key={i} style={{ '--i': i }}>{c === ' ' ? '\u00A0' : c}</span>
+        {words.map((w, i) => (
+          <span key={i} style={{ '--i': i * 3 }}>{w}{i < words.length - 1 ? '\u00A0' : ''}</span>
         ))}
       </span>
       <svg className="flow-wave" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true">
