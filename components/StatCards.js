@@ -1,7 +1,7 @@
 'use client';
 import Wavy from './Wavy';
 import { useEffect, useRef, useState } from 'react';
-import { DoodleSvg } from './Doodle';
+import Illo from './Illo';
 import { Rider, LineWave } from './RideWave';
 import { PROOF } from '@/lib/site';
 
@@ -107,7 +107,7 @@ export default function StatCards() {
     <section className="stat-cards" aria-label="Surf Brothers in numbers">
       <div className="wrap stat-grid">
         <Card className="sc-ocean">{(on) => (<>
-          <DoodleSvg name="wave" className="doodle sc-icon" />
+          <Illo name="crash" className="sc-icon" />
           <Roll value={rating.value} run={on} /><span>{rating.label}</span>
         </>)}</Card>
         <Card className="sc-video">{() => (<>
@@ -115,7 +115,7 @@ export default function StatCards() {
           <Wavy className="sc-tag hand">pop-up drills</Wavy>
         </>)}</Card>
         <Card className="sc-lime2">{(on) => (<>
-          <DoodleSvg name="group" className="doodle sc-icon" />
+          <Illo name="meet" className="sc-icon" />
           <Roll value={ratio.value} run={on} /><span>Max students per ISA-certified coach</span>
         </>)}</Card>
         <CountCard label={students.label} />

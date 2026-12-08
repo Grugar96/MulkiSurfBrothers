@@ -41,7 +41,7 @@ export default function Packages() {
           </div>
           <div className="reveal">
             <div className="offer-box">
-              <span className="badge-icon" style={{ background: 'var(--sb-offwhite)' }}><Doodle name="sparkle" /></span>
+              <span className="badge-icon" style={{ background: 'var(--sb-offwhite)' }}><Illo name="shine" /></span>
               <div><h3>Surf into savings</h3><ul>{POLICY.offer.map((x) => <li key={x}>{x}</li>)}</ul></div>
             </div>
             <p className="label" style={{ marginTop: '1.75rem' }}>Booking information</p>

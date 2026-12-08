@@ -1919,3 +1919,65 @@ html:not(.kbd) :focus-visible { outline: none; }
 .site-footer .art-line a { color: var(--sb-lime); }
 .footer-bottom .art-line { opacity: .85; }
 @media (max-width: 760px) { .art-sign { width: 34%; right: 4px; } }
+.gh-icon .illo { width: 40px; height: 40px; }
+.gh-dest .gh-icon { background: var(--sb-white); }
+.sc-icon.illo { width: clamp(56px, 6vw, 84px); height: clamp(56px, 6vw, 84px); }
+
+/* ---- Immersive hero: the drone film fills the screen, words and buttons over it ---- */
+.hero.hero-immersive { min-height: calc(100svh - var(--header-h)); display: flex; align-items: flex-end; padding: 0 0 clamp(5.5rem, 10vw, 8rem); background: var(--sb-ocean-deep); color: var(--sb-offwhite); }
+.hero-film { position: absolute; inset: 0; z-index: 0; }
+.hf-video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hero-shade { position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(to top, rgba(14,40,52,.82) 0%, rgba(14,40,52,.45) 38%, rgba(14,40,52,0) 70%), linear-gradient(to right, rgba(14,40,52,.45), rgba(14,40,52,0) 60%); }
+.hero-over { position: relative; z-index: 2; }
+.hero-immersive .label { color: var(--sb-offwhite); opacity: .9; }
+.hero-immersive .poster { color: var(--sb-offwhite); margin-right: 0; text-shadow: 0 2px 24px rgba(0,0,0,.25); }
+.hero-immersive .poster .out { color: var(--sb-lime); }
+.hero-immersive .lead { color: var(--sb-offwhite); max-width: 40ch; margin: 1.2rem 0 1.6rem; }
+.hero-immersive .hero-book .btn-ghost { color: var(--sb-offwhite); border-color: rgba(245,243,236,.85); }
+.hero-immersive .hero-book .btn-ghost:hover { background: var(--sb-offwhite); color: var(--sb-charcoal); }
+.hf-pause { position: absolute; z-index: 3; right: max(4vw, 16px); bottom: clamp(5.5rem, 10vw, 8rem); width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid rgba(245,243,236,.7); background: rgba(14,40,52,.35); color: var(--sb-offwhite); display: grid; place-items: center; cursor: pointer; }
+.hf-pause:focus-visible { outline: 3px solid var(--sb-lime); outline-offset: 2px; }
+.hero-scroll { position: absolute; z-index: 3; left: 50%; bottom: clamp(4.4rem, 8vw, 6rem); width: 26px; height: 42px; margin-left: -13px; border: 2px solid rgba(245,243,236,.8); border-radius: 14px; }
+.hero-scroll span { position: absolute; left: 50%; top: 8px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: var(--sb-offwhite); animation: hfScroll 1.8s ease-in-out infinite; }
+@keyframes hfScroll { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(12px); opacity: 0; } 100% { opacity: 0; } }
+.hero-immersive .wave-anim, .hero-immersive .ride-wave { z-index: 2; }
+@media (max-width: 700px) { .hero-scroll { display: none; } .hero.hero-immersive { padding-bottom: 6rem; } .hf-pause { top: 14px; bottom: auto; } }
+@media (prefers-reduced-motion: reduce) { .hero-scroll span { animation: none; } }
+
+/* Places to explore, under the map */
+.explore { margin-top: clamp(2.5rem, 5vw, 4rem); }
+.explore-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem; margin-bottom: 1.2rem; }
+.explore-head h3 { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.2rem); margin: 0; }
+.explore-row { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x proximity; padding: 4px 2px 18px; scrollbar-width: thin; }
+.explore-card { flex: 0 0 240px; scroll-snap-align: start; background: var(--sb-white); border-radius: 18px; padding: 18px; box-shadow: 0 8px 22px rgba(35,31,32,.07); display: flex; flex-direction: column; gap: .35rem; }
+.explore-card h4 { font: 600 1.1rem/1.2 var(--font-display); text-transform: uppercase; margin: 0; }
+.explore-card p { margin: 0; font-size: .92rem; color: #4A4647; }
+.explore-card .explore-d { font: 500 .72rem var(--font-display); text-transform: uppercase; letter-spacing: .12em; color: var(--sb-ocean-deep); margin-top: .4rem; }
+.explore-card a { margin-top: auto; padding-top: .5rem; color: var(--sb-ocean-deep); font-weight: 600; text-decoration: none; }
+
+/* Google rating badge on the reviews */
+.g-badge { display: inline-flex; align-items: center; gap: .5rem; margin-top: 1rem; padding: .5rem .9rem; border-radius: 999px; background: rgba(245,243,236,.14); color: var(--sb-offwhite); text-decoration: none; font-size: .9rem; }
+.g-badge b { font: 600 1.3rem/1 var(--font-display); }
+.g-badge .stars { color: var(--sb-gold); letter-spacing: 1px; }
+.voice-avatar { width: 28px; height: 28px; border-radius: 50%; vertical-align: middle; margin-right: .4rem; }
+.voice cite a { color: inherit; text-decoration: none; }
+
+/* Follow along: Instagram grid + YouTube row */
+.social { background: var(--sb-offwhite); }
+.social-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem; margin-bottom: 1.4rem; }
+.social-btns { display: flex; flex-wrap: wrap; gap: .6rem; }
+.ig-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.ig-grid a { position: relative; display: block; aspect-ratio: 1; overflow: hidden; border-radius: 12px; }
+.ig-grid img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
+.ig-grid a:hover img { transform: scale(1.05); }
+.ig-play, .yt-play { position: absolute; right: 10px; top: 10px; width: 26px; height: 26px; border-radius: 50%; background: rgba(35,31,32,.6); }
+.ig-play::after, .yt-play::after { content: ""; position: absolute; left: 10px; top: 7px; border-left: 9px solid #fff; border-top: 6px solid transparent; border-bottom: 6px solid transparent; }
+.yt-row { list-style: none; margin: 1.6rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.yt-row a { display: block; color: var(--sb-charcoal); text-decoration: none; }
+.yt-thumb { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; }
+.yt-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.yt-thumb .yt-play { left: 50%; top: 50%; right: auto; width: 54px; height: 54px; margin: -27px 0 0 -27px; background: #E32A1D; }
+.yt-thumb .yt-play::after { left: 21px; top: 17px; border-left-width: 16px; border-top-width: 10px; border-bottom-width: 10px; }
+.yt-title { display: block; margin-top: .5rem; font-weight: 500; }
+@media (max-width: 760px) { .ig-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .yt-row { grid-template-columns: minmax(0, 1fr); } }

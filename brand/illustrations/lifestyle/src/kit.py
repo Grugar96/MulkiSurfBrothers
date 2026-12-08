@@ -1,7 +1,7 @@
 # Export the Surf Brothers lifestyle illustrations and the lifestyle board for the brand kit.
 # Usage: python3 kit.py <layout.json> <outdir>
 import json, sys, os, random
-from icons import ICONS, FILLERS, COLORS, FILLER_COLORS
+from icons import ICONS, FILLERS, COLORS, FILLER_COLORS, PRACTICAL, PRACTICAL_COLORS
 
 layout, OUT = sys.argv[1], sys.argv[2]
 os.makedirs(f'{OUT}/icons/color', exist_ok=True); os.makedirs(f'{OUT}/icons/light', exist_ok=True); os.makedirs(f'{OUT}/icons/dark', exist_ok=True)
@@ -43,6 +43,9 @@ for name, (label, fn) in ICONS.items():
     open(f'{OUT}/icons/light/{name}-light.svg', 'w').write(icon_svg(name, '#FFFFFF', CHAR, sink=CHAR))
     open(f'{OUT}/icons/dark/{name}-dark.svg', 'w').write(icon_svg(name, DEEP, OFF, sink=OFF))
 json.dump(names, open(f'{OUT}/icons/names.json', 'w'))
+os.makedirs(f'{OUT}/icons/practical', exist_ok=True)
+for name, (label, fn) in PRACTICAL.items():
+    open(f'{OUT}/icons/practical/{name}-color.svg', 'w').write(icon_svg(name, PRACTICAL_COLORS[name], CHAR, fn=fn))
 
 # 2 · the lifestyle board (icons only, slim long shape, nothing drawn around it)
 L = json.load(open(layout))

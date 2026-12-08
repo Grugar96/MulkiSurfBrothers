@@ -1,6 +1,5 @@
-// Mulki Surf Brothers — Warli-style figures (draft).
-// Inspired by Warli folk painting: two triangles meeting at the waist, a round head,
-// thin line limbs, a single flat colour, framed by zigzag borders.
+// Mulki Surf Brothers — figures in the Mulki mural style (inspired by the wall art of Shree Varahi Art,
+// Hejamadi): line paint, ringed necks, bowl tops or shirts, balloon dhotis, pointed hands and feet.
 // tone="light" = charcoal paint for light backgrounds, tone="dark" = off-white paint for blue/dark bands and footage.
 // Only the figures move (gentle loops); water and ground lines stay still.
 
@@ -18,22 +17,56 @@ function Paint({ id }) {
   );
 }
 
-// One Warli person. (x, y) is the waist where the two triangles meet.
-// arms/legs: polylines relative to the left/right shoulder and left/right hip.
+// One figure in the Mulki mural style (inspired by Shree Varahi Art, Hejamadi). (x, y) is the waist.
+// Round head (bun for women), ringed neck, a bowl top with a necklace (women) or a painted shirt (men),
+// two balloon dhoti lobes with a painted band and a dot, thin limbs with bangles, pointed hands and feet.
+// arms/legs: polylines relative to the left/right shoulder and left/right hip (same data as before).
+const cone = (x, y, ang, size) => {
+  const a1 = ang - 0.5, a2 = ang + 0.5;
+  return `M${x.toFixed(1)} ${y.toFixed(1)} L${(x + Math.cos(a1) * size).toFixed(1)} ${(y + Math.sin(a1) * size).toFixed(1)} L${(x + Math.cos(a2) * size).toFixed(1)} ${(y + Math.sin(a2) * size).toFixed(1)} Z`;
+};
 export function Person({ x, y, s = 1, woman = false, facing = 1, arms = [[], []], legs = [[], []], bun, limb = 3.4, className = '' }) {
-  const T = 24 * s, W = 12 * s, B = (woman ? 20 : 15) * s, W2 = (woman ? 13 : 10) * s, r = 7.6 * s, neck = 3 * s;
+  const T = 24 * s, W = 12 * s, B = (woman ? 25 : 23) * s, W2 = (woman ? 14.5 : 13.5) * s, r = 7 * s, neck = 4 * s;
   const sh = [[x - W + 1.5 * s, y - T + 1.5 * s], [x + W - 1.5 * s, y - T + 1.5 * s]];
   const hp = [[x - W2 * 0.7, y + B - 1], [x + W2 * 0.7, y + B - 1]];
   const hy = y - T - neck - r;
-  const line = (base, rel) => (rel.length ? `M${pts([base, ...rel.map(([dx, dy]) => [base[0] + dx, base[1] + dy])])}` : '');
   const showBun = bun ?? woman;
+  const lw = 2 * s;
+  const abs = (base, rel) => [base, ...rel.map(([dx, dy]) => [base[0] + dx, base[1] + dy])];
+  const limbs = [];
+  const tips = [];
+  [[sh[0], arms[0], 'hand', -1], [sh[1], arms[1], 'hand', 1], [hp[0], legs[0], 'foot', -1], [hp[1], legs[1], 'foot', 1]].forEach(([base, rel, kind, side]) => {
+    if (!rel.length) return;
+    const P = abs(base, rel); limbs.push(`M${pts(P)}`);
+    const [ex, ey] = P[P.length - 2], [hx, hy2] = P[P.length - 1];
+    const ang = kind === 'foot' && Math.abs(hy2 - ey) > Math.abs(hx - ex) ? (hx >= x ? 0 : Math.PI) + (side * 0) : Math.atan2(hy2 - ey, hx - ex);
+    tips.push(cone(hx, hy2, kind === 'foot' ? (hx >= x ? 0 : Math.PI) : ang, (kind === 'foot' ? 4.4 : 4) * s));
+    if (kind === 'hand') { // a bangle just above the hand
+      const a = Math.atan2(hy2 - ey, hx - ex), bx = hx - Math.cos(a) * 4 * s, by = hy2 - Math.sin(a) * 4 * s, px = -Math.sin(a) * 2.4 * s, py = Math.cos(a) * 2.4 * s;
+      limbs.push(`M${(bx - px).toFixed(1)} ${(by - py).toFixed(1)} L${(bx + px).toFixed(1)} ${(by + py).toFixed(1)}`);
+    }
+  });
+  const lobe = (g) => {
+    const X = (v) => x + g * v;
+    return `M${X(0.6 * s)} ${y + 0.6 * s} C${X(W2 * 1.2)} ${y} ${X(W2 * 1.55)} ${y + B * 0.45} ${X(W2 * 1.35)} ${y + B * 0.78} C${X(W2 * 1.2)} ${y + B * 1.02} ${X(W2 * 0.45)} ${y + B * 1.04} ${X(W2 * 0.3)} ${y + B * 0.8} C${X(W2 * 0.12)} ${y + B * 0.55} ${X(0)} ${y + B * 0.25} ${X(0.6 * s)} ${y + 0.6 * s} Z`;
+  };
+  const band = (g) => { const X = (v) => x + g * v; return `M${X(W2 * 0.4)} ${y + B * 0.66} Q${X(W2 * 0.85)} ${y + B * 0.86} ${X(W2 * 1.38)} ${y + B * 0.64}`; };
+  const torso = woman
+    ? `M${x - W} ${y - T} Q${x} ${y - T + 3.6 * s} ${x + W} ${y - T} Q${x + W * 0.8} ${y - T * 0.3} ${x + 2 * s} ${y} L${x - 2 * s} ${y} Q${x - W * 0.8} ${y - T * 0.3} ${x - W} ${y - T} Z`
+    : `M${x - W} ${y - T} L${x + W} ${y - T} L${x + W * 0.62} ${y} L${x - W * 0.62} ${y} Z`;
   return (
     <g className={className}>
-      <path className="ink-fill" d={`M${x - W} ${y - T} L${x + W} ${y - T} L${x} ${y} Z M${x} ${y} L${x - W2} ${y + B} L${x + W2} ${y + B} Z`} />
-      <rect className="ink-fill" x={x - 1.6 * s} y={y - T - neck - 1} width={3.2 * s} height={neck + 2} />
+      <path className={woman ? 'ink-stroke' : 'ink-fill'} strokeWidth={lw} d={torso} />
+      {woman && <path className="ink-stroke" strokeWidth={lw * 0.8} d={`M${x - W * 0.6} ${y - T + 3 * s} Q${x} ${y - T * 0.35} ${x + W * 0.6} ${y - T + 3 * s}`} />}
+      {woman && <path className="ink-fill" d={`M${x - 2.6 * s} ${y - T * 0.48} A${2.6 * s} ${2.6 * s} 0 0 0 ${x + 2.6 * s} ${y - T * 0.48} Z`} />}
+      <path className="ink-stroke" strokeWidth={lw * 0.8} d={`M${x - 2.6 * s} ${y - T - 1.2 * s} H${x + 2.6 * s} M${x - 2.6 * s} ${y - T - 2.8 * s} H${x + 2.6 * s}`} />
       <circle className="ink-fill" cx={x} cy={hy} r={r} />
-      {showBun && <circle className="ink-fill" cx={x - facing * r * 0.95} cy={hy - r * 0.45} r={r * 0.52} />}
-      <path className="ink-stroke" strokeWidth={limb * s} d={`${line(sh[0], arms[0])} ${line(sh[1], arms[1])} ${line(hp[0], legs[0])} ${line(hp[1], legs[1])}`} />
+      {showBun && <circle className="ink-fill" cx={x - facing * r * 0.95} cy={hy - r * 0.55} r={r * 0.5} />}
+      <path className="ink-stroke" strokeWidth={lw} d={`${lobe(-1)} ${lobe(1)}`} />
+      <path className="ink-stroke" strokeWidth={lw * 0.8} d={`${band(-1)} ${band(1)} M${x - 3 * s} ${y + 1 * s} H${x + 3 * s}`} />
+      <circle className="ink-fill" cx={x - W2 * 0.9} cy={y + B * 0.36} r={1.5 * s} /><circle className="ink-fill" cx={x + W2 * 0.9} cy={y + B * 0.36} r={1.5 * s} />
+      <path className="ink-stroke" strokeWidth={limb * s * 0.72} d={limbs.join(' ')} />
+      <path className="ink-fill" d={tips.join(' ')} />
     </g>
   );
 }
@@ -81,13 +114,16 @@ export function WarliKayaker({ tone = 'light', size = 240, className, title = 'P
       <path className="line" d={water(160, 10, 230, 4)} />
       <path className="line" d={water(176, 40, 200, 3)} style={{ opacity: 0.5 }} />
       <g className="w-bob">
-        <path className="ink-fill" d="M120 112 L104 86 L136 86 Z" />
-        <rect className="ink-fill" x="118.2" y="80" width="3.6" height="7" />
-        <circle className="ink-fill" cx="120" cy="72" r="8.4" />
+        <g>
+          <path className="ink-fill" d="M106.2 84.4 L133.8 84.4 L128.51 112 L111.49 112 Z" />
+          <path className="ink-stroke" strokeWidth={1.6} d="M117.0 83.0 H123.0 M117.0 81.2 H123.0" />
+          <circle className="ink-fill" cx="120" cy="71.8" r="8.0" />
+          <circle className="ink-fill" cx="112.4" cy="67.4" r="4.0" />
+        </g>
         <path className="ink-fill" d="M14 118 C70 110 172 110 226 116 C202 138 52 142 14 118Z" />
         <path className="ink-fill" d="M70 118 L170 118 L120 113Z" style={{ opacity: 0 }} />
         <g className="w-paddle">
-          <path className="ink-stroke" strokeWidth="3.4" d="M106 88 L96 96 L94 102 M134 88 L144 96 L146 102" />
+          <path className="ink-stroke" strokeWidth="3.4" d="M107 86 L96 96 L94 102 M133 86 L144 96 L146 102" />
           <path className="ink-stroke" strokeWidth="3" d="M46 102 L194 102" />
           <path className="ink-fill" d="M30 102 C34 94 44 94 48 102 C44 110 34 110 30 102Z M192 102 C196 94 206 94 210 102 C206 110 196 110 192 102Z" />
         </g>
@@ -228,9 +264,12 @@ export function WarliFrieze({ tone = 'dark', className = '', title = 'Painted fr
         </Vignette>
         {/* 6. kayaking on the river */}
         <Vignette x={820}>
-          <path className="ink-fill" d="M110 98 L96 74 L124 74 Z" />
-          <rect className="ink-fill" x="108.4" y="68" width="3.2" height="7" />
-          <circle className="ink-fill" cx="110" cy="61" r="7.6" />
+          <g>
+          <path className="ink-fill" d="M97.4 72.8 L122.6 72.8 L117.77 98 L102.23 98 Z" />
+          <path className="ink-stroke" strokeWidth={1.6} d="M107.3 71.5 H112.7 M107.3 69.9 H112.7" />
+          <circle className="ink-fill" cx="110" cy="61.2" r="7.4" />
+          <circle className="ink-fill" cx="103.1" cy="57.3" r="3.7" />
+        </g>
           <path className="ink-fill" d="M20 104 C66 96 160 96 206 102 C186 122 56 126 20 104Z" />
           <path className="ink-stroke" strokeWidth="3.2" d="M98 76 L88 84 L86 90 M122 76 L132 84 L134 90 M40 90 L182 90" />
           <path className="ink-fill" d="M26 90 C30 83 38 83 42 90 C38 97 30 97 26 90Z M180 90 C184 83 192 83 196 90 C192 97 184 97 180 90Z" />

@@ -17,7 +17,7 @@ const ILLO_RULES = [
   [/surf lesson|surf session|group surf|daily surf/i, 'popup'], [/ice bath/i, 'icebath'], [/cycl/i, 'cycle'],
   [/bonfire/i, 'bonfire'], [/karaoke|music|movie/i, 'dance'], [/kitchen|meal|cook/i, 'cook'], [/kayak/i, 'kayak'],
   [/small-batch|instructor|guidance|coach/i, 'meet'], [/surfboard|board/i, 'ride'], [/camp|tent/i, 'camp'],
-  [/each other|friends|community/i, 'fun'], [/ocean|wave/i, 'crash'], [/leave the place|beach|palm/i, 'beach'],
+  [/each other|friends|community/i, 'fun'], [/ocean|wave/i, 'crash'], [/leave the place|beach|palm/i, 'beach'], [/wi-?fi/i, 'wifi'], [/washroom|shower/i, 'drop'], [/air condition|\bac\b/i, 'snow'], [/locker/i, 'lock'], [/2-hour|hours?\b/i, 'clock'],
   [/sunset/i, 'sunset'], [/chai|tea/i, 'chai'], [/volleyball/i, 'volley'], [/skate/i, 'skate'], [/waterfall/i, 'falls'],
 ];
 export const illoFor = (t) => (ILLO_RULES.find(([re]) => re.test(t)) || [0, null])[1];
@@ -34,7 +34,7 @@ export function Ticks({ items, icons = false }) {
   return (
     <ul className={`ticks${icons ? ' ticks-icons' : ''}`}>
       {items.map((t) => (
-        <li key={t}><span className={`tick-icon${icons && illoFor(t) ? ' has-illo' : ''}`} aria-hidden="true">{icons && illoFor(t) ? <Illo name={illoFor(t)} /> : <DoodleSvg name={icons ? iconFor(t) : 'tick'} />}</span><span>{t}</span></li>
+        <li key={t}><span className={`tick-icon${icons ? ' has-illo' : ''}`} aria-hidden="true">{icons ? <Illo name={illoFor(t) || 'shine'} /> : <DoodleSvg name="tick" />}</span><span>{t}</span></li>
       ))}
     </ul>
   );
@@ -100,30 +100,38 @@ export function ProofStrip() {
 }
 
 // placeholder: testimonials carried over from the draft site; replace with real Google reviews
+const REVIEW_PHOTOS = ['/img/sunset-surfers.jpg', '/img/boards-friends.jpg', '/img/carry-board.jpg', '/img/sunset-board.jpg'];
+const trim = (q, n = 230) => (q.length > n ? q.slice(0, q.lastIndexOf(' ', n)) + '…' : q);
 function Voice({ t, i, hidden }) {
+  const stars = Math.round(t.rating || 5);
   return (
     <figure className={`voice v${(i % 3) + 1}`} aria-hidden={hidden || undefined}>
-      <div className="voice-photo"><img src={t.img} alt="" loading="lazy" /></div>
-      <blockquote>“{t.quote}”</blockquote>
-      <figcaption><cite>{t.name}</cite><span>{t.place}</span></figcaption>
-      <span className="stars" aria-label={hidden ? undefined : '5 out of 5 stars'}>★★★★★</span>
+      <div className="voice-photo"><img src={t.img || REVIEW_PHOTOS[i % REVIEW_PHOTOS.length]} alt="" loading="lazy" /></div>
+      <blockquote>“{trim(t.quote)}”</blockquote>
+      <figcaption>
+        {t.photo && <img className="voice-avatar" src={t.photo} alt="" width="28" height="28" loading="lazy" referrerPolicy="no-referrer" />}
+        <cite>{t.url ? <a href={t.url} target="_blank" rel="noopener" tabIndex={hidden ? -1 : undefined}>{t.name}</a> : t.name}</cite><span>{t.place || (t.when ? `${t.when} · Google` : '')}</span>
+      </figcaption>
+      <span className="stars" aria-label={hidden ? undefined : `${stars} out of 5 stars`}>{'★'.repeat(stars)}</span>
     </figure>
   );
 }
 
 // Desktop: a slow, endless sideways drift (pauses on hover). Phones: a plain vertical stack.
-export function Testimonials({ tone = 'ocean' }) {
+export function Testimonials({ tone = 'ocean', google = null }) {
+  const list = google?.reviews?.length ? google.reviews : TESTIMONIALS;
   return (
     <section className={`voices has-wave-top voices-${tone}`} aria-labelledby="rev-title">
       <Wave color={tone === 'charcoal' ? 'var(--sb-charcoal)' : 'var(--sb-ocean-deep)'} n={2} />
       <div className="wrap voices-head">
         <svg className="hand-arrow" viewBox="0 0 130 30" aria-hidden="true"><path d="M3 17c30-4 70-6 118-3M106 4c7 4 12 7 16 10-5 3-10 7-15 12" /></svg>
         <h2 id="rev-title" className="hand" aria-label="What our surfers are saying"><Wavy>What our surfers</Wavy><br /><Wavy>are saying</Wavy></h2>
+        {google?.rating && <a className="g-badge" href={google.url} target="_blank" rel="noopener"><b>{google.rating.toFixed(1)}</b><span className="stars" aria-hidden="true">★★★★★</span><span>{google.count} reviews on Google</span></a>}
       </div>
       <div className="voices-rail">
         <div className="voices-track">
-          {TESTIMONIALS.map((t, i) => <Voice key={t.name} t={t} i={i} />)}
-          {TESTIMONIALS.map((t, i) => <Voice key={t.name + '-2'} t={t} i={i} hidden />)}
+          {list.map((t, i) => <Voice key={t.name + i} t={t} i={i} />)}
+          {list.map((t, i) => <Voice key={t.name + i + '-2'} t={t} i={i} hidden />)}
         </div>
       </div>
     </section>

@@ -434,3 +434,92 @@ COLORS = {
     'bio': ('#3FD8E8', '#13294B', '#E8772E'),
 }
 FILLER_COLORS = {'mstar': '#E8664B', 'mshell': '#C9965B', 'mwave': '#3B96B5', 'mdots': '#E2A90F', 'mleaf': '#3E8E41', 'mspark': '#F2C12E'}
+
+
+# ---- practical icons (Dec 2026): getting here, facilities, small badges; same mural style ----
+PRACTICAL = {}
+def practical(name, label):
+    def deco(fn):
+        PRACTICAL[name] = (label, fn)
+        return fn
+    return deco
+
+@practical('plane', 'By air')
+def _():
+    return ('<path class="f" d="M8 54C8 48 14 46 22 46H76C88 46 96 50 96 54C96 58 88 62 76 62H22C14 62 8 60 8 54Z"/>'
+            '<path class="f2" d="M44 48L60 14H70L62 48Z"/><path class="f2" d="M44 60L60 94H70L62 60Z"/><path class="f2" d="M12 48L6 30H14L24 48Z"/>'
+            '<circle class="o" cx="34" cy="54" r="2.2"/><circle class="o" cx="44" cy="54" r="2.2"/><circle class="o" cx="54" cy="54" r="2.2"/><circle class="o" cx="64" cy="54" r="2.2"/>'
+            '<path class="os" stroke-width="2" d="M80 50Q88 50 90 54"/>')
+
+@practical('train', 'By train')
+def _():
+    return ('<path class="f" d="M22 20C22 12 30 8 50 8C70 8 78 12 78 20V70C78 76 74 80 68 80H32C26 80 22 76 22 70Z"/>'
+            '<path class="kp" d="M30 22H70V44H30Z"/><path class="os" stroke-width="2" d="M30 52L34 58L38 52L42 58L46 52L50 58L54 52L58 58L62 52L66 58L70 52"/>'
+            '<circle class="f2" cx="34" cy="68" r="5"/><circle class="f2" cx="66" cy="68" r="5"/>'
+            '<path class="os" stroke-width="3" d="M32 82L22 94M68 82L78 94M14 94H86"/>')
+
+@practical('bus', 'By bus')
+def _():
+    return ('<path class="f" d="M10 30C10 22 16 18 24 18H84C90 18 94 22 94 30V74H10Z"/>'
+            '<path class="kp" d="M18 28H36V46H18ZM42 28H60V46H42ZM66 28H86V46H66Z"/>'
+            '<path class="os" stroke-width="2" d="M14 56L19 62L24 56L29 62L34 56L39 62L44 56L49 62L54 56L59 62L64 56L69 62L74 56L79 62L84 56L89 62"/>'
+            '<circle class="f2" cx="28" cy="78" r="9"/><circle class="f2" cx="76" cy="78" r="9"/><circle class="o" cx="28" cy="78" r="2.6"/><circle class="o" cx="76" cy="78" r="2.6"/>')
+
+@practical('house', 'You made it')
+def _():
+    return ('<path class="f2" d="M6 50L50 12L94 50Z"/><path class="f" d="M16 48H84V90H16Z"/>'
+            '<path class="k" d="M42 90V66C42 60 58 60 58 66V90Z"/><path class="kp" d="M24 58H36V70H24ZM64 58H76V70H64Z"/>'
+            '<path class="os" stroke-width="2" d="M22 80L26 84L30 80M70 80L74 84L78 80"/><circle class="o" cx="50" cy="38" r="3"/>')
+
+@practical('wifi', 'Wi-Fi')
+def _():
+    return ('<path class="s" stroke-width="8" d="M14 44C34 24 66 24 86 44M26 58C40 44 60 44 74 58M38 72C44 66 56 66 62 72"/>'
+            '<circle class="f" cx="50" cy="84" r="7"/><circle class="o" cx="20" cy="20" r="2.4"/><circle class="o" cx="80" cy="20" r="2.4"/>')
+
+@practical('clock', 'Time')
+def _():
+    o = ['<circle class="f" cx="50" cy="52" r="38"/><circle class="kp" cx="50" cy="52" r="28"/>']
+    for i in range(12):
+        import math as _m
+        a = _m.radians(i * 30)
+        o.append(f'<circle class="o" cx="{50 + 33 * _m.cos(a):.1f}" cy="{52 + 33 * _m.sin(a):.1f}" r="1.8"/>')
+    o.append('<path class="os" stroke-width="4" d="M50 52V34M50 52L62 60"/><circle class="o" cx="50" cy="52" r="3.4"/>')
+    return ''.join(o)
+
+@practical('drop', 'Washrooms')
+def _():
+    return ('<path class="f" d="M50 8C62 30 78 46 78 64C78 80 66 92 50 92C34 92 22 80 22 64C22 46 38 30 50 8Z"/>'
+            '<path class="kp" d="M36 62C36 72 42 80 50 80" stroke-width="4"/><circle class="o" cx="54" cy="56" r="2.4"/><circle class="o" cx="62" cy="66" r="2.4"/><circle class="o" cx="58" cy="78" r="2.4"/>')
+
+@practical('snow', 'Air-conditioned')
+def _():
+    import math as _m
+    o = []
+    for i in range(6):
+        a = _m.radians(i * 60 - 90)
+        x, y = 50 + 40 * _m.cos(a), 50 + 40 * _m.sin(a)
+        o.append(f'<path class="s" stroke-width="7" d="M50 50L{x:.1f} {y:.1f}"/>')
+        for k in (.55,):
+            bx, by = 50 + 40 * k * _m.cos(a), 50 + 40 * k * _m.sin(a)
+            for d in (-1, 1):
+                b2 = a + d * _m.radians(40)
+                o.append(f'<path class="s" stroke-width="5" d="M{bx:.1f} {by:.1f}L{bx + 12 * _m.cos(b2):.1f} {by + 12 * _m.sin(b2):.1f}"/>')
+        o.append(f'<circle class="o" cx="{x:.1f}" cy="{y:.1f}" r="2.8"/>')
+    o.append('<circle class="f" cx="50" cy="50" r="9"/>')
+    return ''.join(o)
+
+@practical('lock', 'Lockers')
+def _():
+    return ('<path class="s" stroke-width="8" d="M32 44V30C32 18 40 12 50 12C60 12 68 18 68 30V44"/>'
+            '<path class="f" d="M20 44H80V86C80 90 76 94 72 94H28C24 94 20 90 20 86Z"/>'
+            '<circle class="k" cx="50" cy="64" r="6"/><path class="k" d="M47 66H53L55 80H45Z"/>'
+            '<path class="os" stroke-width="2" d="M26 52L30 56L34 52M66 52L70 56L74 52"/>')
+
+@practical('shine', 'Highlight')
+def _():
+    return (f'<path class="f" d="M50 4C54 38 62 46 96 50C62 54 54 62 50 96C46 62 38 54 4 50C38 46 46 38 50 4Z"/>'
+            '<circle class="o" cx="50" cy="50" r="4"/><circle class="o" cx="84" cy="16" r="3"/><circle class="o" cx="16" cy="84" r="3"/>')
+
+PRACTICAL_COLORS = {'plane': ('#2C7FB8', '#1F6F8B'), 'train': ('#C8553D', '#231F20'), 'bus': ('#E2A90F', '#231F20'),
+                    'house': ('#E8772E', '#9E4A2C'), 'wifi': ('#1F6F8B',), 'clock': ('#7B5EA7',), 'drop': ('#2D91D2',),
+                    'snow': ('#2D91D2',), 'lock': ('#8B5A2B',), 'shine': ('#E2A90F',)}

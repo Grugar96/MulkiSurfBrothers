@@ -1,5 +1,6 @@
 import Wavy from '@/components/Wavy';
 import Doodle, { DoodleSvg } from '@/components/Doodle';
+import Illo from '@/components/Illo';
 import { SocialIcon } from '@/components/Social';
 import { PageHero, WaveSection, Faq, BookingBand } from '@/components/Sections';
 import { HOME_FAQ, ADDRESS, EMAIL, INSTAGRAM, INSTAGRAM_HANDLE, MAPS, PHONES, PHONE_LABEL, wa } from '@/lib/site';
@@ -48,14 +49,14 @@ export default function Contact() {
             <svg className="gh-line draw" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M0 20 C150 0 250 40 400 20 S650 0 800 20 S950 40 1000 20" /></svg>
             {GETTING.map(([mode, icon, time, unit, title, text], k) => (
               <article className={`gh-card gh-${k}`} key={mode}>
-                <span className="gh-icon"><DoodleSvg name={icon} /></span>
+                <span className="gh-icon"><Illo name={icon} /></span>
                 <Wavy as="p" className="gh-mode">{mode}</Wavy>
                 <p className="gh-time"><b>{time}</b> {unit}</p>
                 <h3>{title}</h3>
                 <p>{text}</p>
               </article>
             ))}
-            <div className="gh-dest"><span className="gh-icon"><DoodleSvg name="house" /></span><Wavy>you made it</Wavy><small>Surf Brothers, Bappanadu</small></div>
+            <div className="gh-dest"><span className="gh-icon"><Illo name="house" /></span><Wavy>you made it</Wavy><small>Surf Brothers, Bappanadu</small></div>
           </div>
         </div>
       </section>

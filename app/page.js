@@ -3,6 +3,9 @@ import Link from 'next/link';
 import Wave from '@/components/Wave';
 import { DoodleSvg } from '@/components/Doodle';
 import AutoVideo from '@/components/AutoVideo';
+import HeroFilm from '@/components/HeroFilm';
+import SocialFeed from '@/components/SocialFeed';
+import { getGoogleReviews, getInstagram, getYouTube } from '@/lib/feeds';
 import StatCards from '@/components/StatCards';
 import Happenings from '@/components/Happenings';
 import MulkiMap from '@/components/MulkiMap';
@@ -26,33 +29,25 @@ const TILES = [
 const FIG = { surfer: WarliSurfer, palm: WarliPalm, kayaker: WarliKayaker, skater: WarliSkater };
 const HOME_FAQ_SHORT = [...HOME_FAQ.slice(0, 5), HOME_FAQ.find(([q]) => q.startsWith('What is your refund'))];
 
-export default function Home() {
+export default async function Home() {
+  const [google, ig, yt] = await Promise.all([getGoogleReviews(), getInstagram(), getYouTube()]);
   return (
     <>
       {/* 1 HERO + quick booking */}
-      <section className="hero" aria-labelledby="hero-title">
-        <div className="wrap hero-grid">
-          <div className="hero-copy">
-            <p className="label">Mulki, Karnataka · surf school &amp; riverside stay</p>
-            <h1 className="poster" id="hero-title"><span><i>Stay.</i></span><span><i>Surf.</i></span><span className="out"><i>Belong.</i></span></h1>
-            <p className="lead">Surf lessons in the morning, the river in the afternoon, a bonfire at night. Most people who come here have never stood on a board.</p>
-            <div className="hero-book"><a className="btn btn-primary" href={bookHref()} target="_blank" rel="noopener">Book your stay</a><a className="btn btn-ghost" href={wa("Hi Mulki Surf Brothers! I have a question.")} target="_blank" rel="noopener">Ask us anything</a></div>
-            <p className="hero-sub"><a className="hero-chip" href="#packages">See all packages <span aria-hidden="true">→</span></a><Link className="hero-chip" href="/surf-lessons">Just surf lessons <span aria-hidden="true">→</span></Link></p>
-          </div>
-          <div className="hero-media">
-            <div className="video-frame">
-              <AutoVideo src="/video/hero-surf.mp4" poster="/img/hero-poster.jpg" label="A Surf Brothers student riding a wave in Mulki" track={HERO_TRACK} preload="metadata">
-                <div className="hero-stats">
-                  <div className="stat"><b>8–11 AM</b><span>sessions follow the tide</span></div>
-                  <div className="stat"><b>SEP–MAY</b><span>surf season</span></div>
-                  <div className="stat"><b>₹2,000</b><span>first session</span></div>
-                </div>
-              </AutoVideo>
-            </div>
-          </div>
+      <section className="hero hero-immersive" aria-labelledby="hero-title">
+        <HeroFilm />
+        <div className="hero-shade" aria-hidden="true" />
+        <div className="wrap hero-over">
+          <p className="label">Mulki, Karnataka · surf school &amp; riverside stay</p>
+          <h1 className="poster" id="hero-title"><span><i>Stay.</i></span><span><i>Surf.</i></span><span className="out"><i>Belong.</i></span></h1>
+          <p className="lead">Surf lessons in the morning, the river in the afternoon, a bonfire at night. Most people who come here have never stood on a board.</p>
+          <div className="hero-book"><a className="btn btn-primary" href={bookHref()} target="_blank" rel="noopener">Book your stay</a><a className="btn btn-ghost" href={wa("Hi Mulki Surf Brothers! I have a question.")} target="_blank" rel="noopener">Ask us anything</a></div>
+          <p className="hero-sub"><a className="hero-chip" href="#packages">See all packages <span aria-hidden="true">→</span></a><Link className="hero-chip" href="/surf-lessons">Just surf lessons <span aria-hidden="true">→</span></Link></p>
         </div>
+        <a className="hero-scroll" href="#after-hero" aria-label="Scroll down"><span /></a>
         <WaveAnim back="var(--sb-ocean-deep)" mid="var(--sb-lime)" front="var(--sb-offwhite)" />
       </section>
+      <span id="after-hero" />
 
       {/* 2 PROOF */}
       <StatCards />
@@ -128,7 +123,8 @@ export default function Home() {
 
       {/* 8 CREW, 9 REVIEWS */}
       <CrewGrid row />
-      <Testimonials />
+      <Testimonials google={google} />
+      <SocialFeed ig={ig} yt={yt} />
 
       {/* 10 FAQ + BOOK */}
       <Faq items={HOME_FAQ_SHORT} bg="var(--sb-white)" more />
