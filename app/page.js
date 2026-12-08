@@ -42,7 +42,7 @@ export default async function Home() {
         <div className="wrap hero-over">
           <p className="label">Mulki, Karnataka · surf school &amp; riverside stay</p>
           <h1 className="poster" id="hero-title"><span><i>Stay.</i></span><span><i>Surf.</i></span><span className="out"><i>Belong.<svg className="hero-brush" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 16C60 6 140 4 200 9S280 17 296 10" /></svg></i></span></h1>
-          <span className="hero-stamp" aria-hidden="true">since 2025 · Bappanadu</span>
+          <span className="hero-stamp" aria-hidden="true">since 2025 · Mulki</span>
           <p className="lead">Surf lessons in the morning, the river in the afternoon, a bonfire at night. Most people who come here have never stood on a board.</p>
           <div className="hero-book"><a className="btn btn-primary" href={bookHref()} target="_blank" rel="noopener">Book your stay</a><a className="btn btn-ghost" href={wa("Hi Surf Brothers! I have a question.")} target="_blank" rel="noopener">Ask us anything</a></div>
         </div>
