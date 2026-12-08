@@ -51,7 +51,10 @@ export default async function Home() {
       </section>
       <span id="after-hero" />
 
-      {/* 2 WHY YOU'RE HERE (Kiran's words, 9 Dec 2026) */}
+      {/* 2 PROOF right under the hero */}
+      <StatCards />
+
+      {/* 3 WHY YOU'RE HERE (Kiran's words, 9 Dec 2026) */}
       <section className="section intro-story" aria-label="Why people come">
         <div className="wrap intro-grid">
           <p className="intro-big reveal">Maybe you're looking for your first wave, a few days away from routine, new people to meet or just somewhere to feel at{' '}
@@ -105,19 +108,8 @@ export default async function Home() {
       {/* 6 EVERYTHING THAT HAPPENS */}
       <Happenings eyebrow="the community" title="Come as strangers. Leave as Surf Brothers." lead="The waves bring people together, but the moments in between make the memories: shared meals, cooking together, music nights, bonfires and games. Some arrive alone. Some come with friends. Most leave with a few more." />
 
-      {/* 5 VIDEO BREAK */}
-      <section className="video-break" aria-label="Video: a day out with the crew">
-        <div className="vb-clip">
-        <AutoVideo src="/video/waterfall-crew.mp4" poster="/img/waterfall-poster.jpg" label="The crew at a waterfall on a team day out">
-          <p className="caption">Come for the waves.<br />Stay for the people.</p>
-        </AutoVideo>
-        </div>
-      </section>
-
-      {/* 7 MAP */}
-      <section className="section map-section" id="mulki">
-        <MulkiMap photos={photos} />
-      </section>
+      {/* REVIEWS, right before prices */}
+      <Testimonials google={google} />
 
       {/* 4 PACKAGES */}
       <section className="section" id="packages" aria-labelledby="pk-title" style={{ background: 'var(--sb-white)' }}>
@@ -131,15 +123,26 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* 8 PROOF, CREW, GUEST STORIES */}
-      <StatCards />
+      {/* 5 VIDEO BREAK */}
+      <section className="video-break" style={{ background: 'var(--sb-white)' }} aria-label="Video: a day out with the crew">
+        <div className="vb-clip">
+        <AutoVideo src="/video/waterfall-crew.mp4" poster="/img/waterfall-poster.jpg" label="The crew at a waterfall on a team day out">
+          <p className="caption">Come for the waves.<br />Stay for the people.</p>
+        </AutoVideo>
+        </div>
+      </section>
 
+      {/* WHO LOOKS AFTER YOU, LIFE ON INSTAGRAM */}
       <CrewGrid row />
-      <Testimonials google={google} />
       <SocialFeed ig={ig} yt={yt} />
 
+      {/* 7 MAP */}
+      <section className="section map-section" id="mulki">
+        <MulkiMap photos={photos} />
+      </section>
+
       {/* 10 FAQ + BOOK */}
-      <Faq items={HOME_FAQ_SHORT} bg="var(--sb-white)" more />
+      <Faq items={HOME_FAQ_SHORT} bg="var(--sb-offwhite)" more />
       <BookingBand surfer="woman" title={<>Your next story<br />starts here.</>} lead="Pack light. Bring your curiosity. We'll take care of the waves and the rest. See you in Mulki." btn="Come surf with us" />
     </>
   );
