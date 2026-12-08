@@ -70,7 +70,7 @@ export default function SurfLessons() {
               <ul className="policy">{POLICY.surf.map((x) => <li key={x}>{x}</li>)}<li>{POLICY.general}</li></ul>
             </div>
           </div>
-          <p className="fineprint">Want a bed by the backwaters with daily lessons, bonfires and ice baths? <Link href="/packages">See Stay &amp; Surf packages</Link>.</p>
+          <p className="fineprint">Want a bed by the backwaters with daily lessons, bonfires and ice baths? <Link href="/stay#packages">See Stay &amp; Surf packages</Link>.</p>
         </div>
       </section>
 

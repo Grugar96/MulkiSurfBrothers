@@ -5,19 +5,20 @@ import LifestyleBoard from '@/components/LifestyleBoard';
 import Wavy from '@/components/Wavy';
 import Link from 'next/link';
 
-export const metadata = { title: 'About', description: 'Surf Brothers is a surf school and riverside hostel in Mulki, Karnataka, run by a crew that feels like family.' };
+export const metadata = { title: 'Our story', description: 'Surf Brothers is a surf stay and community by the backwaters of Mulki, Karnataka: surfing, slow days and good people.' };
 
-export default function About() {
+export default function OurStory() {
   return (
     <>
-      <PageHero band="band-charcoal" label="About us" lines={['A community,', 'not a holiday ad.']} doodle="fun"
-        lead="We're a surf school and a riverside hostel in Mulki, on the strip of sand between the Shambhavi river and the sea."
+      <PageHero band="band-charcoal" label="Our story" lines={['More than surfing.', 'A way of coming together.']} doodle="fun"
+        lead="Surf Brothers was built around a simple idea: a place where people connect through surfing, travel and shared experiences, beside the backwaters of Mulki."
         img="/img/falls-crew.jpg" alt="The Surf Brothers crew sitting together at a waterfall" />
       <WaveSection bg="--sb-offwhite" n={2}>
         <div className="two-col" style={{ marginTop: '3rem' }}>
           <div className="reveal"><p className="intro-big">Most people come for one lesson. A lot of them end up staying the week.</p><WarliCircle size={220} className="about-circle" title="Friends dancing around the bonfire" /></div>
           <div className="reveal">
-            <p className="lead">It started in 2023 with a couple of foam boards and a rack on the sand. Today it's a riverside home where beginners learn without fear and nobody gets shouted at for falling off.</p>
+            <p className="lead">We bring together surfers, travellers, explorers and people who enjoy living a little differently. Surfing is more than a sport for us: it's learning something new, respecting the ocean, stepping outside your comfort zone and finding your people along the way.</p>
+            <p className="lead">From early morning surf sessions to slow afternoons, shared meals and nights full of music, we want every guest to take home something more than a holiday memory.</p>
             <p className="muted">Everybody falls off. That's the fun part.</p>
             <HandLine text="Find your flow" />
           </div>
@@ -31,7 +32,7 @@ export default function About() {
             <p className="lead">Surfing is how it starts. Then it's chai at sunrise, jeep rides down bumpy roads, bonfires, ice baths, waterfall days, peacocks on the way to the beach and the dogs that crash our beach theory.</p>
             <p className="muted">Coming to Mulki is a way of life for a few days, not just a lesson.</p>
             <p className="hint">Tap any drawing to see what it is.</p>
-            <Link className="btn btn-secondary" href="/packages">See what's included</Link>
+            <Link className="btn btn-secondary" href="/stay#packages">See what's included</Link>
           </div>
           <LifestyleBoard />
         </div>

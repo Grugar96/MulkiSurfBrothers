@@ -70,6 +70,7 @@ export function PackageCards() {
           </div>
           <svg className="pkg-wave" viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M-50 6 q12.5 -6 25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0" /></svg>
           <h3>{p.title}</h3>
+          {p.for && <p className="pkg-for">{p.for}</p>}
           <div className="price-pair">
             <div><span>Camping</span><b>{p.camp}</b><em className="peak-price">Peak {p.peakCamp}</em></div>
             <div><span>AC hostel</span><b>{p.ac}</b><em className="peak-price">Peak {p.peakAc}</em></div>
@@ -183,7 +184,7 @@ export function CrewGrid({ link = true, row = false }) {
       <div className="wrap">
         <div className="section-head">
           <div><Wavy as="p" className="label eyebrow">{"The crew"}</Wavy><h2 id="crew-title">Who'll be in the water with you</h2></div>
-          {link && <Link className="link-arrow" href="/about">Meet everyone</Link>}
+          {link && <Link className="link-arrow" href="/our-story">Meet everyone</Link>}
         </div>
         {!row && <><h3 className="founders-title">The founders</h3><Founders /><h3 className="founders-title">The crew</h3></>}
       </div>
@@ -215,14 +216,14 @@ export function Faq({ items, title = 'Questions we get a lot', label = 'Before y
   );
 }
 
-export function BookingBand({ title = <>Ready for your<br />first wave?</>, href = bookHref(), btn = 'Plan your stay', surfer = 'man', figure }) {
+export function BookingBand({ title = <>Ready for your<br />first wave?</>, lead = 'Tell us your dates and how many of you are coming, and we’ll sort the rest.', href = bookHref(), btn = 'Plan your stay', surfer = 'man', figure }) {
   const f = figure || surfer;
   return (
     <section className="booking-band has-wave-top" aria-labelledby="bb-title">
       <Wave color="var(--sb-ocean-deep)" n={1} />
       <div className="wrap">
         <h2 id="bb-title">{title}</h2>
-        <p className="lead">Tell us your dates and how many of you are coming, and we’ll sort the rest.</p>
+        <p className="lead">{lead}</p>
         <div className="btn-row">
           <a className="btn btn-primary" href={href} target="_blank" rel="noopener">{btn}</a>
           <a className="btn btn-ghost" href={wa("Hi Surf Brothers! I have a question before booking.")}>Ask us a question</a>
@@ -264,7 +265,7 @@ export function FriezeBand({ edge = 'var(--sb-offwhite)', edgeBottom }) {
     <section className="frieze-band" aria-label="Life at Surf Brothers, painted Warli style">
       <Zigzag color={edge} />
       <AutoScroll className="frieze-scroll" speed={0.3}><WarliFrieze tone="dark" /></AutoScroll>
-      <p className="frieze-credit">Our drawings follow the wall art of Shree Varahi Art, Hejamadi. <Link href="/about#art">Their story</Link></p>
+      <p className="frieze-credit">Our drawings follow the wall art of Shree Varahi Art, Hejamadi. <Link href="/our-story#art">Their story</Link></p>
       <Zigzag color={edgeBottom || edge} flip />
     </section>
   );

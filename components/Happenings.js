@@ -21,15 +21,15 @@ function routePath(points) {
   return d;
 }
 
-export default function Happenings() {
+export default function Happenings({ eyebrow = 'the best part', title = 'Everything that happens here', lead = "People turn up on their own and leave with a group chat. Here's roughly how the days go." }) {
   return (
     <section className="section happenings" aria-labelledby="hp-title">
       <div className="wrap hp-head">
         <div>
-          <Wavy as="p" className="label eyebrow">the best part</Wavy>
-          <h2 id="hp-title">Everything that happens here</h2>
+          <Wavy as="p" className="label eyebrow">{eyebrow}</Wavy>
+          <h2 id="hp-title">{title}</h2>
         </div>
-        <p className="lead">People turn up on their own and leave with a group chat. Here's roughly how the days go.</p>
+        <p className="lead">{lead}</p>
       </div>
       <div className="wrap hp-board">
         <svg className="hp-route draw" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">

@@ -37,7 +37,7 @@ export default function Footer() {
           </div>
           <div className="footer-bottom">
             <span>© {new Date().getFullYear()} Surf Brothers</span>
-            <span className="art-line">Illustrations inspired by the wall art of <a href="/about#art-title">Shree Varahi Art, Hejamadi</a></span>
+            <span className="art-line">Illustrations inspired by the wall art of <a href="/our-story#art">Shree Varahi Art, Hejamadi</a></span>
             <span className="footer-tag"><Shaka tone="dark" size={34} title="Shaka" />{TAGLINE}</span>
           </div>
         </div>

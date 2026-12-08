@@ -2134,3 +2134,22 @@ html:not(.kbd) :focus-visible { outline: none; }
 .how-decide a { color: var(--sb-ocean-deep); text-decoration: underline; text-underline-offset: 3px; }
 .frieze-credit { margin: 0; padding: .6rem var(--gutter, 1rem) .2rem; text-align: center; font-size: .85rem; color: var(--sb-offwhite); opacity: .9; }
 .frieze-credit a { color: var(--sb-lime); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Home: why people come (Kiran's words) */
+.intro-story { background: var(--sb-offwhite); }
+.intro-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: end; }
+.intro-grid .lead { margin-top: 0; margin-bottom: 1rem; }
+@media (max-width: 860px) { .intro-grid { grid-template-columns: 1fr; } }
+/* Package tags: who each package suits */
+.pkg-for { display: inline-block; margin: -.2rem 0 .8rem; font: 600 1.15rem/1.1 var(--font-hand); color: var(--sb-ocean-deep); }
+.pkg-hot .pkg-for { color: var(--sb-lime); }
+/* Experiences */
+.xp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: clamp(1rem, 2vw, 1.5rem); margin-top: 1.5rem; }
+.xp-card { background: var(--sb-white); border-radius: 18px; overflow: hidden; box-shadow: 0 8px 22px rgba(35,31,32,.07); display: flex; flex-direction: column; scroll-margin-top: 100px; }
+.xp-card > img, .xp-illo { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+.xp-illo { display: grid; place-items: center; background: #DCEBEF; }
+.xp-body { padding: 1.2rem 1.3rem 1.4rem; display: flex; flex-direction: column; gap: .4rem; flex: 1; }
+.xp-label { margin: 0; font: 600 1.15rem/1 var(--font-hand); color: var(--sb-ocean-deep); }
+.xp-body h3 { margin: 0; }
+.xp-body p { margin: 0; }
+.xp-price { margin-top: auto !important; padding-top: .5rem; font-weight: 700; }
