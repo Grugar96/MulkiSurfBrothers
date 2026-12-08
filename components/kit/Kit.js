@@ -1,4 +1,4 @@
-// Mulki Surf Brothers motion kit: solid stamp-style silhouettes with a printed grain.
+// Surf Brothers motion kit: solid stamp-style silhouettes with a printed grain.
 // tone="light" = charcoal ink for light backgrounds, tone="dark" = off-white ink for footage / dark bands.
 // Figures loop seamlessly every 4 s, the wave strip every 8 s (see .kit-* rules in app/globals.css).
 

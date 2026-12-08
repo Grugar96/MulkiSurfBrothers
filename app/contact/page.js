@@ -5,7 +5,7 @@ import { SocialIcon } from '@/components/Social';
 import { PageHero, WaveSection, Faq, BookingBand } from '@/components/Sections';
 import { HOME_FAQ, ADDRESS, EMAIL, INSTAGRAM, INSTAGRAM_HANDLE, MAPS, PHONES, PHONE_LABEL, wa } from '@/lib/site';
 
-export const metadata = { title: 'Contact', description: 'How to reach Mulki Surf Brothers in Mulki, Karnataka: WhatsApp, phone, email, and getting here by train, bus or plane.' };
+export const metadata = { title: 'Contact', description: 'How to reach Surf Brothers in Mulki, Karnataka: WhatsApp, phone, email, and getting here by train, bus or plane.' };
 
 const FAQ = [
   ...HOME_FAQ,
@@ -31,7 +31,7 @@ export default function Contact() {
           <div className="reveal">
             <Wavy as="p" className="label eyebrow">{"Talk to us"}</Wavy>
             <ul className="contact-list">
-              <li><SocialIcon kind="whatsapp" size={40} /><div><b>WhatsApp</b><a href={wa('Hi Mulki Surf Brothers!')}>{PHONE_LABEL}</a></div></li>
+              <li><SocialIcon kind="whatsapp" size={40} /><div><b>WhatsApp</b><a href={wa('Hi Surf Brothers!')}>{PHONE_LABEL}</a></div></li>
               <li><SocialIcon kind="call" size={40} /><div><b>Call</b>{PHONES.map(([n, l], i) => <span key={n}>{i > 0 && ' · '}<a href={`tel:+${n}`}>{l}</a></span>)}</div></li>
               <li><SocialIcon kind="email" size={40} /><div><b>Email</b><a href={`mailto:${EMAIL.value}`}>{EMAIL.value}</a></div></li>
               <li><SocialIcon kind="maps" size={40} /><div><b>Address</b>{ADDRESS.join(', ')}<br /><a href={MAPS}>Open in Google Maps</a></div></li>

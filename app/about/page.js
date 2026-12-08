@@ -5,7 +5,7 @@ import LifestyleBoard from '@/components/LifestyleBoard';
 import Wavy from '@/components/Wavy';
 import Link from 'next/link';
 
-export const metadata = { title: 'About', description: 'Mulki Surf Brothers is a surf school and riverside hostel in Mulki, Karnataka, run by a crew that feels like family.' };
+export const metadata = { title: 'About', description: 'Surf Brothers is a surf school and riverside hostel in Mulki, Karnataka, run by a crew that feels like family.' };
 
 export default function About() {
   return (

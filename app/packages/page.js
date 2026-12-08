@@ -1,7 +1,9 @@
 import { SocialLink } from '@/components/Social';
 import Wavy from '@/components/Wavy';
 import { PageHero, WaveSection, PackageCards, PackageIncludes, BookingBand } from '@/components/Sections';
-import { PACKAGE_DAYS, PACKAGE_PRICE, MEALS, POLICY, wa, bookHref } from '@/lib/site';
+import { PACKAGE_DAYS, PACKAGE_PRICE, MEALS, POLICY, PEAK, wa, bookHref } from '@/lib/site';
+
+export const revalidate = 3600; // peak-season prices switch on by date
 import Doodle from '@/components/Doodle';
 import Illo from '@/components/Illo';
 
@@ -38,6 +40,12 @@ export default function Packages() {
               <tbody>{PACKAGE_DAYS.map((d) => <tr key={d}><td>{d} days / {d - 1} nights</td><td className="num">{inr(PACKAGE_PRICE.camp[d])}</td><td className="num">{inr(PACKAGE_PRICE.ac[d])}</td></tr>)}</tbody>
             </table>
             <p className="fineprint">Per person, accommodation + surfing. Optional daily meals: veg {inr(MEALS.veg.rate)} · non-veg {inr(MEALS.nonveg.rate)} per day.</p>
+            <table className="price-table peak-table" id="peak">
+              <caption>Peak season · {PEAK.when}</caption>
+              <thead><tr><th scope="col">Package</th><th scope="col" className="num">Camping</th><th scope="col" className="num">AC hostel</th></tr></thead>
+              <tbody>{PACKAGE_DAYS.map((d) => <tr key={d}><td>{d} days / {d - 1} nights</td><td className="num">{inr(PEAK.package.camp[d])}</td><td className="num">{inr(PEAK.package.ac[d])}</td></tr>)}</tbody>
+            </table>
+            <p className="fineprint">{PEAK.perks.join('. ')}.</p>
           </div>
           <div className="reveal">
             <div className="offer-box">
@@ -72,7 +80,7 @@ export default function Packages() {
           </ol>
         </div>
       </section>
-      <BookingBand surfer="woman" title={<>Five days is<br />the sweet spot.</>} href={bookHref("Hi Mulki Surf Brothers! I'd like to book the 5-day Stay & Surf package.")} btn="Plan your package" />
+      <BookingBand surfer="woman" title={<>Five days is<br />the sweet spot.</>} href={bookHref("Hi Surf Brothers! I'd like to book the 5-day Stay & Surf package.")} btn="Plan your package" />
     </>
   );
 }

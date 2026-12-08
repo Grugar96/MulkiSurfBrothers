@@ -2,7 +2,7 @@ import Wavy from '@/components/Wavy';
 import Link from 'next/link';
 import { WarliPalm } from '@/components/kit/Warli';
 import { PageHero, WaveSection, BookingBand, Ticks, PackageIncludes } from '@/components/Sections';
-import { ROOMS, PACKAGE_DAYS, PACKAGE_PRICE, MEALS, bookHref } from '@/lib/site';
+import { ROOMS, PACKAGE_DAYS, PACKAGE_PRICE, MEALS, PEAK, bookHref } from '@/lib/site';
 
 export const metadata = { title: 'Stay', description: 'Camping and AC hostel rooms by the backwaters in Mulki, booked as Stay & Surf packages from ₹8,000 per person.' };
 
@@ -26,7 +26,8 @@ export default function Stay() {
                 <p>{r.desc}</p>
                 <Ticks items={r.feats} icons />
                 <p className="price">From {inr(PACKAGE_PRICE[k][3])}<small>/ person · 3 days with surfing</small></p>
-                <a className={`btn ${k === 'ac' ? 'btn-primary' : 'btn-secondary'}`} href={bookHref(`Hi Mulki Surf Brothers! I'd like to book a stay in the ${r.short.toLowerCase()}.`)} target="_blank" rel="noopener">Book {r.short.toLowerCase()}</a>
+                <p className="small muted">Peak season ({PEAK.when}): from {inr(PEAK.package[k][3])}</p>
+                <a className={`btn ${k === 'ac' ? 'btn-primary' : 'btn-secondary'}`} href={bookHref(`Hi Surf Brothers! I'd like to book a stay in the ${r.short.toLowerCase()}.`)} target="_blank" rel="noopener">Book {r.short.toLowerCase()}</a>
               </div>
             </article>
           ))}

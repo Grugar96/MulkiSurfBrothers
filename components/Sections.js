@@ -10,7 +10,7 @@ import TeamClip from './TeamClip';
 import { SocialLink } from './Social';
 import Illo from './Illo';
 import { ILLOS } from '@/lib/illustrations';
-import { PACKAGES, PACKAGE_INCLUDES, PROOF, TESTIMONIALS, CREW, OWNERS, PHONES, WEEKDAY_OFFER, wa, bookHref } from '@/lib/site';
+import { PACKAGES, PACKAGE_INCLUDES, PROOF, TESTIMONIALS, CREW, OWNERS, PHONES, WEEKDAY_OFFER, PEAK, isPeak, wa, bookHref } from '@/lib/site';
 
 // Picks a painted icon for a list item from its words; falls back to a painted tick.
 const ILLO_RULES = [
@@ -55,7 +55,12 @@ export function Card({ label, title, price, unit = '/ guest', ticks, href, btn, 
 
 const PKG_FIG = { 3: 'man', 5: 'woman', 7: 'man', 10: 'woman' };
 export function PackageCards() {
+  const peak = isPeak();
   return (
+    <>
+    {peak
+      ? <p className="peak-note"><b>Peak season prices</b> · {PEAK.when} · daily veg brunch included</p>
+      : <p className="peak-note">Peak season ({PEAK.when}): packages from {'₹' + PEAK.package.camp[3].toLocaleString('en-IN')}. <Link href="/packages#peak">See peak prices</Link></p>}
     <div className="cards-4 pkg-cards">
       {PACKAGES.map((p) => (
         <article className={`card pkg${p.primary ? ' pkg-hot' : ''} reveal`} key={p.days}>
@@ -67,14 +72,15 @@ export function PackageCards() {
           <svg className="pkg-wave" viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M-50 6 q12.5 -6 25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0" /></svg>
           <h3>{p.title}</h3>
           <div className="price-pair">
-            <div><span>Camping</span><b>{p.camp}</b></div>
-            <div><span>AC hostel</span><b>{p.ac}</b></div>
+            <div><span>Camping</span><b>{peak ? p.peakCamp : p.camp}</b></div>
+            <div><span>AC hostel</span><b>{peak ? p.peakAc : p.ac}</b></div>
           </div>
           <p className="small pkg-note">Per person · stay + daily surf lessons</p>
-          <a className={`btn ${p.primary ? 'btn-primary' : 'btn-secondary'}`} href={bookHref(`Hi Mulki Surf Brothers! I'd like to book the ${p.days}-day Stay & Surf package.`)} target="_blank" rel="noopener">Choose {p.days} days</a>
+          <a className={`btn ${p.primary ? 'btn-primary' : 'btn-secondary'}`} href={bookHref(`Hi Surf Brothers! I'd like to book the ${p.days}-day Stay & Surf package.`)} target="_blank" rel="noopener">Choose {p.days} days</a>
         </article>
       ))}
     </div>
+    </>
   );
 }
 
@@ -149,7 +155,7 @@ function Face({ c, size = 'md' }) {
 function CrewCard({ c }) {
   return (
     <article className="crew" key={c.name}>
-      <div className="crew-clip"><TeamClip clip={c.clip} label={`${c.name} at Mulki Surf Brothers`} /></div>
+      <div className="crew-clip"><TeamClip clip={c.clip} label={`${c.name} at Surf Brothers`} /></div>
       <div className="crew-body">
         <div className="crew-id"><Face c={c} /><div><h3>{c.name}</h3><p className="role">{c.role}</p></div></div>
         <p>{c.bio}</p>
@@ -220,7 +226,7 @@ export function BookingBand({ title = <>Ready for your<br />first wave?</>, href
         <p className="lead">Tell us your dates and how many of you are coming, and we’ll sort the rest.</p>
         <div className="btn-row">
           <a className="btn btn-primary" href={href} target="_blank" rel="noopener">{btn}</a>
-          <a className="btn btn-ghost" href={wa("Hi Mulki Surf Brothers! I have a question before booking.")}>Ask us a question</a>
+          <a className="btn btn-ghost" href={wa("Hi Surf Brothers! I have a question before booking.")}>Ask us a question</a>
         </div>
         <p className="small" style={{ marginTop: '1rem', marginBottom: '2rem', opacity: 0.85 }}>Check in Monday to Thursday: ₹{WEEKDAY_OFFER.toLocaleString('en-IN')} off your Stay &amp; Surf booking</p>
       </div>
@@ -256,7 +262,7 @@ export function WaveSection({ bg, n = 0, children, ...rest }) {
 // Painted Warli frieze of everyday Mulki life, framed by zigzag borders like a village wall.
 export function FriezeBand({ edge = 'var(--sb-offwhite)', edgeBottom }) {
   return (
-    <section className="frieze-band" aria-label="Life at Mulki Surf Brothers, painted Warli style">
+    <section className="frieze-band" aria-label="Life at Surf Brothers, painted Warli style">
       <Zigzag color={edge} />
       <AutoScroll className="frieze-scroll" speed={0.3}><WarliFrieze tone="dark" /></AutoScroll>
       <Zigzag color={edgeBottom || edge} flip />

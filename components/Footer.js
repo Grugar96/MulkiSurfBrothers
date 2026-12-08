@@ -12,7 +12,7 @@ export default function Footer() {
         <div className="wrap">
           <div className="footer-grid">
             <div>
-              <img className="footer-logo" src="/img/logo-mark.png" alt="Mulki Surf Brothers logo" width="128" height="125" loading="lazy" />
+              <img className="footer-logo" src="/img/logo-mark.png" alt="Surf Brothers logo" width="128" height="125" loading="lazy" />
               <p className="small" style={{ color: 'rgba(245,243,236,.75)' }}>Surf lessons, riverside stays and good people in Mulki, Karnataka.</p>
               <SocialRow size={42} className="footer-social" />
             </div>
@@ -23,7 +23,7 @@ export default function Footer() {
             <div>
               <h4>Talk to us</h4>
               <ul className="small">
-                <li><SocialLink kind="whatsapp" href={wa('Hi Mulki Surf Brothers!')}>WhatsApp {PHONE_LABEL}</SocialLink></li>
+                <li><SocialLink kind="whatsapp" href={wa('Hi Surf Brothers!')}>WhatsApp {PHONE_LABEL}</SocialLink></li>
                 {PHONES.map(([n, l]) => <li key={n}><SocialLink kind="call" href={`tel:+${n}`}>Call {l}</SocialLink></li>)}
                 {/* placeholder: confirm this inbox exists */}
                 <li><SocialLink kind="email" href={`mailto:${EMAIL.value}`}>{EMAIL.value}</SocialLink></li>
@@ -36,13 +36,13 @@ export default function Footer() {
             </div>
           </div>
           <div className="footer-bottom">
-            <span>© {new Date().getFullYear()} Mulki Surf Brothers</span>
+            <span>© {new Date().getFullYear()} Surf Brothers</span>
             <span className="art-line">Illustrations inspired by the wall art of <a href="/about#art-title">Shree Varahi Art, Hejamadi</a></span>
             <span className="footer-tag"><Shaka tone="dark" size={34} title="Shaka" />{TAGLINE}</span>
           </div>
         </div>
       </footer>
-      <a className="wa-float" href={wa('Hi Mulki Surf Brothers! I have a question.')} aria-label="Chat on WhatsApp">
+      <a className="wa-float" href={wa('Hi Surf Brothers! I have a question.')} aria-label="Chat on WhatsApp">
         <SocialIcon kind="whatsapp" size={58} />
       </a>
     </>

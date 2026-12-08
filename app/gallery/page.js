@@ -4,7 +4,7 @@ import { PageHero, WaveSection, BookingBand } from '@/components/Sections';
 import GalleryGrid from '@/components/GalleryGrid';
 import { INSTAGRAM, INSTAGRAM_HANDLE } from '@/lib/site';
 
-export const metadata = { title: 'Gallery', description: 'Photos from Mulki Surf Brothers: surf sessions, the riverside hostel, kayaking and crew days out.' };
+export const metadata = { title: 'Gallery', description: 'Photos from Surf Brothers: surf sessions, the riverside hostel, kayaking and crew days out.' };
 
 export default function Gallery() {
   return (

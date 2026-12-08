@@ -16,7 +16,7 @@ export default function BookRedirect() {
         <a className="btn btn-primary" href={bookHref()} target="_blank" rel="noopener">{BOOKING_URL ? 'Open booking' : 'Message us on WhatsApp'}</a>
         <a className="btn btn-secondary" href={`tel:+${PHONES[0][0]}`}>Call {PHONES[0][1]}</a>
       </div>
-      {!BOOKING_URL && <p className="small">Prefer to ask first? <a href={wa('Hi Mulki Surf Brothers! I have a question before booking.')} target="_blank" rel="noopener">Ask us anything</a>.</p>}
+      {!BOOKING_URL && <p className="small">Prefer to ask first? <a href={wa('Hi Surf Brothers! I have a question before booking.')} target="_blank" rel="noopener">Ask us anything</a>.</p>}
     </div>
   );
 }

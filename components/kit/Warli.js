@@ -1,4 +1,4 @@
-// Mulki Surf Brothers — figures in the Mulki mural style (inspired by the wall art of Shree Varahi Art,
+// Surf Brothers — figures in the Mulki mural style (inspired by the wall art of Shree Varahi Art,
 // Hejamadi): line paint, ringed necks, bowl tops or shirts, balloon dhotis, pointed hands and feet.
 // tone="light" = charcoal paint for light backgrounds, tone="dark" = off-white paint for blue/dark bands and footage.
 // Only the figures move (gentle loops); water and ground lines stay still.

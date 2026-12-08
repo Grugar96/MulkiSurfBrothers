@@ -32,8 +32,8 @@ export default function Header() {
       <a className="skip" href="#main">Skip to content</a>
       <header className={`site-header${scrolled ? ' scrolled' : ''}`}>
         <div className="wrap">
-          <Link className="brand" href="/" aria-label="Mulki Surf Brothers home">
-            <img src="/img/logo-mark.png" alt="Mulki Surf Brothers" width="96" height="94" />
+          <Link className="brand" href="/" aria-label="Surf Brothers home">
+            <img src="/img/logo-mark.png" alt="Surf Brothers" width="96" height="94" />
           </Link>
           <nav className="nav" aria-label="Main">{links}</nav>
           <a className="btn btn-primary header-cta" href={bookHref()} target="_blank" rel="noopener">Book</a>

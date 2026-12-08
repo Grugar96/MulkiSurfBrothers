@@ -24,7 +24,7 @@ export default function SurfTicket({ status, bookingRef, title, who, guests, che
   const [copied, setCopied] = useState(false);
   const paid = status === 'paid';
   const range = `${fmt(checkIn, { day: 'numeric', month: 'short' })} – ${fmt(checkOut, { day: 'numeric', month: 'short', year: 'numeric' })}`;
-  const shareText = `I'm going surfing in Mulki! ${title} with Mulki Surf Brothers, ${range}. Come along:`;
+  const shareText = `I'm going surfing in Mulki! ${title} with Surf Brothers, ${range}. Come along:`;
 
   const share = async () => {
     if (navigator.share) { try { await navigator.share({ title: 'My Mulki surf trip', text: shareText, url: SITE }); } catch (e) { /* closed */ } return; }
@@ -34,10 +34,10 @@ export default function SurfTicket({ status, bookingRef, title, who, guests, che
     try { await navigator.clipboard.writeText(`${title} · ${range} · ${guests} ${guests > 1 ? 'guests' : 'guest'} · Booking ${bookingRef}`); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch (e) { /* ignore */ }
   };
   const calendar = () => {
-    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Mulki Surf Brothers//Booking//EN', 'BEGIN:VEVENT',
+    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Surf Brothers//Booking//EN', 'BEGIN:VEVENT',
       `UID:${bookingRef}@mulkisurfbrothers`, `DTSTART;VALUE=DATE:${icsDate(checkIn)}`, `DTEND;VALUE=DATE:${icsDate(new Date(checkOut.getFullYear(), checkOut.getMonth(), checkOut.getDate() + 1))}`,
-      `SUMMARY:Surf trip · Mulki Surf Brothers (${bookingRef})`, `DESCRIPTION:${title}\\, ${guests} ${guests > 1 ? 'guests' : 'guest'}. Questions? WhatsApp +91 99721 58288`,
-      'LOCATION:Mulki Surf Brothers\\, Bappanadu\\, Mulki\\, Karnataka 574154', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+      `SUMMARY:Surf trip · Surf Brothers (${bookingRef})`, `DESCRIPTION:${title}\\, ${guests} ${guests > 1 ? 'guests' : 'guest'}. Questions? WhatsApp +91 99721 58288`,
+      'LOCATION:Surf Brothers\\, Bappanadu\\, Mulki\\, Karnataka 574154', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
     const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
     const a = document.createElement('a'); a.href = url; a.download = `surf-trip-${bookingRef}.ics`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
@@ -55,7 +55,7 @@ export default function SurfTicket({ status, bookingRef, title, who, guests, che
       <article className={`tk ${paid ? 'is-paid' : 'is-pending'}`} aria-label="Your surf ticket">
         <div className="tk-top">
           <img src="/img/logo-mark.png" alt="" width="54" height="54" className="tk-logo" />
-          <div><p className="tk-brand">Mulki Surf Brothers</p><p className="tk-kind">Surf pass · {title}</p></div>
+          <div><p className="tk-brand">Surf Brothers</p><p className="tk-kind">Surf pass · {title}</p></div>
           <span className={`tk-stamp ${paid ? 'paid' : 'held'}`}>{paid ? 'Paid' : 'Held'}</span>
           <svg className="tk-wave" viewBox="0 0 400 18" preserveAspectRatio="none" aria-hidden="true"><path d="M0 9 Q25 0 50 9 T100 9 T150 9 T200 9 T250 9 T300 9 T350 9 T400 9 V18 H0Z" /></svg>
         </div>

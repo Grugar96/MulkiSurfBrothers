@@ -1,4 +1,4 @@
-/* Mulki Surf Brothers — web styles v1.1
+/* Surf Brothers — web styles v1.1
    VOICE  friend who knows the spot: loud on story sections, calm on booking
    IDEA   a bold coastal magazine with scrapbook photos and wavy section edges
    COLOUR off-white canvas, ocean/deep-ocean/lime/charcoal bands, one gold moment
@@ -2077,3 +2077,9 @@ html:not(.kbd) :focus-visible { outline: none; }
 .sc-star { width: clamp(52px, 5vw, 72px); height: auto; fill: var(--sb-offwhite); margin-bottom: .5rem; }
 .sc-lime2 .sc-icon { --c1: #231F20 !important; --c2: #231F20 !important; --c3: #231F20 !important; --ln: #231F20; }
 @media (max-width: 700px) { .sc-star { width: 44px; margin-bottom: .3rem; } .sc-lime2 .sc-icon { width: 64px; } }
+/* Peak season */
+.peak-note { margin: 0 0 1rem; font-size: .95rem; color: var(--sb-charcoal); }
+.peak-note b { background: var(--sb-lime); padding: 2px 8px; border-radius: 6px; }
+.peak-note a { color: var(--sb-ocean-deep); text-decoration: underline; text-underline-offset: 3px; }
+.peak-table { margin-top: 1.6rem; }
+.peak-table caption { text-align: left; font: 600 1.35rem/1.1 var(--font-hand); color: var(--sb-ocean-deep); padding-bottom: .5rem; }

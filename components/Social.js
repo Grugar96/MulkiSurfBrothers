@@ -72,7 +72,7 @@ export function ContactNumbers({ tone = 'dark' }) {
         <li key={n}>
           <span className="num">{l}</span>
           <a href={`tel:+${n}`} aria-label={`Call ${l}`}><SocialIcon kind="call" size={40} /></a>
-          <a href={wa("Hi Mulki Surf Brothers! I'd like to book.", n)} aria-label={`WhatsApp ${l}`}><SocialIcon kind="whatsapp" size={40} /></a>
+          <a href={wa("Hi Surf Brothers! I'd like to book.", n)} aria-label={`WhatsApp ${l}`}><SocialIcon kind="whatsapp" size={40} /></a>
         </li>
       ))}
     </ul>
@@ -81,7 +81,7 @@ export function ContactNumbers({ tone = 'dark' }) {
 
 export function SocialRow({ size = 44, className = '' }) {
   const items = [
-    ['whatsapp', wa('Hi Mulki Surf Brothers!'), 'WhatsApp us'],
+    ['whatsapp', wa('Hi Surf Brothers!'), 'WhatsApp us'],
     ['instagram', INSTAGRAM, `Instagram ${INSTAGRAM_HANDLE}`],
     ['call', `tel:+${PHONES[0][0]}`, `Call ${PHONES[0][1]}`],
     ['maps', MAPS, 'Find us on Google Maps'],

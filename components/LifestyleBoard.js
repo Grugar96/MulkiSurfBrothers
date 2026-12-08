@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { LB_VIEWBOX, LB_ROT, LB_ITEMS, LB_FILLERS } from '@/lib/lifestyleBoard';
 import { ILLOS, ILLO_FILLERS } from '@/lib/illustrations';
 
-// "More than a pop-up": a surfboard made only of illustrations of life at Mulki Surf Brothers.
+// "More than a pop-up": a surfboard made only of illustrations of life at Surf Brothers.
 // When it scrolls into view the moments pop in one by one, then the small shells, stars and dots fill the gaps.
 // After popping in, each moment keeps a small in-place loop (flame flickers, steam rises, the pop-up surfer springs up).
 // Hover or tap a moment to see its name.
@@ -22,7 +22,7 @@ export default function LifestyleBoard({ paper = 'var(--sb-offwhite)', className
   const mainsEnd = LB_ITEMS.length * STEP;
   return (
     <figure ref={ref} className={`lb${on ? ' in' : ''} ${className}`} style={{ '--lb-paper': paper }}>
-      <svg viewBox={LB_VIEWBOX} role="img" aria-label={`A surfboard made of life at Mulki Surf Brothers: ${LB_ITEMS.map((i) => ILLOS[i.n].l.toLowerCase()).join(', ')}`}>
+      <svg viewBox={LB_VIEWBOX} role="img" aria-label={`A surfboard made of life at Surf Brothers: ${LB_ITEMS.map((i) => ILLOS[i.n].l.toLowerCase()).join(', ')}`}>
         <g transform={`rotate(${LB_ROT})`}>
           {LB_FILLERS.map((f, k) => (
             <g key={'f' + k} className={`lb-fill${f.b ? ' band' : ''}`} style={{ '--d': `${mainsEnd * 0.35 + (k % 40) * 22}ms`, '--c1': ILLO_FILLERS[f.n].c }}>

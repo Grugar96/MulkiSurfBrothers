@@ -1,6 +1,6 @@
-# Mulki Surf Brothers — website
+# Surf Brothers — website
 
-Next.js (App Router) site for Mulki Surf Brothers, a surf school and riverside hostel in Mulki, Karnataka. Built to the **Website Brand Guide v1.1** and the **Website Redesign Brief**, using real Surf Brothers photos and video.
+Next.js (App Router) site for Surf Brothers, a surf school and riverside hostel in Mulki, Karnataka. Built to the **Website Brand Guide v1.1** and the **Website Redesign Brief**, using real Surf Brothers photos and video.
 
 ## Run locally
 

@@ -6,7 +6,7 @@ Coordinates are approximate, so drag each pin to the right spot once.
 
 ## Make the shared map (5 minutes, with the Surf Brothers Google account)
 1. Open https://www.google.com/maps/d/ (Google My Maps) and click **Create a new map**.
-2. Name it "Mulki Surf Brothers: Mangaluru to Udupi".
+2. Name it "Surf Brothers: Mangaluru to Udupi".
 3. In the first layer click **Import**, upload the .kml file.
 4. Check the pins (drag any that are off), pick icons and colours if you like.
 5. **Share** → turn on "Anyone with the link can view" → copy the link.

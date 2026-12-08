@@ -11,9 +11,9 @@ const caveat = Caveat({ subsets: ['latin'], weight: ['600'], variable: '--font-c
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: 'Mulki Surf Brothers — Surf school & riverside stay in Mulki', template: '%s — Mulki Surf Brothers' },
+  title: { default: 'Surf Brothers — Surf school & riverside stay in Mulki', template: '%s — Surf Brothers' },
   description: 'Learn to surf in Mulki, Karnataka. Beginner surf lessons, camping and an AC hostel by the Shambhavi river, kayaking and a crew that feels like family.',
-  openGraph: { title: 'Mulki Surf Brothers — Stay • Surf • Belong', description: 'Surf lessons, riverside stays and good people in Mulki, Karnataka.', images: ['/img/sunset-board.jpg'], type: 'website' },
+  openGraph: { title: 'Surf Brothers — Stay • Surf • Belong', description: 'Surf lessons, riverside stays and good people in Mulki, Karnataka.', images: ['/img/sunset-board.jpg'], type: 'website' },
 };
 
 export const viewport = { themeColor: '#3B96B5' };

@@ -199,7 +199,7 @@ export default function BookingFlow() {
   const setF = (k, v) => setForm((f) => ({ ...f, [k]: v }));
 
   const summaryText = [
-    'Hi Mulki Surf Brothers! Booking request:',
+    'Hi Surf Brothers! Booking request:',
     type === 'stay' ? `${ROOMS[room].short} · ${days}D/${days - 1}N` : surfMode === 'group' ? `Group lessons · ${surfDays} days` : `Private lessons · ${sessions} sessions`,
     start ? `From ${fmt(start)} · ${guests} guest${guests > 1 ? 's' : ''}` : '',
     ...lines.slice(1).map(([k]) => k),
