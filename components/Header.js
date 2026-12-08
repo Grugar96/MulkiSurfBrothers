@@ -46,7 +46,7 @@ export default function Header() {
         onKeyDown={(e) => { if (e.key === 'Escape') { setOpen(false); menuBtn.current?.focus(); } }}>
         <button ref={closeBtn} className="close" type="button" aria-label="Close menu" onClick={() => { setOpen(false); menuBtn.current?.focus(); }}>×</button>
         <nav aria-label="Mobile"><Link href="/" aria-current={pathname === "/" ? "page" : undefined}>Home</Link>{links}</nav>
-        <a className="btn btn-primary" href={bookHref()} target="_blank" rel="noopener">Plan your stay</a>
+        <a className="btn btn-primary" href={bookHref()} target="_blank" rel="noopener">Come find your wave</a>
       </div>
     </>
   );
