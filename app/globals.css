@@ -2099,3 +2099,34 @@ html:not(.kbd) :focus-visible { outline: none; }
 .pkg-cards { margin-top: 0; }
 .peak-note { margin-bottom: 1.8rem; }
 .hero-immersive .lead { max-width: 40ch; }
+
+/* Stay hero: our place on the backwater */
+.stay-hero { padding-bottom: 0; overflow: hidden; }
+.stay-hero .lead { max-width: 46ch; }
+.stay-scene { margin-top: clamp(1.5rem, 3vw, 2.5rem); line-height: 0; }
+.stay-scene svg { display: block; width: 100%; height: clamp(220px, 21vw, 400px); }
+.ss-palm { animation: ssSway 7s ease-in-out infinite alternate; }
+@keyframes ssSway { from { transform: rotate(-1.6deg); } to { transform: rotate(1.6deg); } }
+.ss-flock { animation: ssFly 46s linear -12s infinite; }
+@keyframes ssFly { from { transform: translateX(-520px); } to { transform: translateX(1500px); } }
+.ss-wing { animation: ssFlap .9s ease-in-out infinite alternate; }
+@keyframes ssFlap { to { transform: scaleY(.45); } }
+.ss-ripples { animation: ssDrift 9s ease-in-out infinite alternate; }
+@keyframes ssDrift { to { transform: translateX(-34px); } }
+.ss-glint { animation: ssGlint 4s ease-in-out infinite alternate; }
+@keyframes ssGlint { from { opacity: .55; } to { opacity: 1; } }
+.ss-window { animation: ssWin 5s ease-in-out infinite alternate; }
+@keyframes ssWin { 0%, 60% { opacity: 1; } 100% { opacity: .55; } }
+.ss-kayak { animation: ssKayak 60s linear -24s infinite; }
+@keyframes ssKayak { from { transform: translate(-120px, 446px); } to { transform: translate(1700px, 446px); } }
+.ss-bob { animation: ssBob 2.6s ease-in-out infinite alternate; }
+@keyframes ssBob { to { transform: translateY(3px) rotate(-1deg); } }
+.ss-paddle { animation: ssPaddle 1.8s ease-in-out infinite alternate; }
+@keyframes ssPaddle { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
+.ss-fly { animation: ssTwinkle 3.2s ease-in-out infinite alternate; }
+@keyframes ssTwinkle { from { opacity: .15; } to { opacity: .95; } }
+@media (prefers-reduced-motion: reduce) {
+  .stay-scene * { animation: none !important; }
+  .ss-kayak { transform: translate(420px, 446px); }
+  .ss-flock { transform: translateX(240px); }
+}

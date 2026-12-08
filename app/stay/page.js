@@ -1,7 +1,8 @@
 import Wavy from '@/components/Wavy';
 import Link from 'next/link';
 import { WarliPalm } from '@/components/kit/Warli';
-import { PageHero, WaveSection, BookingBand, Ticks, PackageIncludes } from '@/components/Sections';
+import StayScene from '@/components/StayScene';
+import { WaveSection, BookingBand, Ticks, PackageIncludes } from '@/components/Sections';
 import { ROOMS, PACKAGE_DAYS, PACKAGE_PRICE, MEALS, PEAK, bookHref } from '@/lib/site';
 
 export const metadata = { title: 'Stay', description: 'Camping and AC hostel rooms by the backwaters in Mulki, booked as Stay & Surf packages from ₹8,000 per person.' };
@@ -11,9 +12,14 @@ const inr = (n) => '₹' + n.toLocaleString('en-IN');
 export default function Stay() {
   return (
     <>
-      <PageHero band="band-deep" label="Stay by the backwaters" lines={['Sleep by', 'the river.']} doodle="camp"
-        lead="Two ways to stay: a tent under the palms or an AC room in the hostel. Both come with a surf lesson every day."
-        img="/img/board-hostel.jpg" alt="A painted surfboard at the hostel entrance" />
+      <section className="page-hero band-deep stay-hero">
+        <div className="wrap">
+          <div className="band-head"><Wavy as="p" className="label eyebrow" style={{ margin: 0 }}>{"Stay by the backwaters"}</Wavy></div>
+          <h1 className="poster"><span><i>Sleep by</i></span><span><i>the river.</i></span></h1>
+          <p className="lead">Tucked away among palms and mangroves on the Shambhavi backwater, a short walk from the sea. Two ways to stay: a tent under the palms or an AC room in the hostel. Both come with a surf lesson every day.</p>
+        </div>
+        <StayScene />
+      </section>
       <WaveSection bg="--sb-offwhite" n={0}>
         <div className="section-head" style={{ marginTop: '3rem' }}><div><Wavy as="p" className="label eyebrow">{"Two ways to stay"}</Wavy><h2>Pick your room</h2></div></div>
         <div className="cards-3" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))' }}>
