@@ -11,7 +11,7 @@ import Happenings from '@/components/Happenings';
 import MulkiMap from '@/components/MulkiMap';
 import HandLine from '@/components/HandLine';
 import WaveAnim from '@/components/WaveAnim';
-import { PackageCards, Testimonials, CrewGrid, Faq, BookingBand, FriezeBand } from '@/components/Sections';
+import { PackageCards, Testimonials, CrewGrid, Faq, BookingBand } from '@/components/Sections';
 import AutoScroll from '@/components/AutoScroll';
 import Illo from '@/components/Illo';
 import { WarliSurfer, WarliPalm, WarliKayaker, WarliSkater } from '@/components/kit/Warli';
@@ -115,8 +115,7 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* 7 MAP, opened by the painted frieze */}
-      <FriezeBand edgeBottom="var(--sb-white)" />
+      {/* 7 MAP */}
       <section className="section map-section" id="mulki">
         <MulkiMap photos={photos} />
       </section>

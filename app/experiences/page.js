@@ -1,7 +1,7 @@
 import { SocialIcon } from '@/components/Social';
 import Wavy from '@/components/Wavy';
 import Illo from '@/components/Illo';
-import { PageHero, WaveSection, BookingBand, FriezeBand } from '@/components/Sections';
+import { PageHero, WaveSection, BookingBand } from '@/components/Sections';
 import GalleryGrid from '@/components/GalleryGrid';
 import RegionMap from '@/components/RegionMap';
 import { getPlacePhotos } from '@/lib/feeds';
@@ -57,7 +57,6 @@ export default async function Experiences() {
           ))}
         </div>
       </WaveSection>
-      <FriezeBand edgeBottom="var(--sb-white)" />
       <section className="section map-section" id="mulki" style={{ background: 'var(--sb-white)' }}>
         <div className="wrap section-head"><div><Wavy as="p" className="label eyebrow">{"discover mulki"}</Wavy><h2>A coastal town with its own rhythm</h2>
           <p className="muted">Quiet backwaters, long beaches, temples, Udupi food and coastal traditions. Take the road less travelled and meet the locals.</p></div></div>
