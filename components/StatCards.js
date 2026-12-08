@@ -67,16 +67,29 @@ function Clip({ src, poster, label }) {
 
 const START = 988, END = 1000, RIDE = 2200;
 
+// The page is first sent with the real numbers in place (for search engines, link previews and slow
+// phones); once the page is running, the digits drop to zero and count up when the card scrolls into view.
+function useMounted() {
+  const [m, setM] = useState(false);
+  useEffect(() => setM(true), []);
+  return m;
+}
+
 function Card({ className, children }) {
   const ref = useRef(null);
   const seen = useInView(ref);
-  return <article ref={ref} className={`stat-card ${className}${seen ? ' in' : ''}`}>{children(seen)}</article>;
+  const mounted = useMounted();
+  const on = seen || !mounted;
+  return <article ref={ref} className={`stat-card ${className}${on ? ' in' : ''}`}>{children(on)}</article>;
 }
 
 function CountCard({ label }) {
   const ref = useRef(null);
   const run = useInView(ref);
-  const [n, setN] = useState(START);
+  const [n, setN] = useState(END);
+  useEffect(() => {
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) setN(START);
+  }, []);
   useEffect(() => {
     if (!run) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setN(END); return; }

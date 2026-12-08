@@ -264,6 +264,7 @@ export function FriezeBand({ edge = 'var(--sb-offwhite)', edgeBottom }) {
     <section className="frieze-band" aria-label="Life at Surf Brothers, painted Warli style">
       <Zigzag color={edge} />
       <AutoScroll className="frieze-scroll" speed={0.3}><WarliFrieze tone="dark" /></AutoScroll>
+      <p className="frieze-credit">Our drawings follow the wall art of Shree Varahi Art, Hejamadi. <Link href="/about#art">Their story</Link></p>
       <Zigzag color={edgeBottom || edge} flip />
     </section>
   );

@@ -40,10 +40,10 @@ export default async function Home() {
         <HeroFilm />
         <div className="hero-shade" aria-hidden="true" />
         <div className="wrap hero-over">
-          <p className="label">Mulki, Karnataka · surf school &amp; riverside stay</p>
+          <p className="label">Beginner surf school &amp; riverside stay · Mulki, Karnataka</p>
           <h1 className="poster" id="hero-title"><span><i>Stay.</i></span><span><i>Surf.</i></span><span className="out"><i>Belong.<svg className="hero-brush" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 16C60 6 140 4 200 9S280 17 296 10" /></svg></i></span></h1>
           <span className="hero-stamp" aria-hidden="true">since 2025 · Mulki</span>
-          <p className="lead">Surf lessons in the morning, the river in the afternoon, a bonfire at night. Most people who come here have never stood on a board.</p>
+          <p className="lead">Never surfed? Neither had most of our guests. You learn on a gentle, sandy beach with a coach beside you, then spend afternoons on the river and nights around the bonfire.</p>
           <div className="hero-book"><a className="btn btn-primary" href={bookHref()} target="_blank" rel="noopener">Book your stay</a><a className="btn btn-ghost" href={wa("Hi Surf Brothers! I have a question.")} target="_blank" rel="noopener">Ask us anything</a></div>
         </div>
         <a className="hero-scroll" href="#after-hero" aria-label="Scroll down"><span /></a>
@@ -59,8 +59,8 @@ export default async function Home() {
         <div className="wrap">
           <div className="section-head">
             <div>
-              <p className="intro-big">A surf school, a riverside hostel and a crew that feels like{' '}
-                <u>family.<svg className="draw" viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 14c30-8 70-10 110-6s60 4 84-2" /></svg></u></p>
+              <p className="intro-big">A surf school, a riverside hostel and a crew our guests say feels like{' '}
+                <u>home.<svg className="draw" viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 14c30-8 70-10 110-6s60 4 84-2" /></svg></u></p>
               <h2 id="do-title" className="sr-only">What you can do here</h2>
             </div>
             <HandLine text="Find your flow" />
@@ -101,7 +101,7 @@ export default async function Home() {
             <Link className="link-arrow" href="/packages">Compare all options</Link>
           </div>
           <PackageCards />
-          <p className="fineprint">Arrive Monday to Thursday and get ₹1,000 off your booking, subject to availability. Add daily meals (veg ₹300 / non-veg ₹400) when you book.</p>
+          <p className="fineprint"><b>Working remotely?</b> Check in Monday to Thursday and get ₹1,000 off with code WEEKDAY1000 (not in peak season, subject to availability). Surf before your first call. Add daily meals (veg ₹300 / non-veg ₹400) when you book.</p>
         </div>
       </section>
 

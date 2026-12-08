@@ -36,7 +36,7 @@ export default function About() {
           <LifestyleBoard />
         </div>
       </section>
-      <section className="section art-credit" aria-labelledby="art-title">
+      <section className="section art-credit" id="art" aria-labelledby="art-title">
         <div className="wrap two-col">
           <div className="art-photos reveal">
             <img className="art-main" src="/img/art/varahi-dancers.jpg" alt="White dancers painted on a laterite-red wall by Shree Varahi Art, Hejamadi" width="1400" height="1050" loading="lazy" />

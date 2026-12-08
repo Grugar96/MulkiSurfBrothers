@@ -2130,3 +2130,7 @@ html:not(.kbd) :focus-visible { outline: none; }
   .ss-kayak { transform: translate(420px, 446px); }
   .ss-flock { transform: translateX(240px); }
 }
+.how-decide { margin-top: 1.6rem; max-width: 62ch; }
+.how-decide a { color: var(--sb-ocean-deep); text-decoration: underline; text-underline-offset: 3px; }
+.frieze-credit { margin: 0; padding: .6rem var(--gutter, 1rem) .2rem; text-align: center; font-size: .85rem; color: var(--sb-offwhite); opacity: .9; }
+.frieze-credit a { color: var(--sb-lime); text-decoration: underline; text-underline-offset: 3px; }

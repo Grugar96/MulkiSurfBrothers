@@ -4,7 +4,7 @@ import Link from 'next/link';
 import Wave from '@/components/Wave';
 import Doodle from '@/components/Doodle';
 import { PageHero, WaveSection, Ticks, BookingBand } from '@/components/Sections';
-import { wa, SURF_BUNDLES, PRIVATE_SESSION, SURF_INCLUDES, POLICY, PEAK, bookHref } from '@/lib/site';
+import { wa, SURF_BUNDLES, PRIVATE_SESSION, SURF_INCLUDES, POLICY, PEAK, SURF_REPORT_URL, bookHref } from '@/lib/site';
 
 export const metadata = { title: 'Surf lessons', description: 'Beginner surf lessons in Mulki, Karnataka: 2-hour group sessions from ₹2,000, 3 to 10-day bundles and private 1:1 training.' };
 
@@ -37,6 +37,7 @@ export default function SurfLessons() {
             <div className="reveal"><b>ISA</b>Certified coaches</div>
             <div className="reveal"><b>CPR</b>Rescue &amp; first-aid trained</div>
           </div>
+          <p className="how-decide"><b>How we decide each morning:</b> we read the <a href={SURF_REPORT_URL} target="_blank" rel="noopener">Surfline forecast for Mulki</a> the evening before, then walk down to the beach and look at the water ourselves before anyone goes in. If it isn’t safe, we don’t go in.</p>
         </div>
       </section>
 
