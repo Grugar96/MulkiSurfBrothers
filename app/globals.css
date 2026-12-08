@@ -2153,3 +2153,6 @@ html:not(.kbd) :focus-visible { outline: none; }
 .xp-body h3 { margin: 0; }
 .xp-body p { margin: 0; }
 .xp-price { margin-top: auto !important; padding-top: .5rem; font-weight: 700; }
+/* Swipe rows on touch screens: snap to each card, first card fully in view */
+.as-touch { scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter, 16px); -webkit-overflow-scrolling: touch; }
+.as-touch > * { scroll-snap-align: start; }
