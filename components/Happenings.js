@@ -42,7 +42,7 @@ export default function Happenings() {
               <li key={cap} className={`hp-print ${size}`} style={{ '--x': `${x}%`, '--y': `${y}%`, '--r': `${r}deg` }}>
                 <figure>
                   <img src={`/img/${img}`} alt={alt} loading="lazy" />
-                  {ill && <span className="hp-illo"><Illo name={ill} /></span>}
+                  
                   <figcaption><span className="hp-time">{time}</span><span>{cap}</span></figcaption>
                 </figure>
               </li>

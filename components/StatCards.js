@@ -1,8 +1,6 @@
 'use client';
 import Wavy from './Wavy';
 import { useEffect, useRef, useState } from 'react';
-import Illo from './Illo';
-import { Rider, LineWave } from './RideWave';
 import { PROOF } from '@/lib/site';
 
 // Dawn-Patrol-style number cards. Digits roll like an odometer; on the video card the ring fills once
@@ -91,10 +89,6 @@ function CountCard({ label }) {
         <b className="sc-num" aria-label={`${END}+ ${label}`}>
           <Roll value={n} stagger={0} forward />{done && <span className="roll-ch" aria-hidden="true">+</span>}
         </b>
-        <div className="sc-ring" aria-hidden="true">
-          <svg viewBox="0 0 100 100"><circle className="sc-track" cx="50" cy="50" r="46" /><circle key={n} className="sc-fill" cx="50" cy="50" r="46" pathLength="100" /></svg>
-          <div className="sc-ride"><LineWave base={80} amp={5} len={300} /><Rider className="sc-travel" /></div>
-        </div>
         <span>{label}</span>
       </div>
     </article>
@@ -107,7 +101,6 @@ export default function StatCards() {
     <section className="stat-cards" aria-label="Surf Brothers in numbers">
       <div className="wrap stat-grid">
         <Card className="sc-ocean">{(on) => (<>
-          <Illo name="crash" className="sc-icon" />
           <Roll value={rating.value} run={on} /><span>{rating.label}</span>
         </>)}</Card>
         <Card className="sc-video">{() => (<>
@@ -115,7 +108,6 @@ export default function StatCards() {
           <Wavy className="sc-tag hand">pop-up drills</Wavy>
         </>)}</Card>
         <Card className="sc-lime2">{(on) => (<>
-          <Illo name="meet" className="sc-icon" />
           <Roll value={ratio.value} run={on} /><span>Max students per ISA-certified coach</span>
         </>)}</Card>
         <CountCard label={students.label} />

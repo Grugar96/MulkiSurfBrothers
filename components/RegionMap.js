@@ -83,7 +83,6 @@ export default function RegionMap() {
         <AutoScroll className="explore-row" speed={0.25} key={cat}>
             {list.map((p) => (
               <article className={`explore-card c-${p.cat}${sel === p.name ? ' sel' : ''}`} key={p.name} data-place={p.name} onMouseEnter={() => setHot(p.name)} onMouseLeave={() => setHot(null)}>
-                <Illo name={p.i} size={54} />
                 <p className="explore-d">{p.d} · {p.km} km · {DIR[p.dir]}</p>
                 <h4>{p.name}</h4>
                 <p>{p.text}</p>

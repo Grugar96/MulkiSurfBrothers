@@ -41,7 +41,7 @@ export default function Packages() {
           </div>
           <div className="reveal">
             <div className="offer-box">
-              <span className="badge-icon" style={{ background: 'var(--sb-offwhite)' }}><Illo name="shine" /></span>
+              
               <div><h3>Surf into savings</h3><ul>{POLICY.offer.map((x) => <li key={x}>{x}</li>)}</ul></div>
             </div>
             <p className="label" style={{ marginTop: '1.75rem' }}>Booking information</p>
@@ -64,7 +64,7 @@ export default function Packages() {
               <li className="day-item reveal" key={t}>
                 <DayMedia src={media} alt={h} icon={icon} />
                 <div className="day-text">
-                  <div className="day-time"><span className="day-icon"><Illo name={icon} /></span><Wavy>{t}</Wavy></div>
+                  <div className="day-time"><Wavy>{t}</Wavy></div>
                   <h3>{h}</h3><p>{p}</p>
                 </div>
               </li>

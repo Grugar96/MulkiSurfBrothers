@@ -1967,7 +1967,7 @@ html:not(.kbd) :focus-visible { outline: none; }
 .social { background: var(--sb-offwhite); }
 .social-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem; margin-bottom: 1.4rem; }
 .social-btns { display: flex; flex-wrap: wrap; gap: .6rem; }
-.ig-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.ig-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
 .ig-grid a { position: relative; display: block; aspect-ratio: 1; overflow: hidden; border-radius: 12px; }
 .ig-grid img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
 .ig-grid a:hover img { transform: scale(1.05); }
@@ -2018,3 +2018,28 @@ html:not(.kbd) :focus-visible { outline: none; }
   .explore-grid { grid-template-columns: 1fr; }
   .region-map { max-width: 420px; width: 100%; margin-inline: auto; }
 }
+
+/* ---- Calmer hierarchy (Dec 8): two hero CTAs, no clipped shadows, compact stats ---- */
+/* Shadows on clipped (overflow:hidden) lines drew dark boxes behind words; let the shade do the work */
+.hero-immersive .poster, .hero-immersive .poster span, .hero-immersive .poster i { text-shadow: none; }
+.hero-immersive .hero-shade { background: linear-gradient(90deg, rgba(14,40,52,.62) 0%, rgba(14,40,52,.34) 55%, rgba(14,40,52,.12) 100%), linear-gradient(0deg, rgba(14,40,52,.45), transparent 45%); }
+@media (max-width: 700px) {
+  .hero-immersive .hero-shade { background: linear-gradient(180deg, rgba(14,40,52,.25) 0%, rgba(14,40,52,.55) 45%, rgba(14,40,52,.7) 100%); }
+  .hf-pause { top: auto; bottom: 4.6rem; right: auto; left: max(4vw, 16px); width: 40px; height: 40px; }
+}
+.sc-over .sc-num, .sc-over .sc-num .roll, .sc-over b { text-shadow: none; color: var(--sb-offwhite); }
+.sc-count::before { background: linear-gradient(180deg, rgba(14,40,52,.15), rgba(14,40,52,.55)); }
+.sc-over { justify-content: flex-end; }
+.sc-count .sc-num { order: 1; }
+.sc-count .sc-over > span { order: 2; }
+/* Stat cards: a tidy 2 x 2 on phones instead of four full-screen cards */
+@media (max-width: 700px) {
+  .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
+  .stat-card, .stat-card.sc-video, .stat-card.sc-count { aspect-ratio: 4 / 5; border-radius: 18px; padding: .9rem; }
+  .stat-card b { font-size: clamp(2.4rem, 11vw, 3.2rem); }
+  .stat-card span { font-size: .88rem; margin-top: .35rem; }
+  .sc-video .sc-tag { font-size: 1.15rem; left: .75rem; bottom: .6rem; }
+}
+/* Explore cards without icons: the coloured top edge carries the category */
+.explore-card { padding-top: 1.2rem; }
+@media (max-width: 900px) { .ig-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

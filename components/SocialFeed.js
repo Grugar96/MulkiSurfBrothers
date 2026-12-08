@@ -4,7 +4,7 @@ import Wavy from './Wavy';
 // "Follow along": latest Instagram posts and YouTube videos. ig / yt come from lib/feeds.js on the server.
 // Until the Instagram feed is connected, the grid shows our own photos and links to the profile.
 export default function SocialFeed({ ig, yt }) {
-  const tiles = ig || GALLERY.slice(0, 8).map((g) => ({ url: INSTAGRAM, img: g.src, caption: g.alt }));
+  const tiles = ig || GALLERY.slice(0, 6).map((g) => ({ url: INSTAGRAM, img: g.src, caption: g.alt }));
   return (
     <section className="section social" aria-labelledby="social-title">
       <div className="wrap">

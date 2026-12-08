@@ -76,7 +76,7 @@ export default function SurfLessons() {
         <Wave color="var(--sb-ocean)" n={2} />
         <div className="wrap band-grid">
           <div className="reveal">
-            <div className="band-head"><span className="badge-icon"><Illo name="kayak" /></span><Wavy as="p" className="label eyebrow" style={{ margin: 0 }}>{"Beyond the lesson"}</Wavy></div>
+            <div className="band-head"><Wavy as="p" className="label eyebrow" style={{ margin: 0 }}>{"Beyond the lesson"}</Wavy></div>
             <h2 id="sl-extra">More time<br />on the water.</h2>
             <p className="lead">Already surfing? Rent a soft-top or epoxy board. Want a break from the waves? Paddle the mangroves in the morning, go out on a full-moon night, or in glow season watch the river light up blue with every stroke. Or work on your turns on a surfskate.</p>
             <ul className="water-prices">

@@ -42,7 +42,7 @@ export default async function Home() {
           <h1 className="poster" id="hero-title"><span><i>Stay.</i></span><span><i>Surf.</i></span><span className="out"><i>Belong.</i></span></h1>
           <p className="lead">Surf lessons in the morning, the river in the afternoon, a bonfire at night. Most people who come here have never stood on a board.</p>
           <div className="hero-book"><a className="btn btn-primary" href={bookHref()} target="_blank" rel="noopener">Book your stay</a><a className="btn btn-ghost" href={wa("Hi Mulki Surf Brothers! I have a question.")} target="_blank" rel="noopener">Ask us anything</a></div>
-          <p className="hero-sub"><a className="hero-chip" href="#packages">See all packages <span aria-hidden="true">→</span></a><Link className="hero-chip" href="/surf-lessons">Just surf lessons <span aria-hidden="true">→</span></Link></p>
+          
         </div>
         <a className="hero-scroll" href="#after-hero" aria-label="Scroll down"><span /></a>
         <WaveAnim back="var(--sb-ocean-deep)" mid="var(--sb-lime)" front="var(--sb-offwhite)" />
@@ -75,7 +75,7 @@ export default async function Home() {
                     <Wavy className="tile-sticker">{t.sticker}</Wavy>
                   </Link>
                   <div className="tile-body">
-                    <div className="tile-head"><span className="badge-icon"><Illo name={t.icon} /></span><p className="tile-label">{t.label}</p></div>
+                    <p className="tile-label">{t.label}</p>
                     <h3>{t.title}</h3>
                     <p>{t.text}</p>
                     <div className="tile-foot">
