@@ -43,7 +43,7 @@ export default async function Home() {
           <p className="label">Mulki, Karnataka · Surf stay &amp; community</p>
           <h1 className="poster" id="hero-title"><span><i>Stay.</i></span><span><i>Surf.</i></span><span className="out"><i>Belong.<svg className="hero-brush" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 16C60 6 140 4 200 9S280 17 296 10" /></svg></i></span></h1>
           <span className="hero-stamp" aria-hidden="true">since 2025 · Mulki</span>
-          <p className="lead">Never surfed? Neither had most of our guests. Mornings in the water with an instructor by your side. Afternoons making new friends and exploring Mulki, Udupi and Mangaluru. Evenings soaking in the sunset, and nights of bonfires, movies, dinner and stories.</p>
+          <p className="lead">You don't need to know how to swim, have a travel plan or even know anyone here. Just bring yourself. We'll take care of your stay, your plans and the best of Mulki. The rest happens naturally.</p>
           <div className="hero-book"><a className="btn btn-primary" href={bookHref()} target="_blank" rel="noopener">Come find your wave</a><a className="btn btn-ghost" href={wa("Hi Surf Brothers! I have a question.")} target="_blank" rel="noopener">Ask us anything</a></div>
         </div>
         <a className="hero-scroll" href="#after-hero" aria-label="Scroll down"><span /></a>
@@ -58,7 +58,6 @@ export default async function Home() {
             <u>home.<svg className="draw" viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 14c30-8 70-10 110-6s60 4 84-2" /></svg></u></p>
           <div className="reveal">
             <p className="lead">Whatever brings you here, there's room for you at Surf Brothers. Come as you are, find your people and make a few stories of your own.</p>
-            <p className="lead">You don't need to know how to swim, have a travel plan or even know anyone here. Just bring yourself. We'll take care of you, your stay and your plans, and set you up with the best of Mulki. The rest happens naturally.</p>
           </div>
         </div>
       </section>
