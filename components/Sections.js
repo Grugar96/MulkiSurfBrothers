@@ -158,7 +158,7 @@ function CrewCard({ c }) {
       <div className="crew-clip"><TeamClip clip={c.clip} label={`${c.name} at Surf Brothers`} /></div>
       <div className="crew-body">
         <div className="crew-id"><Face c={c} /><div><h3>{c.name}</h3><p className="role">{c.role}</p></div></div>
-        <p>{c.bio}</p>
+        {c.bio && <p>{c.bio}</p>}
       </div>
     </article>
   );
