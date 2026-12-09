@@ -1,6 +1,5 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import Wavy from './Wavy';
 import { MAP_SPOTS } from '@/lib/site';
 import RegionMap from './RegionMap';
 import Illo from './Illo';
@@ -35,7 +34,6 @@ export default function MulkiMap({ photos = null }) {
     <>
     <div className="wrap map-grid">
       <div className="map-text reveal">
-        <Wavy as="p" className="label eyebrow">where everything is</Wavy>
         <h2 style={{ fontSize: 'var(--fs-h2)' }}>Everything is a short walk, paddle or jeep ride away</h2>
         <p className="muted">Tap a place on the map to see what happens there.</p>
       </div>

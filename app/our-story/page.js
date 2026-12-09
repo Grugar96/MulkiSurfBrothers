@@ -5,7 +5,7 @@ import LifestyleBoard from '@/components/LifestyleBoard';
 import Wavy from '@/components/Wavy';
 import Link from 'next/link';
 
-export const metadata = { alternates: { canonical: '/our-story' }, title: 'Our story', description: 'Surf Brothers is a surf stay and community by the backwaters of Mulki, Karnataka: surfing, slow days and good people.' };
+export const metadata = { alternates: { canonical: '/our-story' }, title: 'Our story: a surf community in Mulki', description: 'Surf Brothers is a surf stay and community by the backwaters of Mulki, Karnataka: surfing, slow days and good people.' };
 
 export default function OurStory() {
   return (
@@ -27,7 +27,6 @@ export default function OurStory() {
       <section className="section life-section" style={{ background: 'var(--sb-offwhite)', paddingTop: 0 }}>
         <div className="wrap two-col life-board">
           <div className="reveal">
-            <Wavy as="p" className="label eyebrow">life at mulki</Wavy>
             <h2 style={{ fontSize: 'var(--fs-h2)' }}>More than a pop-up</h2>
             <p className="lead">Surfing is how it starts. Then it's chai at sunrise, jeep rides down bumpy roads, bonfires, ice baths, waterfall days, peacocks on the way to the beach and the dogs that crash our beach theory.</p>
             <p className="muted">Coming to Mulki is a way of life for a few days, not just a lesson.</p>

@@ -2,6 +2,7 @@ import { Oswald, Roboto, Caveat } from 'next/font/google';
 import './globals.css';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import JsonLd from '@/components/JsonLd';
 import Analytics from '@/components/Analytics';
 import ScrollEffects from '@/components/ScrollEffects';
 import { SITE_URL } from '@/lib/site';
@@ -12,8 +13,8 @@ const caveat = Caveat({ subsets: ['latin'], weight: ['600'], variable: '--font-c
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: 'Surf Brothers — Surf school & riverside stay in Mulki', template: '%s — Surf Brothers' },
-  description: 'Learn to surf in Mulki, Karnataka. Beginner surf lessons, camping and an AC hostel by the Shambhavi river, kayaking and a crew that feels like family.',
+  title: { default: 'Surf Brothers · Surf stay & lessons in Mulki, near Mangaluru', template: '%s | Surf Brothers' },
+  description: 'A surf stay by the backwaters of Mulki, Karnataka. Beginner surf lessons (no swimming needed), AC hostel dorms and tents, kayaking and a crew that plans your days.',
   openGraph: { title: 'Surf Brothers — Stay • Surf • Belong', description: 'Surf lessons, riverside stays and good people in Mulki, Karnataka.', images: ['/img/sunset-board.jpg'], type: 'website' },
 };
 
@@ -35,6 +36,7 @@ export default function RootLayout({ children }) {
         <main id="main">{children}</main>
         <Footer />
         <Analytics />
+        <JsonLd />
         <ScrollEffects />
       </body>
     </html>

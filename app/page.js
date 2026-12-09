@@ -71,7 +71,6 @@ export default async function Home() {
         <div className="wrap">
           <div className="section-head">
             <div>
-              <Wavy as="p" className="label eyebrow">{"beyond surfing"}</Wavy>
               <p className="intro-big">There's more to Mulki than{' '}
                 <u>waves.<svg className="draw" viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 14c30-8 70-10 110-6s60 4 84-2" /></svg></u></p>
               <h2 id="do-title" className="sr-only">What you can do here</h2>
@@ -107,7 +106,7 @@ export default async function Home() {
       </section>
 
       {/* 6 EVERYTHING THAT HAPPENS */}
-      <Happenings eyebrow="the community" title="Come as strangers. Leave as Surf Brothers." lead="The waves bring people together, but the moments in between make the memories: shared meals, cooking together, music nights, bonfires and games. Some arrive alone. Some come with friends. Most leave with a few more." />
+      <Happenings title="Come as strangers. Leave as Surf Brothers." lead="The waves bring people together, but the moments in between make the memories: shared meals, cooking together, music nights, bonfires and games. Some arrive alone. Some come with friends. Most leave with a few more." />
 
       {/* REVIEWS, right before prices */}
       <Testimonials google={google} />

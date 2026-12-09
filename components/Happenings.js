@@ -26,7 +26,7 @@ export default function Happenings({ eyebrow = 'the best part', title = 'Everyth
     <section className="section happenings" aria-labelledby="hp-title">
       <div className="wrap hp-head">
         <div>
-          <Wavy as="p" className="label eyebrow">{eyebrow}</Wavy>
+          {eyebrow && <Wavy as="p" className="label eyebrow">{eyebrow}</Wavy>}
           <h2 id="hp-title">{title}</h2>
         </div>
         <p className="lead">{lead}</p>

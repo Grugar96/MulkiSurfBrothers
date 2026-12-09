@@ -6,7 +6,7 @@ import Doodle from '@/components/Doodle';
 import { PageHero, WaveSection, Ticks, BookingBand } from '@/components/Sections';
 import { wa, SURF_BUNDLES, PRIVATE_SESSION, SURF_INCLUDES, POLICY, PEAK, SURF_REPORT_URL, bookHref } from '@/lib/site';
 
-export const metadata = { alternates: { canonical: '/surf' }, title: 'Surf lessons', description: 'Beginner surf lessons in Mulki, Karnataka: 2-hour group sessions from ₹2,000, 3 to 10-day bundles and private 1:1 training.' };
+export const metadata = { alternates: { canonical: '/surf' }, title: 'Beginner surf lessons in Mulki, Karnataka', description: 'Beginner surf lessons in Mulki, Karnataka: 2-hour group sessions from ₹2,000, 3 to 10-day bundles and private 1:1 training.' };
 
 export default function SurfLessons() {
   return (
@@ -29,9 +29,8 @@ export default function SurfLessons() {
       {/* placeholder: safety figures carried over from the draft site */}
       <section className="section" style={{ background: 'var(--sb-white)' }} aria-labelledby="safe-title">
         <div className="wrap">
-          <Wavy as="p" className="label eyebrow">{"Safety"}</Wavy>
-          <h2 id="safe-title" style={{ fontSize: 'var(--fs-h2)' }}>One of the safest places in India to learn</h2>
-          <p className="lead">Mulki has gentle, sandy-bottom breaks. Our coaches are trained in surf rescue and CPR, and we keep groups small so you're always watched.</p>
+          <h2 id="safe-title" style={{ fontSize: 'var(--fs-h2)' }}>Learn in gentle, shallow water</h2>
+          <p className="lead">Mulki has gentle, sandy-bottom breaks. Beginners stay in waist-deep water, groups are capped at five per coach, and someone is always watching you.</p>
           <div className="safety">
             <div className="reveal"><b>5:1</b>Max students per coach</div>
             <div className="reveal"><b>ISA</b>Certified head coach</div>

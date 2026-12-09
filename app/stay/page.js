@@ -9,7 +9,7 @@ import { ROOMS, PACKAGE_DAYS, PACKAGE_PRICE, MEALS, PEAK, POLICY, wa, bookHref }
 
 export const revalidate = 3600;
 
-export const metadata = { alternates: { canonical: '/stay' }, title: 'Stay', description: 'Camping and AC hostel rooms by the backwaters in Mulki, booked as Stay & Surf packages from ₹8,000 per person.' };
+export const metadata = { alternates: { canonical: '/stay' }, title: 'Surf hostel & camping in Mulki, near Mangaluru', description: 'Camping and AC hostel rooms by the backwaters in Mulki, booked as Stay & Surf packages from ₹8,000 per person.' };
 
 const inr = (n) => '₹' + n.toLocaleString('en-IN');
 
@@ -39,7 +39,7 @@ export default function Stay() {
         <StayScene />
       </section>
       <WaveSection bg="--sb-offwhite" n={0}>
-        <div className="section-head" style={{ marginTop: '3rem' }}><div><Wavy as="p" className="label eyebrow">{"Two ways to stay"}</Wavy><h2>Pick your room</h2></div></div>
+        <div className="section-head" style={{ marginTop: '3rem' }}><div><h2>Pick your room</h2></div></div>
         <div className="cards-3" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))' }}>
           {Object.entries(ROOMS).map(([k, r]) => (
             <article className="card reveal" key={k} style={{ padding: 0, overflow: 'hidden' }}>
@@ -103,7 +103,6 @@ export default function Stay() {
       <section className="section" style={{ background: 'var(--sb-white)' }} aria-labelledby="day-title">
         <div className="wrap two-col day-wrap">
           <div className="reveal day-intro">
-            <Wavy as="p" className="label eyebrow">{"A day at Surf Brothers"}</Wavy>
             <h2 id="day-title" style={{ fontSize: 'var(--fs-h2)' }}>How a day usually goes</h2>
             <p className="muted">The ocean sets the timetable, so times move with the tide.</p>
             <Wavy className="hand">The only meeting is with the ocean.</Wavy>

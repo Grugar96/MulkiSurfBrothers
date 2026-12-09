@@ -8,8 +8,8 @@ import { getPlacePhotos } from '@/lib/feeds';
 import { INSTAGRAM, INSTAGRAM_HANDLE, KAYAK, bookHref } from '@/lib/site';
 
 export const metadata = { alternates: { canonical: '/experiences' },
-  title: 'Experiences',
-  description: 'Beyond surfing in Mulki: mangrove and bioluminescence kayaking, ice baths, cycling, beaches, sunsets and day trips from Mangaluru to Udupi.',
+  title: 'Things to do in Mulki: kayaking & glowing river',
+  description: 'Things to do in Mulki beyond surfing: mangrove and bioluminescence kayaking on the Shambhavi, ice baths, cycling, bonfires, beaches and day trips from Mangaluru to Udupi.',
 };
 export const revalidate = 3600;
 
@@ -40,7 +40,7 @@ export default async function Experiences() {
         img="/img/river-dusk.jpg" alt="The Shambhavi river at dusk" />
       <WaveSection bg="--sb-offwhite" n={0}>
         <div className="section-head" style={{ marginTop: '3rem' }}>
-          <div><Wavy as="p" className="label eyebrow">{"beyond surfing"}</Wavy><h2>Something to discover every day</h2></div>
+          <div><h2>Something to discover every day</h2></div>
         </div>
         <div className="xp-grid">
           {EXPERIENCES.map((x) => (
@@ -58,12 +58,12 @@ export default async function Experiences() {
         </div>
       </WaveSection>
       <section className="section map-section" id="mulki" style={{ background: 'var(--sb-white)' }}>
-        <div className="wrap section-head"><div><Wavy as="p" className="label eyebrow">{"discover mulki"}</Wavy><h2>A coastal town with its own rhythm</h2>
+        <div className="wrap section-head"><div><h2>A coastal town with its own rhythm</h2>
           <p className="muted">Quiet backwaters, long beaches, temples, Udupi food and coastal traditions. Take the road less travelled and meet the locals.</p></div></div>
         <RegionMap photos={photos} />
       </section>
       <WaveSection bg="--sb-offwhite" n={2} id="photos">
-        <div className="section-head" style={{ marginTop: '3rem' }}><div><Wavy as="p" className="label eyebrow">{"real days here"}</Wavy><h2>Life between river &amp; ocean</h2>
+        <div className="section-head" style={{ marginTop: '3rem' }}><div><h2>Life between river &amp; ocean</h2>
           <p className="muted">No stock photos, no filters beyond a little sunset.</p></div></div>
         <GalleryGrid />
         <a className="insta-cta" href={INSTAGRAM} aria-label="More on Instagram"><SocialIcon kind="instagram" size={52} /><span><Wavy>more every week on</Wavy><b>{INSTAGRAM_HANDLE}</b></span></a>

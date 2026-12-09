@@ -35,7 +35,6 @@ export default function RegionMap({ photos = null }) {
     <div className="wrap explore">
       <div className="explore-head">
         <div>
-          <p className="label eyebrow">a little further</p>
           <h3>From Mangaluru to Udupi: places for a rest day</h3>
           <p className="muted explore-sub">{EXPLORE.length} places within about 80 km of us. Tap a dot or a card for directions.</p>
         </div>

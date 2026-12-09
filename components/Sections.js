@@ -130,7 +130,7 @@ export function Testimonials({ tone = 'ocean', google = null }) {
       <Wave color={tone === 'charcoal' ? 'var(--sb-charcoal)' : 'var(--sb-ocean-deep)'} n={2} />
       <div className="wrap voices-head">
         <svg className="hand-arrow" viewBox="0 0 130 30" aria-hidden="true"><path d="M3 17c30-4 70-6 118-3M106 4c7 4 12 7 16 10-5 3-10 7-15 12" /></svg>
-        <h2 id="rev-title" className="hand" aria-label="What our surfers are saying"><Wavy>What our surfers</Wavy><br /><Wavy>are saying</Wavy></h2>
+        <h2 id="rev-title" className="hand" aria-label="What our guests are saying"><Wavy>What our guests</Wavy><br /><Wavy>are saying</Wavy></h2>
         {google?.rating && <a className="g-badge" href={google.url} target="_blank" rel="noopener"><b>{google.rating.toFixed(1)}</b><span className="stars" aria-hidden="true">★★★★★</span><span>{google.count} reviews on Google</span></a>}
       </div>
       <div className="voices-rail">
@@ -183,7 +183,7 @@ export function CrewGrid({ link = true, row = false }) {
     <section className="section" style={{ background: 'var(--sb-white)' }} aria-labelledby="crew-title">
       <div className="wrap">
         <div className="section-head">
-          <div><Wavy as="p" className="label eyebrow">{"The crew"}</Wavy><h2 id="crew-title">Who'll be there with you</h2></div>
+          <div><h2 id="crew-title">Who'll be there with you</h2></div>
           {link && <Link className="link-arrow" href="/our-story">Meet everyone</Link>}
         </div>
         {!row && <><h3 className="founders-title">The founders</h3><Founders /><h3 className="founders-title">The crew</h3></>}
@@ -198,12 +198,12 @@ export function CrewGrid({ link = true, row = false }) {
   );
 }
 
-export function Faq({ items, title = 'Questions we get a lot', label = 'Before you come', bg = 'var(--sb-offwhite)', more = false }) {
+export function Faq({ items, title = 'Questions we get a lot', label = null, bg = 'var(--sb-offwhite)', more = false }) {
   return (
     <section className="section" id="faq" style={{ background: bg }} aria-labelledby="faq-title">
       <div className="wrap two-col">
         <div>
-          <Wavy as="p" className="label eyebrow">{label}</Wavy>
+          {label && <Wavy as="p" className="label eyebrow">{label}</Wavy>}
           <h2 id="faq-title" style={{ fontSize: 'var(--fs-h2)' }}>{title}</h2>
           <p className="muted faq-ask">Anything else? <SocialLink kind="whatsapp" href={wa('Hi! I have a question before booking.')}>Ask us on WhatsApp</SocialLink></p>
           {more && <Link className="link-arrow" href="/contact#faq">All questions</Link>}
