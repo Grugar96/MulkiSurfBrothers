@@ -183,7 +183,7 @@ export function CrewGrid({ link = true, row = false }) {
     <section className="section" style={{ background: 'var(--sb-white)' }} aria-labelledby="crew-title">
       <div className="wrap">
         <div className="section-head">
-          <div><Wavy as="p" className="label eyebrow">{"The crew"}</Wavy><h2 id="crew-title">Who'll be in the water with you</h2></div>
+          <div><Wavy as="p" className="label eyebrow">{"The crew"}</Wavy><h2 id="crew-title">Who'll be there with you</h2></div>
           {link && <Link className="link-arrow" href="/our-story">Meet everyone</Link>}
         </div>
         {!row && <><h3 className="founders-title">The founders</h3><Founders /><h3 className="founders-title">The crew</h3></>}
