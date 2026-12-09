@@ -1,4 +1,4 @@
-import { ADDRESS, EMAIL, PHONE_LABEL } from '@/lib/site';
+import { ADDRESS, EMAIL, GRIEVANCE } from '@/lib/site';
 
 export const metadata = {
   alternates: { canonical: '/privacy' },
@@ -17,13 +17,13 @@ export default function Privacy() {
         <p className="lead">We keep this simple. We collect what we need to host you safely and run your booking, and nothing else. We never sell your information.</p>
 
         <h2>Who we are</h2>
-        <p>Surf Brothers, {ADDRESS.slice(1).join(', ')}. You can reach us at <a href={`mailto:${EMAIL.value}`}>{EMAIL.value}</a> or {PHONE_LABEL}.</p>
+        <p>Surf Brothers is run by Whimsical Adventures, a partnership firm, at {ADDRESS.slice(1).join(', ')}. Our privacy contact is {GRIEVANCE.name}, {GRIEVANCE.role}: <a href={`mailto:${EMAIL.value}`}>{EMAIL.value}</a> or {GRIEVANCE.phoneLabel}.</p>
 
         <h2>What we collect</h2>
         <ul>
           <li><b>When you ask or book:</b> your name, phone number, email, dates, group size and anything you tell us, such as food preferences.</li>
           <li><b>When you pay:</b> payments go through BookingSutra. We don't see or store your card or UPI details. BookingSutra's own privacy policy covers what they handle.</li>
-          <li><b>At check-in:</b> a government photo ID for each guest, because the law requires us to keep a guest register. For guests who aren't Indian citizens, we also record passport and visa details and report the stay to the Bureau of Immigration (Form C), as the law requires.</li>
+          <li><b>At check-in:</b> a valid government-issued ID for every guest, for verification, our guest records and legal compliance. For foreign nationals, including OCI cardholders, we also record passport, visa or OCI details and report arrival and departure to the immigration authorities (Form III, earlier Form C), as the law requires.</li>
           <li><b>For your safety in the water:</b> whether you can swim and any injury or condition you choose to tell us about, so the coaches can look after you.</li>
           <li><b>Photos and videos:</b> we film sessions and life at the hostel for our Instagram and YouTube. If you'd rather not appear, tell us at check-in. If you see yourself in a post and want it taken down, message us and we'll remove it.</li>
         </ul>
@@ -46,10 +46,10 @@ export default function Privacy() {
         </ul>
 
         <h2>How long we keep it</h2>
-        <p>We keep booking details for as long as we need them for your stay, our accounts and the law. We keep ID details only for as long as the law requires for guest records, and then delete them.</p>
+        <p>ID documents and personal details are kept securely, and only authorised staff can see them. We keep guest records only for the period applicable laws and legitimate business needs require. When that period ends, we securely delete or destroy them, unless the law requires us to keep them longer. We never sell your information or share it for marketing.</p>
 
         <h2>Your choices</h2>
-        <p>You can ask us what information we hold about you, ask us to correct it, or ask us to delete it where the law allows. You can also withdraw any consent you've given, for example to appear in our photos. Write to <a href={`mailto:${EMAIL.value}`}>{EMAIL.value}</a> with "Privacy" in the subject line and we'll reply as soon as we can, usually within a week. If you're not happy with our answer, you can take your complaint to the Data Protection Board of India.</p>
+        <p>You can ask us what information we hold about you, ask us to correct it, or ask us to delete it where the law allows. You can also withdraw any consent you've given, for example to appear in our photos. Write to {GRIEVANCE.name} at <a href={`mailto:${EMAIL.value}`}>{EMAIL.value}</a> with "Privacy" in the subject line and we'll reply as soon as we can, usually within a week. If you're not happy with our answer, you can take your complaint to the Data Protection Board of India.</p>
 
         <h2>Changes</h2>
         <p>If we change how we use your information, we'll update this page and the date at the top.</p>

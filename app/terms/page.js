@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ADVANCE_PER_PERSON, PLATFORM_FEE, PLATFORM_FEE_PCT, PEAK, WEEKDAY_OFFER, EMAIL, PHONE_LABEL, wa } from '@/lib/site';
+import { ADDRESS, ADVANCE_PER_PERSON, PLATFORM_FEE, PLATFORM_FEE_PCT, PEAK, WEEKDAY_OFFER, EMAIL, GRIEVANCE, wa } from '@/lib/site';
 
 export const metadata = {
   alternates: { canonical: '/terms' },
@@ -17,6 +17,7 @@ export default function Terms() {
         <p className="label">Last updated {UPDATED}</p>
         <h1>Booking terms</h1>
         <p className="lead">The short version: pay a small advance to hold your spot, pay the rest when you arrive, and listen to the coaches in the water. The details are below.</p>
+        <p>Surf Brothers is run by Whimsical Adventures, a partnership firm, at {ADDRESS.slice(1).join(', ')}.</p>
 
         <h2>Booking and payment</h2>
         <ul>
@@ -44,15 +45,33 @@ export default function Terms() {
           <li>No surfing or kayaking after drinking alcohol or taking drugs.</li>
         </ul>
 
-        <h2>Check-in</h2>
+        <h2>Check-in and ID</h2>
         <ul>
           <li>Check-in is from 1:00 PM, and check-out is by 11:00 AM.</li>
-          <li>Every guest needs a valid government photo ID at check-in. Guests who aren't Indian citizens need their passport and a valid visa, because we have to report your stay to the Bureau of Immigration within 24 hours.</li>
+          <li>Every guest must show a valid government-issued photo ID at check-in. We use it only for verification, our guest records and legal compliance. See our <Link href="/privacy">privacy policy</Link> for how we store it and when we delete it.</li>
           <li>All AC rooms are shared, mixed bunk-bed dorms, except Room 1, which is for women only.</li>
         </ul>
 
+        <h2>Foreign guests</h2>
+        <ul>
+          <li>All foreign nationals, including OCI cardholders, need a valid passport and visa, or OCI documents, at check-in.</li>
+          <li>Indian law requires us to report your arrival and departure to the immigration authorities (Form III, earlier called Form C) within 24 hours. We record the details we need for this at check-in.</li>
+          <li>Questions about foreign guest registration? Ask the management team.</li>
+        </ul>
+
+        <h2>Children and minors</h2>
+        <p>Families and younger travellers are welcome. The safety of children comes first, so:</p>
+        <ul>
+          <li>Guests under 18 must be accompanied by a parent or legal guardian during their stay.</li>
+          <li>A parent or legal guardian must give consent before a minor takes part in surfing, kayaking or any other adventure activity.</li>
+          <li>Age and activity-specific safety requirements must be met before a minor takes part.</li>
+          <li>Parents or guardians are responsible for supervising minors outside organised activity sessions.</li>
+          <li>Minors can't book or check in on their own without an accompanying parent or legal guardian.</li>
+        </ul>
+        <p>We can restrict anyone's participation in an activity if its safety requirements aren't met.</p>
+
         <h2>Questions or complaints</h2>
-        <p>Talk to us first. We'd rather fix things on the spot. Write to <a href={`mailto:${EMAIL.value}`}>{EMAIL.value}</a> or call {PHONE_LABEL}. See our <Link href="/privacy">privacy policy</Link> for how we handle your information.</p>
+        <p>Talk to us first. We'd rather fix things on the spot. Our contact for complaints is {GRIEVANCE.name}, {GRIEVANCE.role}: <a href={`mailto:${EMAIL.value}`}>{EMAIL.value}</a> or {GRIEVANCE.phoneLabel}. See our <Link href="/privacy">privacy policy</Link> for how we handle your information.</p>
       </div>
     </section>
   );

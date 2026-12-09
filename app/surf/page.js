@@ -34,7 +34,7 @@ export default function SurfLessons() {
           <p className="lead">Mulki has gentle, sandy-bottom breaks. Our coaches are trained in surf rescue and CPR, and we keep groups small so you're always watched.</p>
           <div className="safety">
             <div className="reveal"><b>5:1</b>Max students per coach</div>
-            <div className="reveal"><b>ISA</b>Certified coaches</div>
+            <div className="reveal"><b>ISA</b>Certified head coach</div>
             <div className="reveal"><b>CPR</b>Rescue &amp; first-aid trained</div>
           </div>
           <p className="how-decide"><b>How we decide each morning:</b> we read the <a href={SURF_REPORT_URL} target="_blank" rel="noopener">Surfline forecast for Mulki</a> the evening before, then walk down to the beach and look at the water ourselves before anyone goes in. If it isn’t safe, we don’t go in.</p>

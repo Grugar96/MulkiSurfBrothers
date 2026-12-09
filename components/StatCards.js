@@ -129,7 +129,7 @@ export default function StatCards() {
         </>)}</Card>
         <Card className="sc-lime2">{(on) => (<>
           <Illo name="meet" className="sc-icon" />
-          <Roll value={ratio.value} run={on} /><span>Max students per ISA-certified coach</span>
+          <Roll value={ratio.value} run={on} /><span>Max students per coach</span>
         </>)}</Card>
         <CountCard label={students.label} />
       </div>
