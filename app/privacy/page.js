@@ -29,7 +29,7 @@ export default function Privacy() {
         </ul>
 
         <h2>This website</h2>
-        <p>You can browse the site without giving us anything. It doesn't use advertising trackers. Like any website, our hosting providers keep basic technical logs (such as IP address and browser type) to keep the site running and secure. Some pictures on the site load from Google and Instagram, which may see that your browser requested them. If we add visit statistics later, we'll say so here first.</p>
+        <p>You can browse the site without giving us anything. It doesn't use advertising trackers. Like any website, our hosting providers keep basic technical logs (such as IP address and browser type) to keep the site running and secure. Some pictures on the site load from Google and Instagram, which may see that your browser requested them. We count visits with Umami, which sets no cookies and doesn't identify you. It tells us things like which pages people read and how many tap the WhatsApp or booking buttons, so we can improve the site.</p>
 
         <h2>Why we use it</h2>
         <ul>

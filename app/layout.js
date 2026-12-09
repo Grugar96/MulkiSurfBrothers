@@ -2,6 +2,7 @@ import { Oswald, Roboto, Caveat } from 'next/font/google';
 import './globals.css';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import Analytics from '@/components/Analytics';
 import ScrollEffects from '@/components/ScrollEffects';
 import { SITE_URL } from '@/lib/site';
 
@@ -33,6 +34,7 @@ export default function RootLayout({ children }) {
         <Header />
         <main id="main">{children}</main>
         <Footer />
+        <Analytics />
         <ScrollEffects />
       </body>
     </html>
