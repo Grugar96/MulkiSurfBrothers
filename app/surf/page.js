@@ -6,7 +6,7 @@ import Doodle from '@/components/Doodle';
 import { PageHero, WaveSection, Ticks, BookingBand } from '@/components/Sections';
 import { wa, SURF_BUNDLES, PRIVATE_SESSION, SURF_INCLUDES, POLICY, PEAK, SURF_REPORT_URL, bookHref } from '@/lib/site';
 
-export const metadata = { title: 'Surf lessons', description: 'Beginner surf lessons in Mulki, Karnataka: 2-hour group sessions from ₹2,000, 3 to 10-day bundles and private 1:1 training.' };
+export const metadata = { alternates: { canonical: '/surf' }, title: 'Surf lessons', description: 'Beginner surf lessons in Mulki, Karnataka: 2-hour group sessions from ₹2,000, 3 to 10-day bundles and private 1:1 training.' };
 
 export default function SurfLessons() {
   return (

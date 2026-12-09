@@ -7,7 +7,7 @@ import RegionMap from '@/components/RegionMap';
 import { getPlacePhotos } from '@/lib/feeds';
 import { INSTAGRAM, INSTAGRAM_HANDLE, KAYAK, bookHref } from '@/lib/site';
 
-export const metadata = {
+export const metadata = { alternates: { canonical: '/experiences' },
   title: 'Experiences',
   description: 'Beyond surfing in Mulki: mangrove and bioluminescence kayaking, ice baths, cycling, beaches, sunsets and day trips from Mangaluru to Udupi.',
 };

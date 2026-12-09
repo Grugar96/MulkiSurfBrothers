@@ -5,7 +5,7 @@ import { SocialIcon } from '@/components/Social';
 import { PageHero, WaveSection, Faq, BookingBand } from '@/components/Sections';
 import { HOME_FAQ, ADDRESS, EMAIL, INSTAGRAM, INSTAGRAM_HANDLE, MAPS, PHONES, PHONE_LABEL, wa } from '@/lib/site';
 
-export const metadata = { title: 'Contact', description: 'How to reach Surf Brothers in Mulki, Karnataka: WhatsApp, phone, email, and getting here by train, bus or plane.' };
+export const metadata = { alternates: { canonical: '/contact' }, title: 'Contact', description: 'How to reach Surf Brothers in Mulki, Karnataka: WhatsApp, phone, email, and getting here by train, bus or plane.' };
 
 const FAQ = [
   ...HOME_FAQ,

@@ -9,7 +9,7 @@ import { ROOMS, PACKAGE_DAYS, PACKAGE_PRICE, MEALS, PEAK, POLICY, wa, bookHref }
 
 export const revalidate = 3600;
 
-export const metadata = { title: 'Stay', description: 'Camping and AC hostel rooms by the backwaters in Mulki, booked as Stay & Surf packages from ₹8,000 per person.' };
+export const metadata = { alternates: { canonical: '/stay' }, title: 'Stay', description: 'Camping and AC hostel rooms by the backwaters in Mulki, booked as Stay & Surf packages from ₹8,000 per person.' };
 
 const inr = (n) => '₹' + n.toLocaleString('en-IN');
 

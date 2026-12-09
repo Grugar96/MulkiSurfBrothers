@@ -29,6 +29,7 @@ const TILES = [
 const FIG = { surfer: WarliSurfer, palm: WarliPalm, kayaker: WarliKayaker, skater: WarliSkater };
 const HOME_FAQ_SHORT = [...HOME_FAQ.slice(0, 5), HOME_FAQ.find(([q]) => q.startsWith('What is your refund'))];
 
+export const metadata = { alternates: { canonical: '/' } };
 export const revalidate = 3600; // peak-season prices switch on by date
 
 export default async function Home() {

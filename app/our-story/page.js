@@ -5,7 +5,7 @@ import LifestyleBoard from '@/components/LifestyleBoard';
 import Wavy from '@/components/Wavy';
 import Link from 'next/link';
 
-export const metadata = { title: 'Our story', description: 'Surf Brothers is a surf stay and community by the backwaters of Mulki, Karnataka: surfing, slow days and good people.' };
+export const metadata = { alternates: { canonical: '/our-story' }, title: 'Our story', description: 'Surf Brothers is a surf stay and community by the backwaters of Mulki, Karnataka: surfing, slow days and good people.' };
 
 export default function OurStory() {
   return (
