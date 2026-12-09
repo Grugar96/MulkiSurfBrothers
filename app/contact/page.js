@@ -10,7 +10,6 @@ export const metadata = { alternates: { canonical: '/contact' }, title: 'Contact
 const FAQ = [
   ...HOME_FAQ,
   ['What are the check-in and check-out times?', 'Check-in from 1:00 PM, check-out by 11:00 AM. Arriving early? Tell us and we’ll keep your bags safe.'],
-  ['Can I work remotely from here?', 'Yes. There’s high-speed fiber Wi-Fi across the hostel and riverside deck, and afternoons are quiet once the morning session is done.'],
   ['Can you arrange an airport or station pickup?', 'Yes, on request. Tell us your arrival time and we’ll arrange a cab from Mangaluru airport or the station.'],
 ];
 
