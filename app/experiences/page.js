@@ -45,6 +45,7 @@ const DAY = [
     items: [
       { t: 'Cycle into Mulki', d: 'Chai, temples and the market. Ask us where to go.' },
       { t: 'Lunch and slow time', d: 'The open kitchen or the meal plan, or a run into town for fish fry on a banana leaf. Then hammocks, a book or some work on the Wi-Fi.', price: () => `Meals ${inr(MEALS.veg.rate)} veg / ${inr(MEALS.nonveg.rate)} non-veg a day` },
+      { t: 'Temple runs', d: 'Old temples nearby, and a simple meal served there that\'s become part of every trip.' },
       { t: 'Waterfalls and road trips', d: 'On days off the crew heads inland. Come along.' },
     ],
   },
