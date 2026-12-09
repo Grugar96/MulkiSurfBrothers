@@ -3,7 +3,7 @@ import Wavy from './Wavy';
 import { useState } from 'react';
 import { GALLERY } from '@/lib/site';
 
-const FILTERS = [['all', 'All'], ['surf', 'Surf'], ['stay', 'Stay'], ['river', 'River'], ['life', 'Life']];
+const FILTERS = [['all', 'All'], ['surf', 'Surf'], ['stay', 'Stay'], ['river', 'River'], ['food', 'Food'], ['life', 'Life']];
 
 // exclude: photos already shown on the page. limit: how many show under 'All'.
 export default function GalleryGrid({ exclude = [], limit = 0 }) {

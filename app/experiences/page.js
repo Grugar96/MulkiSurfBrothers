@@ -38,13 +38,13 @@ const DAY = [
     title: 'Nowhere you have to be',
     lead: 'Afternoons are yours. Some people sleep, some explore, most do a bit of both.',
     photos: [
+      { src: '/img/food-fishfry.jpg', alt: 'Masala fish fry and prawns on banana leaves', cap: 'food runs' },
       { src: '/img/falls-crew.jpg', alt: 'The crew sitting in a waterfall pool', cap: 'days off' },
-      { src: '/img/mulki-road.jpg', alt: 'A palm-lined road into Mulki', cap: 'cycle into town' },
       { src: '/img/jeep-crew.jpg', alt: 'Guests in an open jeep among the palms', cap: 'jeep rides' },
     ],
     items: [
       { t: 'Cycle into Mulki', d: 'Chai, temples and the market. Ask us where to go.' },
-      { t: 'Lunch and slow time', d: 'The open kitchen or the meal plan, then hammocks, a book or some work on the Wi-Fi.', price: () => `Meals ${inr(MEALS.veg.rate)} veg / ${inr(MEALS.nonveg.rate)} non-veg a day` },
+      { t: 'Lunch and slow time', d: 'The open kitchen or the meal plan, or a run into town for fish fry on a banana leaf. Then hammocks, a book or some work on the Wi-Fi.', price: () => `Meals ${inr(MEALS.veg.rate)} veg / ${inr(MEALS.nonveg.rate)} non-veg a day` },
       { t: 'Waterfalls and road trips', d: 'On days off the crew heads inland. Come along.' },
     ],
   },
