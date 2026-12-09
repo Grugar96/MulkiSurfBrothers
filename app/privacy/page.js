@@ -1,4 +1,4 @@
-import { ADDRESS, EMAIL, GRIEVANCE } from '@/lib/site';
+import { BOOKING_ONLINE, ADDRESS, EMAIL, GRIEVANCE } from '@/lib/site';
 
 export const metadata = {
   alternates: { canonical: '/privacy' },
@@ -22,7 +22,7 @@ export default function Privacy() {
         <h2>What we collect</h2>
         <ul>
           <li><b>When you ask or book:</b> your name, phone number, email, dates, group size and anything you tell us, such as food preferences.</li>
-          <li><b>When you pay:</b> payments go through BookingSutra. We don't see or store your card or UPI details. BookingSutra's own privacy policy covers what they handle.</li>
+          <li><b>When you pay:</b> {BOOKING_ONLINE ? "payments go through BookingSutra. We don't see or store your card or UPI details. BookingSutra's own privacy policy covers what they handle." : "we record the amount and date you paid. If you pay by UPI or bank transfer, your bank or UPI app handles the payment, and we don't see your card or bank login."}</li>
           <li><b>At check-in:</b> a valid government-issued ID for every guest, for verification, our guest records and legal compliance. For foreign nationals, including OCI cardholders, we also record passport, visa or OCI details and report arrival and departure to the immigration authorities (Form III, earlier Form C), as the law requires.</li>
           <li><b>For your safety in the water:</b> whether you can swim and any injury or condition you choose to tell us about, so the coaches can look after you.</li>
           <li><b>Photos and videos:</b> we film sessions and life at the hostel for our Instagram and YouTube. If you'd rather not appear, tell us at check-in. If you see yourself in a post and want it taken down, message us and we'll remove it.</li>
@@ -40,7 +40,7 @@ export default function Privacy() {
 
         <h2>Who we share it with</h2>
         <ul>
-          <li>BookingSutra, which runs our bookings and payments.</li>
+          {BOOKING_ONLINE && <li>BookingSutra, which runs our bookings and payments.</li>}
           <li>WhatsApp, email and phone providers, when you contact us through them.</li>
           <li>Government authorities, only where the law requires it.</li>
         </ul>

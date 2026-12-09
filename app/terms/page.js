@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ADDRESS, ADVANCE_PER_PERSON, PLATFORM_FEE, PLATFORM_FEE_PCT, PEAK, WEEKDAY_OFFER, EMAIL, GRIEVANCE, wa } from '@/lib/site';
+import { BOOKING_ONLINE, ADDRESS, ADVANCE_PER_PERSON, PLATFORM_FEE, PLATFORM_FEE_PCT, PEAK, WEEKDAY_OFFER, EMAIL, GRIEVANCE, wa } from '@/lib/site';
 
 export const metadata = {
   alternates: { canonical: '/terms' },
@@ -21,7 +21,9 @@ export default function Terms() {
 
         <h2>Booking and payment</h2>
         <ul>
-          <li><b>Stay &amp; Surf packages:</b> a {inr(ADVANCE_PER_PERSON)} advance per person confirms your booking. You pay it on our BookingSutra page. BookingSutra adds a {PLATFORM_FEE_PCT}% platform fee on the advance ({inr(PLATFORM_FEE)} per person), which goes to them, not us. You pay the rest of the package price to us at check-in.</li>
+          <li><b>Stay &amp; Surf packages:</b> a {inr(ADVANCE_PER_PERSON)} advance per person confirms your booking. {BOOKING_ONLINE
+            ? <>You pay it on our BookingSutra page. BookingSutra adds a {PLATFORM_FEE_PCT}% platform fee on the advance ({inr(PLATFORM_FEE)} per person), which goes to them, not us.</>
+            : <>Message us on WhatsApp with your dates and we'll send you the payment details.</>} You pay the rest of the package price to us at check-in.</li>
           <li><b>Surf Only:</b> the full amount is paid when you book.</li>
           <li><b>Peak season:</b> peak prices apply from {PEAK.when}. Peak and regular prices are both shown on the <Link href="/stay#packages">Stay page</Link>.</li>
           <li><b>Weekday offer:</b> {inr(WEEKDAY_OFFER)} off Stay &amp; Surf packages with code WEEKDAY1000, for Monday to Thursday check-ins. Not valid in peak season, subject to availability, not for Surf Only and not combinable with other offers.</li>
