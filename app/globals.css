@@ -2156,3 +2156,13 @@ html:not(.kbd) :focus-visible { outline: none; }
 /* Swipe rows on touch screens: snap to each card, first card fully in view */
 .as-touch { scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter, 16px); -webkit-overflow-scrolling: touch; }
 .as-touch > * { scroll-snap-align: start; }
+
+/* Legal pages: plain, readable */
+.legal { background: var(--sb-offwhite); padding-top: calc(var(--section-y) + 4rem); }
+.legal-wrap { max-width: 44rem; }
+.legal h1 { font-size: clamp(2rem, 1.6rem + 2vw, 3rem); margin: .25rem 0 1rem; }
+.legal h2 { font-size: 1.25rem; margin: 2.25rem 0 .6rem; }
+.legal p, .legal li { line-height: 1.65; }
+.legal ul { padding-left: 1.2rem; display: grid; gap: .5rem; }
+.legal a { text-decoration: underline; text-underline-offset: 2px; }
+.footer-bottom a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
