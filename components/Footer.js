@@ -13,7 +13,7 @@ export default function Footer() {
           <div className="footer-grid">
             <div>
               <img className="footer-logo" src="/img/logo-mark.png" alt="Surf Brothers logo" width="128" height="125" loading="lazy" />
-              <p className="small" style={{ color: 'rgba(245,243,236,.75)' }}>Surf lessons, riverside stays and good people in Mulki, Karnataka.</p>
+              <p className="small" style={{ color: 'rgba(245,243,236,.75)' }}>Surf lessons, sunsets, a stay under the palms and good people in Mulki, Karnataka.</p>
               <SocialRow size={42} className="footer-social" />
             </div>
             <div>

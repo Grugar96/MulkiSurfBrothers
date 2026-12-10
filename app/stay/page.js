@@ -9,16 +9,16 @@ import { ROOMS, PACKAGE_DAYS, PACKAGE_PRICE, MEALS, PEAK, POLICY, wa, bookHref }
 
 export const revalidate = 3600;
 
-export const metadata = { alternates: { canonical: '/stay' }, title: 'Surf hostel & camping in Mulki, near Mangaluru', description: 'Camping and AC hostel rooms by the backwaters in Mulki, booked as Stay & Surf packages from ₹8,000 per person.' };
+export const metadata = { alternates: { canonical: '/stay' }, title: 'Surf hostel & camping in Mulki, near Mangaluru', description: 'Camping under the palms and AC hostel dorms in a quiet coastal village in Mulki, booked as Stay & Surf packages from ₹8,000 per person.' };
 
 const inr = (n) => '₹' + n.toLocaleString('en-IN');
 
 const DAY = [
-  ['Morning', 'Surf session', 'Two hours with your instructors: theory on the sand, drills, then into the water.', 'popup', '/img/beach-theory.jpg'],
-  ['After surf', 'Ice bath recovery', 'Cold plunge, then breakfast from the open kitchen or the meal plan.', 'icebath', null],
-  ['Afternoon', 'Slow time', 'Cycling, hammocks, work on the Wi-Fi, or a paddle on the river.', 'cycle', '/img/kayak-river.jpg'],
-  ['Sunset', 'Beach evenings', 'Volleyball, football and the sun going down over the Arabian Sea.', 'sunset', '/img/sunset-board.jpg'],
-  ['Night', 'Bonfire & music', 'Karaoke, movie nights and, from October to March, a night kayak on the glowing river.', 'bonfire', '/img/night-volley.jpg'],
+  ['Morning', 'The sea', 'Two hours with your coaches: the lesson drawn in sand, the drills, then the water.', 'popup', '/img/beach-theory.jpg'],
+  ['After surf', 'The ice bath', 'A cold plunge that makes you gasp, then a breakfast that makes up for it.', 'icebath', null],
+  ['Afternoon', 'Yours', 'Tell the crew what you’re in the mood for: a temple, the market, a paddle or the hammock.', 'cycle', '/img/kayak-river.jpg'],
+  ['Sunset', 'The sky', 'Volleyball and football on the sand, then everyone stops to watch the sun drop into the Arabian Sea.', 'sunset', '/img/sunset-board.jpg'],
+  ['Night', 'The fire', 'Movies, karaoke, a guitar. From October to March, a kayak on the glowing river.', 'bonfire', '/img/night-volley.jpg'],
 ];
 
 function DayMedia({ src, alt, icon }) {
@@ -32,9 +32,9 @@ export default function Stay() {
     <>
       <section className="page-hero band-deep stay-hero">
         <div className="wrap">
-          <div className="band-head"><Wavy as="p" className="label eyebrow" style={{ margin: 0 }}>{"Stay by the backwaters"}</Wavy></div>
-          <h1 className="poster"><span><i>Sleep by</i></span><span><i>the river.</i></span></h1>
-          <p className="lead">Tucked away among palms and mangroves on the Shambhavi backwater, a short walk from the sea. Two ways to stay: a tent under the palms or an AC room in the hostel. Both come with a surf lesson every day.</p>
+          <div className="band-head"><Wavy as="p" className="label eyebrow" style={{ margin: 0 }}>{"Stay in Mulki"}</Wavy></div>
+          <h1 className="poster"><span><i>Wake up</i></span><span><i>under the palms.</i></span></h1>
+          <p className="lead">A quiet village on the coast, with more palms than people and sea air instead of traffic. Sleep in a tent under the palms or a bed in the AC hostel, with the crew right next door. Both come with a surf lesson every day.</p>
         </div>
         <StayScene />
       </section>
@@ -66,14 +66,14 @@ export default function Stay() {
             <h2 style={{ fontSize: 'var(--fs-h2)' }}>Three simple ones</h2>
             <div style={{ fontSize: '1.15rem' }}><Ticks icons items={["Respect the ocean.", "Respect each other.", "Leave the place better."]} /></div>
             {/* placeholder: check-in/out times and quiet hours carried over from the draft site */}
-            <p className="muted">Check-in from 1:00 PM, check-out by 11:00 AM. Quiet hours after 11 PM, because we're up early for the surf.</p>
-            <div className="kit-inline"><WarliPalm size={120} title="" /><Wavy className="hand">Slow down. Stay awhile.</Wavy></div>
+            <p className="muted">Check-in from 1:00 PM, check-out by 11:00 AM. Quiet after 11 PM, because the sea gets up early and so do we.</p>
+            <div className="kit-inline"><WarliPalm size={120} title="" /><Wavy className="hand">Slow down. Stay a while.</Wavy></div>
           </div>
-          <div className="reveal"><img src="/img/morning-tea.jpg" alt="Morning tea on the beach" style={{ borderRadius: 20, transform: 'rotate(2deg)', aspectRatio: '4/5', objectFit: 'cover', width: '100%', height: 'auto' }} loading="lazy" width="1050" height="1400" /></div>
+          <div className="reveal"><img src="/img/sunset-walk.jpg" alt="A surfer walking into the sea at sunset" style={{ borderRadius: 20, transform: 'rotate(2deg)', aspectRatio: '4/5', objectFit: 'cover', width: '100%', height: 'auto' }} loading="lazy" width="1050" height="1400" /></div>
         </div>
       </section>
       <WaveSection bg="--sb-offwhite" n={1} id="packages">
-        <div className="section-head" style={{ marginTop: '3rem' }}><div><Wavy as="p" className="label eyebrow">{"Stay & Surf packages"}</Wavy><h2>How many days have you got?</h2><p className="muted">One price per person covers your bed and a surf lesson every day. Ice baths, cycles and bonfire nights come with it.</p></div></div>
+        <div className="section-head" style={{ marginTop: '3rem' }}><div><Wavy as="p" className="label eyebrow">{"Stay & Surf packages"}</Wavy><h2>How many days have you got?</h2><p className="muted">One price per person covers your bed and a lesson every morning. The ice baths, cycles and bonfire nights come with it, like everything good here.</p></div></div>
         <PackageCards />
         <div className="two-col" style={{ marginTop: '2.5rem' }}>
           <div className="reveal">
@@ -104,7 +104,7 @@ export default function Stay() {
         <div className="wrap two-col day-wrap">
           <div className="reveal day-intro">
             <h2 id="day-title" style={{ fontSize: 'var(--fs-h2)' }}>How a day usually goes</h2>
-            <p className="muted">The ocean sets the timetable, so times move with the tide.</p>
+            <p className="muted">Nobody here owns a timetable. The tide does, and it changes its mind daily.</p>
             <Wavy className="hand">The only meeting is with the ocean.</Wavy>
           </div>
           <ol className="day-list">
@@ -120,7 +120,7 @@ export default function Stay() {
           </ol>
         </div>
       </section>
-      <BookingBand title={<>Book a bed<br />by the river.</>} href={bookHref()} btn="Plan your stay" figure="palm" />
+      <BookingBand title={<>Book your bed<br />in Mulki.</>} lead="Tell us when you’re coming and how many of you there are. We’ll take it from there." href={bookHref()} btn="Plan your stay" figure="palm" />
     </>
   );
 }

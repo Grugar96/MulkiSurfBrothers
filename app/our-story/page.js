@@ -1,26 +1,32 @@
 import { PageHero, WaveSection, CrewGrid, Testimonials, BookingBand } from '@/components/Sections';
-import HandLine from '@/components/HandLine';
 import { WarliCircle } from '@/components/kit/Warli';
 import LifestyleBoard from '@/components/LifestyleBoard';
 import Wavy from '@/components/Wavy';
 import Link from 'next/link';
 
-export const metadata = { alternates: { canonical: '/our-story' }, title: 'Our story: a surf community in Mulki', description: 'Surf Brothers is a surf stay and community by the backwaters of Mulki, Karnataka: surfing, slow days and good people.' };
+export const metadata = { alternates: { canonical: '/our-story' }, title: 'Our story: a surf community in Mulki', description: 'A surf school and a home in Mulki, Karnataka, where the crew lives with you and every guest leaves as family. Why we call each other anna and bro.' };
 
 export default function OurStory() {
   return (
     <>
-      <PageHero band="band-charcoal" label="Our story" lines={['More than surfing.', 'A way of coming together.']} doodle="fun"
-        lead="Surf Brothers was built around a simple idea: a place where people connect through surfing, travel and shared experiences, beside the backwaters of Mulki."
+      <PageHero band="band-charcoal" label="Our story" lines={['Everyone here is', "somebody's anna."]} doodle="fun"
+        lead="Surf Brothers is a surf school and a home in Bappanadu, Mulki. The crew lives here, the door stays open, and everyone who stays a few days becomes part of the story."
+        hand="Most people come for one lesson. A lot of them end up staying the week."
         img="/img/falls-crew.jpg" alt="The Surf Brothers crew sitting together at a waterfall" />
       <WaveSection bg="--sb-offwhite" n={2}>
         <div className="two-col" style={{ marginTop: '3rem' }}>
-          <div className="reveal"><p className="intro-big">Most people come for one lesson. A lot of them end up staying the week.</p><WarliCircle size={220} className="about-circle" title="Friends dancing around the bonfire" /></div>
+          <div className="reveal anna">
+            <p className="anna-word" lang="kn">anna</p>
+            <p className="anna-key">big brother <span>·</span> akka, big sister <span>·</span> bro, everyone</p>
+            <WarliCircle size={200} className="about-circle" title="Friends dancing around the bonfire" />
+          </div>
           <div className="reveal">
-            <p className="lead">We bring together surfers, travellers, explorers and people who enjoy living a little differently. Surfing is more than a sport for us: it's learning something new, respecting the ocean, stepping outside your comfort zone and finding your people along the way.</p>
-            <p className="lead">From early morning surf sessions to slow afternoons, shared meals and nights full of music, we want every guest to take home something more than a holiday memory.</p>
-            <p className="muted">Everybody falls off. That's the fun part.</p>
-            <HandLine text="Find your flow" />
+            <h2 style={{ fontSize: 'var(--fs-h2)' }}>Why we're called Brothers</h2>
+            <p className="lead">In Mulki, an older friend is never just a name. He's anna, big brother. She's akka, big sister. On the beach it's mostly bro. Our guests pick it up by day two, and it turns up in their Google reviews. That's where the name comes from.</p>
+            <p>You come to learn to surf. You leave with a few more brothers and sisters, and a standing invitation back.</p>
+            <p className="lead">We bring together surfers, travellers, explorers and people who like living a little differently. For us, surfing is more than a sport. It's learning something new, respecting the ocean, stepping past your own fear and finding your people on the other side.</p>
+            <p>From early morning sessions to slow afternoons, shared meals and nights full of music, we want every guest to go home with more than a holiday. We want them to go home with a story.</p>
+            <Wavy as="p" className="hand story-hand">Everybody falls off. That's the fun part.</Wavy>
           </div>
         </div>
       </WaveSection>
@@ -28,8 +34,8 @@ export default function OurStory() {
         <div className="wrap two-col life-board">
           <div className="reveal">
             <h2 style={{ fontSize: 'var(--fs-h2)' }}>More than a pop-up</h2>
-            <p className="lead">Surfing is how it starts. Then it's chai at sunrise, jeep rides down bumpy roads, bonfires, ice baths, waterfall days, peacocks on the way to the beach and the dogs that crash our beach theory.</p>
-            <p className="muted">Coming to Mulki is a way of life for a few days, not just a lesson.</p>
+            <p className="lead">Surfing is how it starts. Then it's sunsets at the point, jeep rides down bumpy roads, bonfires, ice baths, waterfall days, peacocks on the way to the beach and the dogs that crash our beach theory.</p>
+            <p className="muted">A small village with more palms than people, sea air and quiet nights. For a few days, Mulki stops being a place you visit and becomes the place you live.</p>
             <p className="hint">Tap any drawing to see what it is.</p>
             <Link className="btn btn-secondary" href="/stay#packages">See what's included</Link>
           </div>
@@ -53,7 +59,7 @@ export default function OurStory() {
       </section>
       <CrewGrid link={false} />
       <Testimonials tone="charcoal" />
-      <BookingBand surfer="woman" title={<>Come join<br />the crew.</>} />
+      <BookingBand surfer="woman" title={<>Come join<br />the crew.</>} lead="Every story here started with one message. Send yours." />
     </>
   );
 }

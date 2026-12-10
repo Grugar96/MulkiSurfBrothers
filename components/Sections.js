@@ -71,6 +71,7 @@ export function PackageCards() {
           <svg className="pkg-wave" viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M-50 6 q12.5 -6 25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0" /></svg>
           <h3>{p.title}</h3>
           {p.for && <p className="pkg-for">{p.for}</p>}
+          {p.promise && <p className="pkg-promise">{p.promise}</p>}
           <div className="price-pair">
             <div><span>Camping</span><b>{p.camp}</b><em className="peak-price">Peak {p.peakCamp}</em></div>
             <div><span>AC hostel</span><b>{p.ac}</b><em className="peak-price">Peak {p.peakAc}</em></div>
@@ -178,12 +179,12 @@ export function Founders() {
 }
 
 // row: one sideways row that drifts on its own (homepage). Otherwise the full grid with the founders (About page).
-export function CrewGrid({ link = true, row = false }) {
+export function CrewGrid({ link = true, row = false, lead = null }) {
   return (
     <section className="section" style={{ background: 'var(--sb-white)' }} aria-labelledby="crew-title">
       <div className="wrap">
         <div className="section-head">
-          <div><h2 id="crew-title">Who'll be there with you</h2></div>
+          <div><h2 id="crew-title">Who'll be there with you</h2>{lead && <p className="muted">{lead}</p>}</div>
           {link && <Link className="link-arrow" href="/our-story">Meet everyone</Link>}
         </div>
         {!row && <><h3 className="founders-title">The founders</h3><Founders /><h3 className="founders-title">The crew</h3></>}
@@ -193,12 +194,12 @@ export function CrewGrid({ link = true, row = false }) {
       ) : (
         <div className="wrap"><div className="crew-grid">{CREW.map((c) => <CrewCard c={c} key={c.name} />)}</div></div>
       )}
-      {row && <div className="wrap"><p className="owners">Founded by {OWNERS.map((o, i) => <span key={o.name}>{i > 0 && ' and '}<b>{o.name}</b></span>)}, who run the place: bookings, plans, and most of the decisions about what's for dinner.</p></div>}
+      {row && <div className="wrap"><p className="owners">{OWNERS.map((o, i) => <span key={o.name}>{i > 0 && ' and '}<b>{o.name}</b></span>)} started all this. They run the place: the bookings, the plans, and most of the arguments about what's for dinner.</p></div>}
     </section>
   );
 }
 
-export function Faq({ items, title = 'Questions we get a lot', label = null, bg = 'var(--sb-offwhite)', more = false }) {
+export function Faq({ items, title = 'Questions people ask by the bonfire', label = null, bg = 'var(--sb-offwhite)', more = false }) {
   return (
     <section className="section" id="faq" style={{ background: bg }} aria-labelledby="faq-title">
       <div className="wrap two-col">
@@ -235,7 +236,7 @@ export function BookingBand({ title = <>Ready for your<br />first wave?</>, lead
   );
 }
 
-export function PageHero({ band, label, lines, lead, img, alt, doodle }) {
+export function PageHero({ band, label, lines, lead, img, alt, doodle, hand }) {
   return (
     <section className={`page-hero ${band}`}>
       <div className="wrap page-hero-grid">
@@ -243,6 +244,7 @@ export function PageHero({ band, label, lines, lead, img, alt, doodle }) {
           <div className="band-head"><Wavy as="p" className="label eyebrow" style={{ margin: 0 }}>{label}</Wavy></div>
           <h1 className="poster">{lines.map((l) => <span key={l}><i>{l}</i></span>)}</h1>
           <p className="lead">{lead}</p>
+          {hand && <Wavy className="hand page-hero-hand">{hand}</Wavy>}
         </div>
         <img src={img} alt={alt} width="1050" height="1400" />
       </div>

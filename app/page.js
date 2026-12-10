@@ -21,15 +21,15 @@ import { HERO_TRACK } from "@/lib/heroTrack";
 
 
 const TILES = [
-  { tone: 'lime', icon: 'camp', label: 'stay', title: 'Sleep under the palms', text: 'A tent inside the property or a bed in the AC hostel, with a surf lesson built into every day.', price: '₹8,000', unit: 'for 3 days', peak: '₹12,000', href: '/stay', cta: 'See the rooms', img: '/img/board-hostel.jpg', alt: 'A hand-painted surfboard leaning in the hostel doorway', sticker: 'home base', figure: 'palm' },
-  { tone: 'charcoal', icon: 'sunset', label: 'life here', title: 'The only meeting is with the ocean', text: 'Volleyball at sunset, surfskate sessions, cycling into town and waterfall days with the crew.', price: '₹300', unit: 'an hour of surfskate', href: '/experiences', cta: 'See more of Mulki', img: '/img/jeep-crew.jpg', alt: 'The crew heading out in the jeep through the coconut groves', sticker: 'golden hour', figure: 'skater' },
-  { tone: 'deep', icon: 'bio', label: 'right outside our gate', title: 'Kayak a glowing river', text: 'Paddle the Shambhavi after dark. In glow season every stroke lights the water blue. Mangrove trips by day too.', price: '₹600', unit: 'morning · ₹700 at night', href: bookHref("Hi Surf Brothers! I'd like to book a kayak trip."), cta: 'Book a kayak', img: '/img/kayak-river.jpg', alt: 'Guests kayaking on the Shambhavi river', sticker: 'bioluminescence', figure: 'kayaker' },
-  { tone: 'ocean', icon: 'popup', label: 'surf lessons', title: 'First wave, sorted', text: 'Two hours: theory on the sand, pop-ups, then gentle whitewash with an instructor right beside you.', price: '₹2,000', unit: 'a session', peak: '₹2,500', href: '/surf', cta: 'How lessons work', video: '/video/beach-drill.mp4', poster: '/img/drill-poster.jpg', alt: 'An instructor teaching the pop-up on the sand', sticker: 'pop up!', figure: 'surfer' },
+  { tone: 'lime', icon: 'camp', label: 'stay', title: 'Sleep under the palms', text: 'A tent under the palms or a bed in the AC hostel, in a quiet village near the sea. A surf lesson comes with every day.', price: '₹8,000', unit: 'for 3 days', peak: '₹12,000', href: '/stay', cta: 'See the rooms', img: '/img/board-hostel.jpg', alt: 'A hand-painted surfboard leaning in the hostel doorway', sticker: 'home base', figure: 'palm' },
+  { tone: 'charcoal', icon: 'sunset', label: 'life here', title: 'The only meeting is with the ocean', text: 'Tell the crew what you love, and by evening you’re at a temple, a waterfall or the best sunset on the coast.', price: '₹300', unit: 'an hour of surfskate', href: '/experiences', cta: 'See more of Mulki', img: '/img/jeep-crew.jpg', alt: 'The crew heading out in the jeep through the coconut groves', sticker: 'golden hour', figure: 'skater' },
+  { tone: 'deep', icon: 'bio', label: 'right outside our gate', title: 'Kayak a glowing river', text: 'On dark nights the Shambhavi wakes up, and every stroke of your paddle turns the water blue. Mangrove trips by day too.', price: '₹600', unit: 'morning · ₹700 at night', href: bookHref("Hi Surf Brothers! I'd like to book a kayak trip."), cta: 'Book a kayak', img: '/img/kayak-river.jpg', alt: 'Guests kayaking on the Shambhavi river', sticker: 'bioluminescence', figure: 'kayaker' },
+  { tone: 'ocean', icon: 'popup', label: 'surf lessons', title: 'First wave, sorted', text: 'Your coach draws the sea in the sand, then walks you into it, one wobbly wave at a time.', price: '₹2,000', unit: 'a session', peak: '₹2,500', href: '/surf', cta: 'How lessons work', video: '/video/beach-drill.mp4', poster: '/img/drill-poster.jpg', alt: 'An instructor teaching the pop-up on the sand', sticker: 'pop up!', figure: 'surfer' },
 ];
 const FIG = { surfer: WarliSurfer, palm: WarliPalm, kayaker: WarliKayaker, skater: WarliSkater };
 const HOME_FAQ_SHORT = [...HOME_FAQ.slice(0, 5), HOME_FAQ.find(([q]) => q.startsWith('What is your refund'))];
 
-export const metadata = { alternates: { canonical: '/' } };
+export const metadata = { alternates: { canonical: '/' }, description: 'Surf lessons, a stay under the palms and a crew that plans your days in Mulki, Karnataka. Beginners welcome, no swimming needed, max 5 students per coach.' };
 export const revalidate = 3600; // peak-season prices switch on by date
 
 export default async function Home() {
@@ -58,10 +58,10 @@ export default async function Home() {
       {/* 3 WHY YOU'RE HERE (Kiran's words, 9 Dec 2026) */}
       <section className="section intro-story" aria-label="Why people come">
         <div className="wrap intro-grid">
-          <p className="intro-big reveal">Maybe you're looking for your first wave, a few days away from routine, new people to meet or just somewhere to feel at{' '}
+          <p className="intro-big reveal">Maybe you came for your first wave. Maybe for a few days away from the same Monday, or a stop on a longer trip. Maybe you just needed somewhere to feel at{' '}
             <u>home.<svg className="draw" viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 14c30-8 70-10 110-6s60 4 84-2" /></svg></u></p>
           <div className="reveal">
-            <p className="lead">Whatever brings you here, there's room for you at Surf Brothers. Come as you are, find your people and make a few stories of your own.</p>
+            <p className="lead">Here’s what happens. People arrive as job titles, or as strangers with a backpack. By day three nobody remembers which. They’re the one who stood up first, the one who sings, the one who never misses a sunset. Tell us what you love, and we’ll plan your days around it.</p>
           </div>
         </div>
       </section>
@@ -106,7 +106,7 @@ export default async function Home() {
       </section>
 
       {/* 6 EVERYTHING THAT HAPPENS */}
-      <Happenings title="Come as strangers. Leave as Surf Brothers." lead="The waves bring people together, but the moments in between make the memories: shared meals, cooking together, music nights, bonfires and games. Some arrive alone. Some come with friends. Most leave with a few more." />
+      <Happenings title="Come as strangers. Leave as Surf Brothers." lead="The crew doesn’t go home after the lesson. This is home. They sit with you in the ice bath, bring out the guitar after dinner and pull you up when the dancing starts. On days out they come along whenever they can, and when they can’t, they tell you where to go, how and when. Some arrive alone. Some come with friends. Everyone leaves with a few more." />
 
       {/* REVIEWS, right before prices */}
       <Testimonials google={google} />
@@ -119,7 +119,7 @@ export default async function Home() {
             <Link className="link-arrow" href="/stay#packages">Compare all options</Link>
           </div>
           <PackageCards />
-          <p className="fineprint"><b>Working remotely?</b> Check in Monday to Thursday and get ₹1,000 off with code WEEKDAY1000 (not in peak season, subject to availability). Surf before your first call. Add daily meals (veg ₹300 / non-veg ₹400) when you book.</p>
+          <p className="fineprint"><b>Working remotely?</b> Check in Monday to Thursday and get ₹1,000 off with code WEEKDAY1000 (not in peak season, subject to availability). Surf in the morning, open the laptop by noon. Add daily meals (veg ₹300 / non-veg ₹400) when you book.</p>
         </div>
       </section>
 
@@ -133,7 +133,7 @@ export default async function Home() {
       </section>
 
       {/* WHO LOOKS AFTER YOU, LIFE ON INSTAGRAM */}
-      <CrewGrid row />
+      <CrewGrid row lead="Every story needs its people. These are yours." />
       <SocialFeed ig={ig} yt={yt} />
 
       {/* 7 MAP */}
@@ -143,7 +143,7 @@ export default async function Home() {
 
       {/* 10 FAQ + BOOK */}
       <Faq items={HOME_FAQ_SHORT} bg="var(--sb-offwhite)" more />
-      <BookingBand surfer="woman" title={<>Your next story<br />starts here.</>} lead="Pack light. Bring your curiosity. We'll take care of the waves and the rest. See you in Mulki." btn="Come surf with us" />
+      <BookingBand surfer="woman" title={<>Your next story<br />starts here.</>} lead="Pack light. Bring your curiosity. We’ll take care of the waves, and save you a spot for sunset." btn="Come find your wave" />
     </>
   );
 }

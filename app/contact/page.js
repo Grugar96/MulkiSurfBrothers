@@ -9,21 +9,28 @@ export const metadata = { alternates: { canonical: '/contact' }, title: 'Contact
 
 const FAQ = [
   ...HOME_FAQ,
-  ['What are the check-in and check-out times?', 'Check-in from 1:00 PM, check-out by 11:00 AM. Arriving early? Tell us and we’ll keep your bags safe.'],
-  ['Can you arrange an airport or station pickup?', 'Yes, on request. Tell us your arrival time and we’ll arrange a cab from Mangaluru airport or the station.'],
+  ['What are the check-in and check-out times?', 'Check in from 1:00 PM, check out by 11:00 AM. Arriving early? Tell us, and we’ll look after your bags while you go and say hello to the sea.'],
+  ['Can you arrange an airport or station pickup?', 'Yes, on request. Tell us when you land or arrive, and we’ll arrange a cab from Mangaluru airport or the station.'],
 ];
 
 const GETTING = [
-  ['by air', 'plane', '25–45', 'min by road', 'Mangaluru airport (IXE)', 'Take a prepaid taxi (around ₹800–1,100) north on NH66, or ask us to arrange a pickup.'],
+  ['by air', 'plane', '25–45', 'min by road', 'Mangaluru airport (IXE)', 'Take a prepaid taxi north on NH66 (around ₹800 to ₹1,100), or we’ll arrange a pickup.'],
   ['by train', 'train', '5–15', 'min by auto', 'Mulki or Surathkal station', 'Trains from Goa, Mumbai, Bengaluru and Kerala stop here. Autos wait outside.'],
-  ['by bus', 'bus', '~10', 'min by auto', 'Mulki bus stand, NH66', 'Overnight sleeper buses from Bengaluru and Mumbai drop you in Mulki town, a short auto ride away.'],
+  ['by bus', 'bus', '~10', 'min by auto', 'Mulki bus stand, NH66', 'Overnight sleeper buses from Bengaluru and Mumbai drop you in Mulki town, a short auto ride from us.'],
+];
+
+// Routes from where most guests come (writer's round 2, Dec 2026)
+const ROUTES = [
+  ['From Bengaluru', 'An overnight sleeper bus to Mulki town, or a train to Mulki or Surathkal. Fall asleep in the city, wake up near the sea.'],
+  ['From Mangaluru', '25 to 45 minutes from the airport. A prepaid taxi, or we’ll arrange a pickup.'],
+  ['From Goa', 'Down the coast by train to Mulki or Surathkal station, then 5 to 15 minutes by auto.'],
 ];
 
 export default function Contact() {
   return (
     <>
-      <PageHero band="band-lime" label="Contact" lines={['Say hi.', 'We reply fast.']} doodle="meet"
-        lead="The quickest way to reach us is WhatsApp. We usually reply within 15 minutes, between tides."
+      <PageHero band="band-lime" label="Contact" lines={['Tell us what', 'you love.']} doodle="meet"
+        lead="WhatsApp is quickest. Send your dates and what you're into, and we'll start planning your days. We usually reply within 15 minutes, between tides."
         img="/img/mulki-road.jpg" alt="A palm-lined road in Mulki" />
       <WaveSection bg="--sb-offwhite" n={1}>
         <div className="two-col" style={{ marginTop: '3rem' }}>
@@ -57,10 +64,13 @@ export default function Contact() {
             ))}
             <div className="gh-dest"><span className="gh-icon"><Illo name="house" /></span><Wavy>you made it</Wavy><small>Surf Brothers, Bappanadu</small></div>
           </div>
+          <div className="routes">
+            {ROUTES.map(([h, p]) => <div className="route reveal" key={h}><h3>{h}</h3><p>{p}</p></div>)}
+          </div>
         </div>
       </section>
-      <Faq items={FAQ} title="Good to know" bg="var(--sb-white)" />
-      <BookingBand figure="kayaker" title={<>See you<br />in Mulki.</>} />
+      <Faq items={FAQ} bg="var(--sb-white)" />
+      <BookingBand figure="kayaker" title={<>See you<br />in Mulki.</>} lead="The first line of your story is a hello. Send it." />
     </>
   );
 }

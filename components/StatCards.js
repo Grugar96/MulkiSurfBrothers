@@ -33,7 +33,7 @@ function ForwardCol({ d }) {
   return (
     <span className="roll-col" aria-hidden="true">
       <span className={`roll-strip${snap ? ' snap' : ''}`} style={{ transform: `translateY(-${pos * 5}%)` }} onTransitionEnd={onEnd}>
-        {'01234567890123456789'.split('').map((x, k) => <span key={k}>{x}</span>)}
+        {'01234567890123456789'.split('').map((x, k) => <span key={k} data-d={x} />)}
       </span>
     </span>
   );
@@ -42,14 +42,15 @@ function ForwardCol({ d }) {
 export function Roll({ value, run = true, stagger = 90, forward = false, className = '' }) {
   const chars = String(value).split('');
   return (
-    <b className={`roll ${className}`} aria-label={String(value)}>
+    <b className={`roll ${className}`}>
+      <span className="sr-only">{String(value)}</span>
       {chars.map((ch, i) => /\d/.test(ch) ? (forward ? <ForwardCol key={i} d={Number(ch)} /> : (
         <span className="roll-col" key={i} aria-hidden="true">
           <span className="roll-strip" style={{ transform: `translateY(-${run ? Number(ch) * 10 : 0}%)`, transitionDelay: `${i * stagger}ms` }}>
-            {'0123456789'.split('').map((d) => <span key={d}>{d}</span>)}
+            {'0123456789'.split('').map((d) => <span key={d} data-d={d} />)}
           </span>
         </span>
-      )) : <span className="roll-ch" key={i} aria-hidden="true">{ch}</span>)}
+      )) : <span className="roll-ch roll-css" key={i} data-d={ch} aria-hidden="true" />)}
     </b>
   );
 }

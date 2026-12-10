@@ -8,41 +8,55 @@ import { wa, SURF_BUNDLES, PRIVATE_SESSION, SURF_INCLUDES, POLICY, PEAK, SURF_RE
 
 export const metadata = { alternates: { canonical: '/surf' }, title: 'Beginner surf lessons in Mulki, Karnataka', description: 'Beginner surf lessons in Mulki, Karnataka: 2-hour group sessions from ₹2,000, 3 to 10-day bundles and private 1:1 training.' };
 
+// How a first week usually goes (writer's round 2, 10 Dec 2026)
+const GROW = [
+  ['Day 1', 'You stand', 'A wobble, a shout, a splash. Most people stand in their first session or two.'],
+  ['Day 3', 'You paddle out', 'You start choosing your own waves. Your coach stays close.'],
+  ['Day 5', 'Your wave', 'You catch it, stand and ride it to the sand. Nobody pushed.'],
+  ['Day 7+', 'Green waves', "Past the break, reading the sea, riding waves that haven't broken yet."],
+];
+
 export default function SurfLessons() {
   return (
     <>
-      <PageHero band="band-ocean" label="Surf lessons" lines={['First wave,', 'sorted.']} doodle="popup"
-        lead="Two hours on a gentle, sandy beach with an instructor next to you. We bring the board."
+      <PageHero band="band-ocean" label="Surf lessons" lines={['Fall off.', 'Get up.', 'Go again.']} doodle="popup"
+        lead="Every surfer's story starts the same way: face first in the whitewash. Two hours on a gentle, sandy beach with a coach next to you. We bring the board."
+        hand="The sea here is patient. So are we."
         img="/img/beach-theory.jpg" alt="Students learning surf theory on the sand" />
       <WaveSection bg="--sb-offwhite" n={0}>
         <Wavy as="p" className="label eyebrow" style={{ marginTop: '3rem' }}>{"How a lesson works"}</Wavy>
         <h2 style={{ fontSize: 'var(--fs-h2)' }}>From the sand to standing up</h2>
         <ol className="steps" style={{ marginTop: '2rem' }}>
-          <li className="reveal"><h3>Theory on the sand</h3><p>Waves, safety and where to sit, drawn right there in the sand.</p></li>
-          <li className="reveal"><h3>Beach drills</h3><p>Paddling and the pop-up, practised on the board before you get wet.</p></li>
-          <li className="reveal"><h3>Into the whitewash</h3><p>Your coach helps you into broken waves until you're standing.</p></li>
-          <li className="reveal"><h3>Green waves</h3><p>On longer programs you paddle out and learn to read and ride unbroken waves.</p></li>
+          <li className="reveal"><h3>On the sand</h3><p>Your coach draws the waves, the rules and where to sit, right there in the sand.</p></li>
+          <li className="reveal"><h3>On land</h3><p>Paddling and the pop-up, practised on the board until your body remembers. You're still dry.</p></li>
+          <li className="reveal"><h3>In the whitewash</h3><p>Waist-deep, broken waves. Your coach steadies the board until, suddenly, you're standing.</p></li>
+          <li className="reveal"><h3>Out back</h3><p>On longer stays you paddle past the break and learn to read the green waves.</p></li>
         </ol>
-        <p className="muted" style={{ marginTop: '1.5rem' }}>Sessions run in the morning, roughly between 8 and 11 AM. Exact times follow the tide, so we confirm them the evening before.</p>
+        <p className="muted" style={{ marginTop: '1.5rem' }}>Lessons are in the morning, roughly 8 to 11. The tide picks the exact time, so we tell you the evening before.</p>
+        <h2 style={{ fontSize: 'var(--fs-h2)', marginTop: '4rem' }}>How you'll grow here</h2>
+        <p className="muted">Nobody is rushed. This is roughly how a week goes for most first-timers.</p>
+        <ol className="grow" style={{ marginTop: '1.5rem' }}>
+          {GROW.map(([day, t, d]) => <li className="reveal" key={day}><Wavy className="hand">{day}</Wavy><h3>{t}</h3><p>{d}</p></li>)}
+        </ol>
       </WaveSection>
 
-      {/* placeholder: safety figures carried over from the draft site */}
+      {/* safety figures from the fact sheet: 5:1, ISA head coach (Manju), no session cancelled for the sea so far */}
       <section className="section" style={{ background: 'var(--sb-white)' }} aria-labelledby="safe-title">
         <div className="wrap">
           <h2 id="safe-title" style={{ fontSize: 'var(--fs-h2)' }}>Learn in gentle, shallow water</h2>
-          <p className="lead">Mulki has gentle, sandy-bottom breaks. Beginners stay in waist-deep water, groups are capped at five per coach, and someone is always watching you.</p>
+          <p className="lead">Mulki's breaks are gentle and the bottom is soft sand. Beginners stay in waist-deep water, and there are never more than five of you per coach, so somebody is always watching.</p>
           <div className="safety">
             <div className="reveal"><b>5:1</b>Max students per coach</div>
             <div className="reveal"><b>ISA</b>Certified head coach</div>
-            <div className="reveal"><b>CPR</b>Rescue &amp; first-aid trained</div>
+            <div className="reveal"><b>0</b>Sessions cancelled for the sea so far</div>
           </div>
-          <p className="how-decide"><b>How we decide each morning:</b> we read the <a href={SURF_REPORT_URL} target="_blank" rel="noopener">Surfline forecast for Mulki</a> the evening before, then walk down to the beach and look at the water ourselves before anyone goes in. If it isn’t safe, we don’t go in.</p>
+          <p className="how-decide"><b>How we decide:</b> every evening we read the <a href={SURF_REPORT_URL} target="_blank" rel="noopener">Surfline forecast for Mulki</a>. Every morning we walk down and look at the sea ourselves. If it isn’t safe, we don’t go in.</p>
         </div>
       </section>
 
       <section className="section" aria-labelledby="sl-courses">
         <div className="wrap">
-          <div className="section-head"><div><Wavy as="p" className="label eyebrow">{"Surf only · per person"}</Wavy><h2 id="sl-courses">Pick your number of sessions</h2></div></div>
+          <div className="section-head"><div><Wavy as="p" className="label eyebrow">{"Surf only · per person"}</Wavy><h2 id="sl-courses">Pick your number of mornings</h2></div></div>
           <div className="two-col">
             <div className="reveal">
               <table className="price-table">
@@ -69,7 +83,7 @@ export default function SurfLessons() {
               <ul className="policy">{POLICY.surf.map((x) => <li key={x}>{x}</li>)}<li>{POLICY.general}</li></ul>
             </div>
           </div>
-          <p className="fineprint">Want a bed by the backwaters with daily lessons, bonfires and ice baths? <Link href="/stay#packages">See Stay &amp; Surf packages</Link>.</p>
+          <p className="fineprint">Want a bed in Mulki, a lesson every morning, bonfires and ice baths? <Link href="/stay#packages">See Stay &amp; Surf packages</Link>.</p>
         </div>
       </section>
 
@@ -79,7 +93,7 @@ export default function SurfLessons() {
           <div className="reveal">
             <div className="band-head"><Wavy as="p" className="label eyebrow" style={{ margin: 0 }}>{"Beyond the lesson"}</Wavy></div>
             <h2 id="sl-extra">More time<br />on the water.</h2>
-            <p className="lead">Already surfing? Rent a soft-top or epoxy board. Want a break from the waves? Paddle the mangroves in the morning, go out on a full-moon night, or in glow season watch the river light up blue with every stroke. Or work on your turns on a surfskate.</p>
+            <p className="lead">Already surfing? Rent a soft-top or epoxy board. Need a break from the waves? Paddle the mangroves in the morning, go out on a full-moon night, or, in glow season, watch the river light up with every stroke. Or carve turns on dry land with a surfskate.</p>
             <ul className="water-prices">
               <li><span>Morning kayak<small>through the mangroves</small></span><b>₹600<small>/person</small></b></li>
               <li className="glow"><span>Night kayak<small>✦ glows Oct–Mar</small></span><b>₹700<small>/person</small></b></li>
@@ -90,7 +104,7 @@ export default function SurfLessons() {
           <div className="band-media reveal"><img className="wide tilt-l" src="/img/sunset-surfers.jpg" alt="Surfers waiting for waves at sunset" loading="lazy" width="1050" height="1400" /></div>
         </div>
       </section>
-      <BookingBand href={bookHref("Hi Surf Brothers! I'd like to book surf lessons.")} btn="Pick your surf days" />
+      <BookingBand lead="Tell us your dates and how many of you are coming. The sea will wait. So will we." href={bookHref("Hi Surf Brothers! I'd like to book surf lessons.")} btn="Pick your surf days" />
     </>
   );
 }
