@@ -16,6 +16,8 @@ const seaD = `M0 0 L${coastPts[0][0].toFixed(1)} 0 L` + coastPts.map(([x, y]) =>
 const TOWNS = [['Udupi', 13.34, 74.755, 30, -4], ['Manipal', 13.355, 74.786, 24, 15], ['Mangaluru', 12.87, 74.85, 10, 4], ['Karkala', 13.213, 74.993, 8, 14], ['Moodbidri', 13.072, 74.996, 8, 14], ['Kundapura side', 13.63, 74.69, 8, 4]];
 const KM = S / 111; // map units per km
 const [hx, hy] = px(HOME.lat, HOME.lng);
+// Restaurants: open the exact listing (our own link, else a name search), since a pin estimate could send guests to the wrong door.
+const placeLink = (p) => p.url || (p.cat === 'food' && p.q ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.q)}` : `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`);
 const DIR = { north: 'Udupi side', south: 'Mangaluru side', inland: 'Inland', here: 'Next door' };
 
 export default function RegionMap({ photos = null }) {
@@ -91,7 +93,7 @@ export default function RegionMap({ photos = null }) {
                 <p className="explore-d">{p.d} · {p.km} km · {DIR[p.dir]}</p>
                 <h4>{p.name}</h4>
                 <p>{p.text}</p>
-                <a href={`https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`} target="_blank" rel="noopener">Directions <span aria-hidden="true">→</span></a>
+                <a href={placeLink(p)} target="_blank" rel="noopener">Directions <span aria-hidden="true">→</span></a>
               </article>
             ))}
         </AutoScroll>
