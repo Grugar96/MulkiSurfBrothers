@@ -2288,3 +2288,11 @@ html.tr-seen .thoranam { display: none; }
 .roll-css::before { content: attr(data-d); }
 .story-hand { display: block; margin-top: 1.5rem; transform: rotate(-2deg); }
 .pkg-promise { min-height: 2.8em; }
+/* Reviews: one size for every card, name above its detail line (feedback 10 Dec) */
+.voice.v2, .voice.v3 { margin-top: 0; }
+.voice .voice-photo, .voice.v2 .voice-photo { aspect-ratio: 4 / 3; }
+.voice figcaption { align-items: center; }
+.voice-who { display: flex; flex-direction: column; gap: .1rem; min-width: 0; }
+.voice-who cite { font-size: 1.05rem; line-height: 1.25; }
+.voice figcaption .voice-who > span { font-size: .88rem; opacity: .8; line-height: 1.3; }
+.voices-track { align-items: flex-start; }

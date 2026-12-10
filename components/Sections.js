@@ -106,7 +106,8 @@ export function ProofStrip() {
 }
 
 // placeholder: testimonials carried over from the draft site; replace with real Google reviews
-const REVIEW_PHOTOS = ['/img/sunset-surfers.jpg', '/img/boards-friends.jpg', '/img/carry-board.jpg', '/img/sunset-board.jpg'];
+// Places, never people: a guest's photo next to another reviewer's name reads as that reviewer (feedback 10 Dec).
+const REVIEW_PHOTOS = ['/img/sunset-surfers.jpg', '/img/river-dusk.jpg', '/img/boat-sunset.jpg', '/img/palms-evening.jpg'];
 const trim = (q, n = 230) => (q.length > n ? q.slice(0, q.lastIndexOf(' ', n)) + '…' : q);
 function Voice({ t, i, hidden }) {
   const stars = Math.round(t.rating || 5);
@@ -116,7 +117,7 @@ function Voice({ t, i, hidden }) {
       <blockquote>“{trim(t.quote)}”</blockquote>
       <figcaption>
         {t.photo && <img className="voice-avatar" src={t.photo} alt="" width="28" height="28" loading="lazy" referrerPolicy="no-referrer" />}
-        <cite>{t.url ? <a href={t.url} target="_blank" rel="noopener" tabIndex={hidden ? -1 : undefined}>{t.name}</a> : t.name}</cite><span>{t.place || (t.when ? `${t.when} · Google` : '')}</span>
+        <span className="voice-who"><cite>{t.url ? <a href={t.url} target="_blank" rel="noopener" tabIndex={hidden ? -1 : undefined}>{t.name}</a> : t.name}</cite><span>{t.place || (t.when ? `${t.when} · Google` : '')}</span></span>
       </figcaption>
       <span className="stars" aria-label={hidden ? undefined : `${stars} out of 5 stars`}>{'★'.repeat(stars)}</span>
     </figure>
