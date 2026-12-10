@@ -38,13 +38,14 @@ const DAY = [
     title: 'Nowhere you have to be',
     lead: 'Afternoons are yours. Some people sleep, some explore, most do a bit of both.',
     photos: [
-      { src: '/img/food-fishfry.jpg', alt: 'Masala fish fry and prawns on banana leaves', cap: 'food runs' },
+      { src: '/img/food-fishfry.jpg', alt: 'Masala fish fry and prawns on banana leaves at Illada Vanas', cap: 'food runs' },
       { src: '/img/falls-crew.jpg', alt: 'The crew sitting in a waterfall pool', cap: 'days off' },
       { src: '/img/jeep-crew.jpg', alt: 'Guests in an open jeep among the palms', cap: 'jeep rides' },
     ],
     items: [
       { t: 'Cycle into Mulki', d: 'Chai, temples and the market. Ask us where to go.' },
-      { t: 'Lunch and slow time', d: 'The open kitchen or the meal plan, or a run into town for fish fry on a banana leaf. Then hammocks, a book or some work on the Wi-Fi.', price: () => `Meals ${inr(MEALS.veg.rate)} veg / ${inr(MEALS.nonveg.rate)} non-veg a day` },
+      { t: 'Lunch and slow time', d: 'Home-cooked lunch at the hostel, then hammocks, a book or some work on the Wi-Fi.', price: () => `Meals ${inr(MEALS.veg.rate)} veg / ${inr(MEALS.nonveg.rate)} non-veg a day` },
+      { t: 'Food runs', d: 'Fish thali at Machali, neer dosa with prawns ghee roast, banana-leaf meals. Mangaluru is called India\'s ice cream capital, so there\'s gadbad at Pabbas and a Hangyo mango stick on the way back.' },
       { t: 'Temple runs', d: 'Old temples nearby, and a simple meal served there that\'s become part of every trip.' },
       { t: 'Waterfalls and road trips', d: 'On days off the crew heads inland. Come along.' },
     ],
