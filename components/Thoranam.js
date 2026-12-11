@@ -7,7 +7,7 @@ export default function Thoranam() {
       <div className="tr-half tr-l" />
       <div className="tr-half tr-r" />
       <div className="tr-top" />
-      <p className="tr-word">welcome to Mulki</p>
+      <p className="tr-word"><span><i>welcome to Mulki</i></span></p>
     </div>
   );
 }
