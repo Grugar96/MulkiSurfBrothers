@@ -40,14 +40,14 @@ export default function SurfLessons() {
         </ol>
       </WaveSection>
 
-      {/* safety figures from the fact sheet: 5:1, ISA head coach (Manju), no session cancelled for the sea so far */}
+      {/* safety figures from the fact sheet: 5:1, ISA-certified instructor (Manju), no session cancelled for the sea so far */}
       <section className="section" style={{ background: 'var(--sb-white)' }} aria-labelledby="safe-title">
         <div className="wrap">
           <h2 id="safe-title" style={{ fontSize: 'var(--fs-h2)' }}>Learn in gentle, shallow water</h2>
           <p className="lead">Mulki's breaks are gentle and the bottom is soft sand. Beginners stay in waist-deep water, and there are never more than five of you per coach, so somebody is always watching.</p>
           <div className="safety">
             <div className="reveal"><b>5:1</b>Max students per coach</div>
-            <div className="reveal"><b>ISA</b>Certified head coach</div>
+            <div className="reveal"><b>ISA</b>Certified instructor</div>
             <div className="reveal"><b>0</b>Sessions cancelled for the sea so far</div>
           </div>
           <p className="how-decide"><b>How we decide:</b> every evening we read the <a href={SURF_REPORT_URL} target="_blank" rel="noopener">Surfline forecast for Mulki</a>. Every morning we walk down and look at the sea ourselves. If it isn’t safe, we don’t go in.</p>
